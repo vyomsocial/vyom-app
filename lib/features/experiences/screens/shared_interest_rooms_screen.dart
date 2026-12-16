@@ -105,9 +105,8 @@ class _SharedInterestRoomsScreenState extends State<SharedInterestRoomsScreen> {
         await AdvancedExperiencesService.instance.joinInterestRoom(id);
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not join room: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not join room: $e')));
         return;
       }
     }
@@ -224,7 +223,9 @@ class _SharedInterestRoomsScreenState extends State<SharedInterestRoomsScreen> {
                                   width: 46,
                                   height: 46,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(alpha: 0.12),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: const Icon(
@@ -267,10 +268,12 @@ class _SharedInterestRoomsScreenState extends State<SharedInterestRoomsScreen> {
                                 OutlinedButton(
                                   onPressed: () => _toggleJoin(r),
                                   style: OutlinedButton.styleFrom(
-                                    backgroundColor:
-                                        joined ? AppColors.primary : null,
-                                    foregroundColor:
-                                        joined ? Colors.white : AppColors.primary,
+                                    backgroundColor: joined
+                                        ? AppColors.primary
+                                        : null,
+                                    foregroundColor: joined
+                                        ? Colors.white
+                                        : AppColors.primary,
                                     side: const BorderSide(
                                       color: AppColors.primary,
                                     ),
@@ -366,9 +369,9 @@ class _InterestRoomChatScreenState extends State<InterestRoomChatScreen> {
       await _loadMessages();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not send message: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not send message: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSending = false);

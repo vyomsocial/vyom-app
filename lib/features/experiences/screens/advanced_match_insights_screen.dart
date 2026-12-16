@@ -100,16 +100,14 @@ class _AdvancedMatchInsightsScreenState
                   icon: Icons.auto_awesome_rounded,
                   badge: 'REAL COMPATIBILITY',
                   title: 'Why People Match With You',
-                  description:
-                      'See shared interests, aligned goals, and real compatibility signals without exposing anyone\'s private answers.',
+                  description: 'See shared interests, aligned goals, and real compatibility signals without exposing anyone\'s private answers.',
                 ),
                 const SizedBox(height: 16),
                 if (_myInterests.isEmpty || _myGoal == null) ...[
                   VyomProfileSectionCard(
                     icon: Icons.tips_and_updates_outlined,
                     title: 'Add More Signals for Stronger Insights',
-                    subtitle:
-                        'Unanswered questions are never penalized, but adding interests and relationship goals improves explanations.',
+                    subtitle: 'Unanswered questions are never penalized, but adding interests and relationship goals improves explanations.',
                     trailing: TextButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, RouteNames.editProfile),
@@ -123,8 +121,7 @@ class _AdvancedMatchInsightsScreenState
                   const VyomExperienceStateView(
                     icon: Icons.people_outline_rounded,
                     title: 'No Match Insights Yet',
-                    message:
-                        'Explore more profiles or update your preferences to unlock match explanations.',
+                    message: 'Explore more profiles or update your preferences to unlock match explanations.',
                   )
                 else
                   ..._ranked.map((p) {

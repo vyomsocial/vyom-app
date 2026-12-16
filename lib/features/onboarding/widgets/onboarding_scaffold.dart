@@ -115,10 +115,16 @@ class OnboardingScaffold extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTextStyles.headlineMd(color: textCol)),
+                    Text(
+                      title,
+                      style: AppTextStyles.headlineMd(color: textCol),
+                    ),
                     if (subtitle != null) ...[
                       const SizedBox(height: AppDimensions.spaceSm),
-                      Text(subtitle!, style: AppTextStyles.bodyMd(color: subCol)),
+                      Text(
+                        subtitle!,
+                        style: AppTextStyles.bodyMd(color: subCol),
+                      ),
                     ],
                   ],
                 ),

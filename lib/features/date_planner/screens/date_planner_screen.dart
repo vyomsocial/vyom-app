@@ -980,9 +980,7 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
                               if (!mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                    'Could not save check-in: $e',
-                                  ),
+                                  content: Text('Could not save check-in: $e'),
                                 ),
                               );
                             }

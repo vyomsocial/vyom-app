@@ -74,15 +74,14 @@ class CodexScreen extends StatelessWidget {
     _CodexPolicyDocument(
       id: 'privacy',
       title: 'Privacy Policy',
-      subtitle:
-          'Google Play Data Safety disclosures, collection, processing, retention & user rights',
-      updatedAt:
-          'Last Updated: December 2026 • Google Play Data Safety, GDPR, CCPA & India DPDP Compliant',
+      subtitle: 'Google Play Data Safety disclosures, collection, processing, retention & user rights',
+      updatedAt: 'Last Updated: December 2026 • Google Play Data Safety, GDPR, CCPA & India DPDP Compliant',
       icon: Icons.privacy_tip_outlined,
       sections: [
         _CodexPolicySection(
           heading: '1. Information You Provide Directly',
-          body: 'When you register and build your VYOM profile, we collect only the information needed to operate your account and social experience:\n'
+          body:
+              'When you register and build your VYOM profile, we collect only the information needed to operate your account and social experience:\n'
               '• Account & Identity Data: Email address, optional phone number, OAuth provider identifier (e.g., Google Sign-In), date of birth (stored privately for server-side age eligibility), and parent/guardian email when required for Teen Mode (12–17).\n'
               '• Profile & Preference Data: Display name, username, gender, pronouns, city/location label, profession, biography, interests, relationship intentions, personality quiz responses, and prompts.\n'
               '• User-Generated Content (UGC): Photos, videos, voice personality clips, Explore/Community posts, Vibe reels, poll votes, and 1-on-1 chat messages or attachments you choose to share.',
@@ -97,7 +96,8 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '4. How We Use Your Data',
-          body: 'We process your personal data strictly to:\n'
+          body:
+              'We process your personal data strictly to:\n'
               '• Authenticate your account, enforce age-tier isolation, and maintain session security.\n'
               '• Display your profile, posts, and Vibe reels according to your chosen visibility settings.\n'
               '• Power Connect Requests, Follow graphs, real-time 1-on-1 messaging, voice/video calls, and push notifications.\n'
@@ -106,7 +106,8 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '5. Device Permissions & Just-In-Time Consent',
-          body: 'VYOM requests device permissions only for features you actively choose to use:\n'
+          body:
+              'VYOM requests device permissions only for features you actively choose to use:\n'
               '• Approximate Location: Used to surface nearby members and real Date Planner venues near you. Exact GPS coordinates are never shared with other users.\n'
               '• Camera: Used for optional selfie/video identity verification, taking photos, and video calls.\n'
               '• Microphone: Used for voice/video calls and voice features.\n'
@@ -263,7 +264,8 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '3. Offline Meeting Safety Checklist',
-          body: 'When meeting someone in person for the first time:\n'
+          body:
+              'When meeting someone in person for the first time:\n'
               '• Keep early conversations inside VYOM until you feel genuinely comfortable.\n'
               '• Always meet in well-lit, busy public places (cafes, restaurants, public events).\n'
               '• Arrange your own independent transportation to and from the venue.\n'
@@ -376,7 +378,8 @@ class CodexScreen extends StatelessWidget {
       sections: [
         _CodexPolicySection(
           heading: '1. Your Statutory Privacy & Data Rights',
-          body: 'Under applicable data protection laws—including the EU/UK GDPR, California CCPA/CPRA, and India’s Digital Personal Data Protection (DPDP) Act—you have the right to:\n'
+          body:
+              'Under applicable data protection laws—including the EU/UK GDPR, California CCPA/CPRA, and India’s Digital Personal Data Protection (DPDP) Act—you have the right to:\n'
               '• Access: Request confirmation and a readable copy of personal data we hold about you.\n'
               '• Correction: Update inaccurate or incomplete profile details.\n'
               '• Consent Withdrawal: Turn off optional AI personalization or Private Discovery Mode anytime.\n'

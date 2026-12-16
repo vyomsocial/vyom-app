@@ -101,15 +101,13 @@ class _DailyQuestionScreenState extends State<DailyQuestionScreen> {
       await _load();
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your answer is saved!')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Your answer is saved!')));
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not submit answer: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not submit answer: $e')));
     }
   }
 
@@ -148,15 +146,18 @@ class _DailyQuestionScreenState extends State<DailyQuestionScreen> {
               children: [
                 VyomExperienceHeroCard(
                   icon: Icons.auto_awesome_rounded,
-                  badge: (_question?['category'] ?? 'DAILY').toString().toUpperCase(),
+                  badge: (_question?['category'] ?? 'DAILY')
+                      .toString()
+                      .toUpperCase(),
                   title: _question?['question_text']?.toString() ?? '',
-                  description:
-                      'Pick the answer that fits you best and see how the VYOM community voted.',
+                  description: 'Pick the answer that fits you best and see how the VYOM community voted.',
                 ),
                 const SizedBox(height: 16),
                 VyomProfileSectionCard(
                   icon: Icons.poll_outlined,
-                  title: _hasAnswered ? 'Community Results & Your Pick' : 'Choose Your Answer',
+                  title: _hasAnswered
+                      ? 'Community Results & Your Pick'
+                      : 'Choose Your Answer',
                   subtitle: _hasAnswered
                       ? 'You can update your answer anytime today'
                       : 'Vote to unlock community percentages',
@@ -167,11 +168,14 @@ class _DailyQuestionScreenState extends State<DailyQuestionScreen> {
                           label: opt,
                           selected: _selectedOption == opt,
                           percentage: _hasAnswered
-                              ? (_stats.cast<Map<String, dynamic>?>().firstWhere(
-                                    (s) => s?['option_label'] == opt,
-                                    orElse: () => null,
-                                  )?['percentage'] as int?) ??
-                                  0
+                              ? (_stats
+                                            .cast<Map<String, dynamic>?>()
+                                            .firstWhere(
+                                              (s) => s?['option_label'] == opt,
+                                              orElse: () => null,
+                                            )?['percentage']
+                                        as int?) ??
+                                    0
                               : null,
                           onTap: () => setState(() => _selectedOption = opt),
                         ),
@@ -250,15 +254,14 @@ class _DailyQuestionScreenState extends State<DailyQuestionScreen> {
                                             arguments: profile,
                                           );
                                         } else {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Profile is unavailable right now.',
-                                              ),
-                                            ),
-                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Profile is unavailable right now.',
+                                                  ),
+                                                ),
+                                              );
                                         }
                                       },
                                 child: Container(
@@ -286,11 +289,12 @@ class _DailyQuestionScreenState extends State<DailyQuestionScreen> {
                                           children: [
                                             Text(
                                               name,
-                                              style: AppTextStyles.labelMd(
-                                                color: textCol,
-                                              ).copyWith(
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                              style:
+                                                  AppTextStyles.labelMd(
+                                                    color: textCol,
+                                                  ).copyWith(
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                             ),
                                             if (username != null &&
                                                 username.isNotEmpty)
@@ -360,7 +364,9 @@ class _OptionTile extends StatelessWidget {
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
-              color: selected ? AppColors.primary : ThemeController.subtextColor(context),
+              color: selected
+                  ? AppColors.primary
+                  : ThemeController.subtextColor(context),
               size: 20,
             ),
             const SizedBox(width: 10),
@@ -375,9 +381,8 @@ class _OptionTile extends StatelessWidget {
             if (percentage != null)
               Text(
                 '$percentage%',
-                style: AppTextStyles.labelMd(
-                  color: AppColors.primary,
-                ).copyWith(fontWeight: FontWeight.w700),
+                style: AppTextStyles.labelMd(color: AppColors.primary)
+                    .copyWith(fontWeight: FontWeight.w700),
               ),
           ],
         ),

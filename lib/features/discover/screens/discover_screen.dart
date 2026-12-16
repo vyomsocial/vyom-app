@@ -187,7 +187,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   ];
 
   static const Map<String, String> _socialExperienceImages = {
-    'Voice Personality Profile': 'assets/images/community_interests/lifestyle.webp',
+    'Voice Personality Profile':
+        'assets/images/community_interests/lifestyle.webp',
     'Chat Mini Games': AssetConstants.loveLanguages,
     'Daily VYOM Question': AssetConstants.chemistryQuiz,
     'Social Speed Connect': AssetConstants.datingSpeedDating,
@@ -1362,15 +1363,19 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         ],
 
                         if (_liveCreators.isNotEmpty &&
-                            rc.isDiscoverSectionEnabled('featured_members')) ...[
+                            rc.isDiscoverSectionEnabled(
+                              'featured_members',
+                            )) ...[
                           _buildSectionHeader(
                             icon: Icons.verified_rounded,
                             title: rc.discoverSectionTitle(
                               'featured_members',
                               'Featured Members',
                             ),
-                            onSeeAll: () =>
-                                Navigator.pushNamed(context, RouteNames.explore),
+                            onSeeAll: () => Navigator.pushNamed(
+                              context,
+                              RouteNames.explore,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           _buildFeaturedCreatorsList(),
@@ -1496,7 +1501,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         _buildAskVyomAiCard(),
                         const SizedBox(height: 14),
 
-                        if (rc.isDiscoverSectionEnabled('social_experiences')) ...[
+                        if (rc.isDiscoverSectionEnabled(
+                          'social_experiences',
+                        )) ...[
                           _buildSectionHeader(
                             icon: Icons.hub_rounded,
                             title: rc.discoverSectionTitle(
@@ -1517,7 +1524,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           const SizedBox(height: 14),
                         ],
 
-                        if (rc.isDiscoverSectionEnabled('premium_experiences')) ...[
+                        if (rc.isDiscoverSectionEnabled(
+                          'premium_experiences',
+                        )) ...[
                           _buildSectionHeader(
                             icon: Icons.workspace_premium_rounded,
                             title: rc.discoverSectionTitle(
@@ -1538,7 +1547,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           const SizedBox(height: 14),
                         ],
 
-                        if (rc.isDiscoverSectionEnabled('ecosystem_intelligence')) ...[
+                        if (rc.isDiscoverSectionEnabled(
+                          'ecosystem_intelligence',
+                        )) ...[
                           _buildSectionHeader(
                             icon: Icons.psychology_alt_rounded,
                             title: rc.discoverSectionTitle(
@@ -1559,7 +1570,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           const SizedBox(height: 14),
                         ],
 
-                        if (rc.isDiscoverSectionEnabled('ecosystem_connections')) ...[
+                        if (rc.isDiscoverSectionEnabled(
+                          'ecosystem_connections',
+                        )) ...[
                           _buildSectionHeader(
                             icon: Icons.bolt_rounded,
                             title: rc.discoverSectionTitle(
@@ -1580,7 +1593,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           const SizedBox(height: 14),
                         ],
 
-                        if (rc.isDiscoverSectionEnabled('ecosystem_experiences')) ...[
+                        if (rc.isDiscoverSectionEnabled(
+                          'ecosystem_experiences',
+                        )) ...[
                           _buildSectionHeader(
                             icon: Icons.auto_awesome_rounded,
                             title: rc.discoverSectionTitle(
@@ -1599,7 +1614,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               if (BillingService.isBillingEnabled)
                                 (
                                   title: 'Membership Tiers',
-                                  subtitle: 'Free, Plus & Elite benefits matrix',
+                                  subtitle:
+                                      'Free, Plus & Elite benefits matrix',
                                   cta: 'Compare',
                                   icon: Icons.diamond_outlined,
                                   route: RouteNames.subscriptionTiers,
@@ -1648,23 +1664,22 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final remoteSlides = RemoteConfigService.instance.discoverHeroSlides;
     final slides = (remoteSlides != null && remoteSlides.isNotEmpty)
         ? remoteSlides
-            .map(
-              (m) => (
-                badge: m['badge'] ?? 'FOR YOU',
-                title1: m['title1'] ?? '',
-                accent: m['accent'] ?? '',
-                subtitle: m['subtitle'] ?? '',
-                image: m['image'] ?? AssetConstants.heroCoupleWelcome,
-              ),
-            )
-            .toList()
+              .map(
+                (m) => (
+                  badge: m['badge'] ?? 'FOR YOU',
+                  title1: m['title1'] ?? '',
+                  accent: m['accent'] ?? '',
+                  subtitle: m['subtitle'] ?? '',
+                  image: m['image'] ?? AssetConstants.heroCoupleWelcome,
+                ),
+              )
+              .toList()
         : [
             (
               badge: 'FOR YOU',
               title1: 'Discover something\n',
               accent: 'meaningful.',
-              subtitle:
-                  'People, places and experiences picked around your interests.',
+              subtitle: 'People, places and experiences picked around your interests.',
               image: AssetConstants.heroCoupleWelcome,
             ),
             (
@@ -3444,120 +3459,116 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           ],
         ),
         border: Border.symmetric(
-          horizontal: BorderSide(
-            color: tokens.primary.withValues(alpha: 0.14),
-          ),
+          horizontal: BorderSide(color: tokens.primary.withValues(alpha: 0.14)),
         ),
       ),
       child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    tokens.primary.withValues(alpha: 0.18),
-                    tokens.surface,
-                  ],
-                ),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: tokens.primary.withValues(alpha: 0.25),
-                ),
-              ),
-              child: Icon(
-                Icons.smart_toy_rounded,
-                size: 28,
-                color: tokens.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Ask VYOM AI',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: tokens.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.auto_awesome, size: 14, color: tokens.primary),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Find people, places and experiences...',
-                    style: TextStyle(fontSize: 11, color: tokens.textSecondary),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 38,
-                    padding: const EdgeInsets.only(left: 12, right: 4),
-                    decoration: BoxDecoration(
-                      color: tokens.surface,
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(color: tokens.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _aiPromptController,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: tokens.textPrimary,
-                            ),
-                            decoration: InputDecoration(
-                              filled: false,
-                              hintText: 'Ask anything...',
-                              hintStyle: TextStyle(
-                                fontSize: 12,
-                                color: tokens.textSecondary,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                            onSubmitted: (_) => _submitAiPrompt(),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: _submitAiPrompt,
-                          borderRadius: BorderRadius.circular(100),
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: tokens.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 16,
-                              color: tokens.textOnPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  tokens.primary.withValues(alpha: 0.18),
+                  tokens.surface,
                 ],
               ),
+              shape: BoxShape.circle,
+              border: Border.all(color: tokens.primary.withValues(alpha: 0.25)),
             ),
-          ],
-        ),
-      );
+            child: Icon(
+              Icons.smart_toy_rounded,
+              size: 28,
+              color: tokens.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Ask VYOM AI',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: tokens.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.auto_awesome, size: 14, color: tokens.primary),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Find people, places and experiences...',
+                  style: TextStyle(fontSize: 11, color: tokens.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  height: 38,
+                  padding: const EdgeInsets.only(left: 12, right: 4),
+                  decoration: BoxDecoration(
+                    color: tokens.surface,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(color: tokens.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _aiPromptController,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: tokens.textPrimary,
+                          ),
+                          decoration: InputDecoration(
+                            filled: false,
+                            hintText: 'Ask anything...',
+                            hintStyle: TextStyle(
+                              fontSize: 12,
+                              color: tokens.textSecondary,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                          onSubmitted: (_) => _submitAiPrompt(),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: _submitAiPrompt,
+                        borderRadius: BorderRadius.circular(100),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: tokens.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: tokens.textOnPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildDiscoverDrawer(BuildContext context) {

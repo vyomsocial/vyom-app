@@ -238,7 +238,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profileUrl = myId != null && myId.isNotEmpty
         ? 'https://www.vyomsocial.com/profile/$myId'
         : 'https://www.vyomsocial.com';
-    final summary = 'Check out $displayName$handle on VYOM Social!\n$profileUrl';
+    final summary =
+        'Check out $displayName$handle on VYOM Social!\n$profileUrl';
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -779,9 +780,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : 'VYOM Member');
     final rawUsername =
         (_legacyProfile?['username']?.toString().trim().isNotEmpty == true
-                ? _legacyProfile!['username'].toString().trim()
-                : _legacyProfile?['barg_username']?.toString().trim()) ??
-            '';
+            ? _legacyProfile!['username'].toString().trim()
+            : _legacyProfile?['barg_username']?.toString().trim()) ??
+        '';
     final cleanUsername = rawUsername.replaceFirst(RegExp(r'^@+'), '');
     final avatar =
         (_legacyProfile?['avatar_url']?.toString().trim().isNotEmpty == true)
@@ -798,7 +799,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       name: displayName,
       username: cleanUsername.isNotEmpty ? cleanUsername : null,
       age: u?.age ?? (_legacyProfile?['age'] as int?) ?? 25,
-      profession: u?.profession ?? _legacyProfile?['profession']?.toString() ?? '',
+      profession:
+          u?.profession ?? _legacyProfile?['profession']?.toString() ?? '',
       location: location.isNotEmpty ? location : 'India',
       imageUrl: avatar,
       compatibilityMatch: 0,
@@ -957,9 +959,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final rawUsername =
         (_legacyProfile?['username']?.toString().trim().isNotEmpty == true
-                ? _legacyProfile!['username'].toString().trim()
-                : _legacyProfile?['barg_username']?.toString().trim()) ??
-            '';
+            ? _legacyProfile!['username'].toString().trim()
+            : _legacyProfile?['barg_username']?.toString().trim()) ??
+        '';
     final displayUsername = rawUsername.replaceFirst(RegExp(r'^@+'), '');
 
     final bool showAge = visibility?.ageVisible ?? true;
@@ -1519,9 +1521,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           color: subCol,
                                         ),
                                       ),
-                                      if (ProfileCompletionEngine
-                                          .remainingSections(complete)
-                                          .isNotEmpty) ...[
+                                      if (ProfileCompletionEngine.remainingSections(
+                                        complete,
+                                      ).isNotEmpty) ...[
                                         const SizedBox(height: 6),
                                         Text(
                                           'Next: ${ProfileCompletionEngine.remainingSections(complete).take(3).join(' • ')}',
@@ -2604,7 +2606,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mediaPosts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Publish a post with a photo first to add a Highlight.'),
+          content: Text(
+            'Publish a post with a photo first to add a Highlight.',
+          ),
         ),
       );
       return;

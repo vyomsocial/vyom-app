@@ -87,7 +87,10 @@ void main() {
     expect(find.byType(MainShell), findsNothing);
     await tester.pumpAndSettle();
     expect(find.byType(MainShell), findsNothing);
-    expect(find.textContaining('available to adults aged 18'), findsOneWidget);
+    expect(
+      find.textContaining('adult dating or romantic matching features'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

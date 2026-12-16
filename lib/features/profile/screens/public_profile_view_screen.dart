@@ -911,10 +911,14 @@ class _PublicProfileViewScreenState extends State<PublicProfileViewScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary : ThemeController.cardColor(context),
+            color: active
+                ? AppColors.primary
+                : ThemeController.cardColor(context),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: active ? AppColors.primary : ThemeController.borderColor(context),
+              color: active
+                  ? AppColors.primary
+                  : ThemeController.borderColor(context),
             ),
           ),
           child: Row(
@@ -923,7 +927,9 @@ class _PublicProfileViewScreenState extends State<PublicProfileViewScreen> {
               Icon(
                 icon,
                 size: 16,
-                color: active ? Colors.white : ThemeController.subtextColor(context),
+                color: active
+                    ? Colors.white
+                    : ThemeController.subtextColor(context),
               ),
               const SizedBox(width: 5),
               Text(
@@ -931,7 +937,9 @@ class _PublicProfileViewScreenState extends State<PublicProfileViewScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: active ? Colors.white : ThemeController.textColor(context),
+                  color: active
+                      ? Colors.white
+                      : ThemeController.textColor(context),
                 ),
               ),
             ],

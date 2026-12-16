@@ -66,25 +66,22 @@ class _RecommendedCommunitiesSectionState
       _circles
         ..clear()
         ..addAll(
-          rows.map(
-            (community) {
-              final role = (community['membership_role']?.toString() ?? '')
-                  .toLowerCase();
-              return CommunityCardData(
-                id: community['id']?.toString() ?? '',
-                name: community['name']?.toString() ?? 'Community',
-                category:
-                    (community['category']?.toString() ?? '').toLowerCase(),
-                description: community['description']?.toString() ?? '',
-                isJoined: community['is_joined'] == true,
-                isOwner: role == 'owner' || role == 'admin',
-                requiresApproval: community['requires_approval'] == true,
-                hasPendingApplication:
-                    community['pending_request_type']?.toString() ==
-                    'application',
-              );
-            },
-          ),
+          rows.map((community) {
+            final role = (community['membership_role']?.toString() ?? '')
+                .toLowerCase();
+            return CommunityCardData(
+              id: community['id']?.toString() ?? '',
+              name: community['name']?.toString() ?? 'Community',
+              category: (community['category']?.toString() ?? '').toLowerCase(),
+              description: community['description']?.toString() ?? '',
+              isJoined: community['is_joined'] == true,
+              isOwner: role == 'owner' || role == 'admin',
+              requiresApproval: community['requires_approval'] == true,
+              hasPendingApplication:
+                  community['pending_request_type']?.toString() ==
+                  'application',
+            );
+          }),
         );
       _isLoading = false;
     });
@@ -391,8 +388,7 @@ class _RecommendedCommunitiesSectionState
       return;
     }
     widget.onMembershipChanged?.call();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Left ${item.name}.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Left ${item.name}.')));
   }
 }

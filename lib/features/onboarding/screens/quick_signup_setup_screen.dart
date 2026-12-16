@@ -192,7 +192,9 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     try {
       final granted = source == ImageSource.camera
           ? await AppPermissionService.instance.ensureCameraPermission(context)
-          : await AppPermissionService.instance.ensureGalleryPermission(context);
+          : await AppPermissionService.instance.ensureGalleryPermission(
+              context,
+            );
       if (!granted || !mounted) return;
       final file = await _picker.pickImage(
         source: source,
@@ -288,7 +290,9 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         return;
       }
       if (age < AdultEligibility.minEligibleAge) {
-        _showError('You must be at least 12 years old to create a VYOM profile.');
+        _showError(
+          'You must be at least 12 years old to create a VYOM profile.',
+        );
         return;
       }
       if (age < AdultEligibility.adultAge) {
@@ -301,7 +305,9 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         }
       }
       if (_relationshipIntention == null) {
-        _showError('Please choose what type of connection you are looking for.');
+        _showError(
+          'Please choose what type of connection you are looking for.',
+        );
         return;
       }
       setState(() => _step = 2);
@@ -330,8 +336,11 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     }
     final isTeen = age < AdultEligibility.adultAge;
     final parentEmail = _parentEmailCtrl.text.trim();
-    if (isTeen && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
-      _showError('Teen Mode (12–17) requires a valid parent or guardian email.');
+    if (isTeen &&
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
+      _showError(
+        'Teen Mode (12–17) requires a valid parent or guardian email.',
+      );
       return;
     }
     setState(() => _isSubmitting = true);
@@ -596,9 +605,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
               label: Text(g),
               selected: selected,
               selectedColor: AppColors.primary.withValues(alpha: 0.14),
-              side: BorderSide(
-                color: selected ? AppColors.primary : borderCol,
-              ),
+              side: BorderSide(color: selected ? AppColors.primary : borderCol),
               onSelected: (_) => setState(() => _gender = g),
             );
           }).toList(),
@@ -616,10 +623,10 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     final isTeen = AdultEligibility.isTeen(_dob);
     final availableIntentions = isTeen
         ? _intentions
-            .where(
-              (i) => i.title == 'Friendship' || i.title == 'Still Exploring',
-            )
-            .toList()
+              .where(
+                (i) => i.title == 'Friendship' || i.title == 'Still Exploring',
+              )
+              .toList()
         : _intentions;
     final dobText = _dob == null
         ? 'Select your Date of Birth (12+)'
@@ -678,9 +685,8 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
               children: [
                 Text(
                   'Teen Mode Safeguards Active (Ages 12–17)',
-                  style: AppTextStyles.labelMd(
-                    color: AppColors.primary,
-                  ).copyWith(fontWeight: FontWeight.w700),
+                  style: AppTextStyles.labelMd(color: AppColors.primary)
+                      .copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -711,8 +717,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
-              onTap: () =>
-                  setState(() => _relationshipIntention = item.title),
+              onTap: () => setState(() => _relationshipIntention = item.title),
               borderRadius: AppDimensions.roundedDefault,
               child: Container(
                 padding: const EdgeInsets.all(14),

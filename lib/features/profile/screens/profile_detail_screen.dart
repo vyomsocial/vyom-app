@@ -263,8 +263,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       final profUsername = p.profession.startsWith('@')
           ? p.profession.substring(1).trim().toLowerCase()
           : '';
-      final username =
-          handleUsername.isNotEmpty ? handleUsername : profUsername;
+      final username = handleUsername.isNotEmpty
+          ? handleUsername
+          : profUsername;
 
       final loadedPosts = <Map<String, String>>[];
       final loadedVibes = <Map<String, String>>[];
@@ -427,7 +428,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               final author = (cp['user_id'] ?? cp['author_id'])?.toString();
               if (author == p.id) {
                 final mediaUrl =
-                    (cp['media_object_key'] ?? cp['media_url'])?.toString() ?? '';
+                    (cp['media_object_key'] ?? cp['media_url'])?.toString() ??
+                    '';
                 final explicitVideoUrl = cp['video_url']?.toString() ?? '';
                 final videoUrl = explicitVideoUrl.isNotEmpty
                     ? explicitVideoUrl
@@ -456,7 +458,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   'image': r['thumbnail_url']?.toString() ?? '',
                   'videoUrl': r['video_url']?.toString() ?? '',
                   'title':
-                      r['caption']?.toString() ?? r['prompt']?.toString() ?? 'Vibe',
+                      r['caption']?.toString() ??
+                      r['prompt']?.toString() ??
+                      'Vibe',
                   'isVideo': '1',
                 });
               }
@@ -493,9 +497,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 : mediaUrl,
             'videoUrl': videoUrl,
             'title':
-                cp['title']?.toString() ??
-                cp['content']?.toString() ??
-                'Post',
+                cp['title']?.toString() ?? cp['content']?.toString() ?? 'Post',
             'isVideo': videoUrl.isNotEmpty ? '1' : '0',
           };
           if (id.isEmpty || seenPostIds.add(id)) {
@@ -649,7 +651,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 ),
                 onPressed: () async {
                   await Clipboard.setData(
-                    ClipboardData(text: 'https://www.vyomsocial.com/profile/${p.id}'),
+                    ClipboardData(
+                      text: 'https://www.vyomsocial.com/profile/${p.id}',
+                    ),
                   );
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1089,14 +1093,12 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: ThemeController.accentColor(
-                              context,
-                            ).withValues(alpha: 0.10),
+                            color: ThemeController.accentColor(context)
+                                .withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: ThemeController.accentColor(
-                                context,
-                              ).withValues(alpha: 0.25),
+                              color: ThemeController.accentColor(context)
+                                  .withValues(alpha: 0.25),
                             ),
                           ),
                           child: Row(
@@ -1119,152 +1121,154 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                           ),
                         )
                       else
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: SizedBox(
-                              height: 38,
-                              child: Builder(
-                                builder: (context) {
-                                  final isMessageBlocked = _isPrivateLocked;
-                                  return ElevatedButton.icon(
-                                    onPressed: isMessageBlocked
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: SizedBox(
+                                height: 38,
+                                child: Builder(
+                                  builder: (context) {
+                                    final isMessageBlocked = _isPrivateLocked;
+                                    return ElevatedButton.icon(
+                                      onPressed: isMessageBlocked
+                                          ? null
+                                          : () => _openChat(p),
+                                      icon: Icon(
+                                        isMessageBlocked
+                                            ? Icons.lock_outline
+                                            : Icons.chat_bubble_rounded,
+                                        size: 15,
+                                      ),
+                                      label: Text(
+                                        _isPrivateLocked &&
+                                                _connectRequestStatus ==
+                                                    'rejected'
+                                            ? 'Request Declined'
+                                            : _isPrivateLocked
+                                            ? 'Connect to Message'
+                                            : 'Send Message',
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            if (canFollowProfile)
+                              Expanded(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: 38,
+                                  child: OutlinedButton.icon(
+                                    onPressed: _followStatusLoading
                                         ? null
-                                        : () => _openChat(p),
+                                        : _followStatusUnavailable
+                                        ? _refreshFollowStatus
+                                        : () => _toggleFollow(p),
                                     icon: Icon(
-                                      isMessageBlocked
-                                          ? Icons.lock_outline
-                                          : Icons.chat_bubble_rounded,
-                                      size: 15,
+                                      _followStatusLoading
+                                          ? Icons.sync_rounded
+                                          : _followStatusUnavailable
+                                          ? Icons.refresh_rounded
+                                          : _isFollowing
+                                          ? Icons.check_rounded
+                                          : Icons.person_add_alt_1_rounded,
+                                      size: 14,
                                     ),
                                     label: Text(
-                                      _isPrivateLocked &&
-                                              _connectRequestStatus ==
-                                                  'rejected'
-                                          ? 'Request Declined'
-                                          : _isPrivateLocked
-                                          ? 'Connect to Message'
-                                          : 'Send Message',
+                                      _followStatusLoading
+                                          ? 'Checking…'
+                                          : _followStatusUnavailable
+                                          ? 'Retry'
+                                          : _isFollowing
+                                          ? 'Following'
+                                          : 'Follow',
                                       style: const TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primary,
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
+                                    style: OutlinedButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
+                                        horizontal: 8,
                                       ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (canFollowProfile)
-                            Expanded(
-                              flex: 2,
-                              child: SizedBox(
+                            if (!_isPrivateLocked) ...[
+                              const SizedBox(width: 6),
+                              SizedBox(
                                 height: 38,
-                                child: OutlinedButton.icon(
-                                  onPressed: _followStatusLoading
-                                      ? null
-                                      : _followStatusUnavailable
-                                      ? _refreshFollowStatus
-                                      : () => _toggleFollow(p),
-                                  icon: Icon(
-                                    _followStatusLoading
-                                        ? Icons.sync_rounded
-                                        : _followStatusUnavailable
-                                        ? Icons.refresh_rounded
-                                        : _isFollowing
-                                        ? Icons.check_rounded
-                                        : Icons.person_add_alt_1_rounded,
-                                    size: 14,
+                                width: 38,
+                                child: IconButton.outlined(
+                                  tooltip: 'Plan a Date',
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 16,
                                   ),
-                                  label: Text(
-                                    _followStatusLoading
-                                        ? 'Checking…'
-                                        : _followStatusUnavailable
-                                        ? 'Retry'
-                                        : _isFollowing
-                                        ? 'Following'
-                                        : 'Follow',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
+                                  onPressed: () => Navigator.pushNamed(
+                                    context,
+                                    RouteNames.datePlanner,
+                                    arguments: {
+                                      'partnerId': p.id,
+                                      'partnerName': p.name,
+                                    },
                                   ),
                                 ),
                               ),
-                            ),
-                          if (!_isPrivateLocked) ...[
-                            const SizedBox(width: 6),
-                            SizedBox(
-                              height: 38,
-                              width: 38,
-                              child: IconButton.outlined(
-                                tooltip: 'Plan a Date',
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 16,
-                                ),
-                                onPressed: () => Navigator.pushNamed(
-                                  context,
-                                  RouteNames.datePlanner,
-                                  arguments: {
-                                    'partnerId': p.id,
-                                    'partnerName': p.name,
+                              const SizedBox(width: 6),
+                              SizedBox(
+                                height: 38,
+                                width: 38,
+                                child: IconButton.outlined(
+                                  tooltip: 'Like',
+                                  padding: EdgeInsets.zero,
+                                  icon: Icon(
+                                    _isLiked
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    size: 17,
+                                    color: _isLiked
+                                        ? AppColors.primary
+                                        : ThemeController.accentColor(context),
+                                  ),
+                                  onPressed: () {
+                                    setState(() => _isLiked = !_isLiked);
+                                    if (_isLiked) {
+                                      DatabaseService.instance.recordSwipe(
+                                        targetId: p.id,
+                                        action: 'like',
+                                      );
+                                    }
                                   },
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            SizedBox(
-                              height: 38,
-                              width: 38,
-                              child: IconButton.outlined(
-                                tooltip: 'Like',
-                                padding: EdgeInsets.zero,
-                                icon: Icon(
-                                  _isLiked
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  size: 17,
-                                  color: _isLiked
-                                      ? AppColors.primary
-                                      : ThemeController.accentColor(context),
-                                ),
-                                onPressed: () {
-                                  setState(() => _isLiked = !_isLiked);
-                                  if (_isLiked) {
-                                    DatabaseService.instance.recordSwipe(
-                                      targetId: p.id,
-                                      action: 'like',
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
+                            ],
                           ],
-                        ],
-                      ),
+                        ),
                       if (canManageSafety) ...[
                         const SizedBox(height: 8),
                         SizedBox(
@@ -1912,6 +1916,13 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     final interests = full?.interestProfile;
     final personality = full?.personalityProfile;
     final relationship = full?.relationshipPreferences;
+    final prompts = (full?.prompts ?? const [])
+        .where(
+          (prompt) =>
+              prompt.promptText.trim().isNotEmpty &&
+              prompt.answer.trim().isNotEmpty,
+        )
+        .toList(growable: false);
 
     String? clean(String? raw) {
       final trimmed = raw?.trim() ?? '';
@@ -1944,59 +1955,79 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       ...(interests?.hobbies ?? const []),
     }.where((e) => e.trim().isNotEmpty).toList();
 
-    final cards = <({String title, IconData icon, List<MapEntry<String, String>> rows})>[
-      if (aboutBody != null || clean(user?.headline) != null)
-        (
-          title: 'About',
-          icon: Icons.person_outline_rounded,
-          rows: [
-            if (clean(user?.headline) != null)
-              MapEntry('Headline', clean(user?.headline)!),
-            if (aboutBody != null) MapEntry('Bio', aboutBody),
-            if (clean(user?.thingsIEnjoy) != null)
-              MapEntry('Enjoys', clean(user?.thingsIEnjoy)!),
-          ],
-        ),
-      if (currentCity != null || stateCountry.isNotEmpty || hometown != null)
-        (
-          title: 'Location & Roots',
-          icon: Icons.location_on_outlined,
-          rows: [
-            if (currentCity != null) MapEntry('Current City', currentCity),
-            if (stateCountry.isNotEmpty) MapEntry('Region', stateCountry),
-            if (hometown != null) MapEntry('Hometown', hometown),
-          ],
-        ),
-      if (workText.isNotEmpty || education != null || languages.isNotEmpty)
-        (
-          title: 'Work & Background',
-          icon: Icons.work_outline_rounded,
-          rows: [
-            if (workText.isNotEmpty) MapEntry('Work', workText),
-            if (education != null) MapEntry('Education', education),
-            if (languages.isNotEmpty) MapEntry('Languages', languages),
-            if (clean(user?.gender) != null) MapEntry('Gender', clean(user?.gender)!),
-          ],
-        ),
-      if (allInterests.isNotEmpty ||
-          clean(p.archetype) != null ||
-          clean(personality?.energyType) != null ||
-          clean(relationship?.relationshipIntention) != null)
-        (
-          title: 'Vibe & Interests',
-          icon: Icons.auto_awesome_outlined,
-          rows: [
-            if (allInterests.isNotEmpty)
-              MapEntry('Interests', allInterests.take(6).join(', ')),
-            if (clean(p.archetype) != null)
-              MapEntry('Archetype', clean(p.archetype)!),
-            if (clean(personality?.energyType) != null)
-              MapEntry('Energy', clean(personality?.energyType)!),
-            if (clean(relationship?.relationshipIntention) != null)
-              MapEntry('Looking for', clean(relationship?.relationshipIntention)!),
-          ],
-        ),
-    ];
+    final cards =
+        <({String title, IconData icon, List<MapEntry<String, String>> rows})>[
+          if (aboutBody != null || clean(user?.headline) != null)
+            (
+              title: 'About',
+              icon: Icons.person_outline_rounded,
+              rows: [
+                if (clean(user?.headline) != null)
+                  MapEntry('Headline', clean(user?.headline)!),
+                if (aboutBody != null) MapEntry('Bio', aboutBody),
+                if (clean(user?.thingsIEnjoy) != null)
+                  MapEntry('Enjoys', clean(user?.thingsIEnjoy)!),
+              ],
+            ),
+          if (currentCity != null ||
+              stateCountry.isNotEmpty ||
+              hometown != null)
+            (
+              title: 'Location & Roots',
+              icon: Icons.location_on_outlined,
+              rows: [
+                if (currentCity != null) MapEntry('Current City', currentCity),
+                if (stateCountry.isNotEmpty) MapEntry('Region', stateCountry),
+                if (hometown != null) MapEntry('Hometown', hometown),
+              ],
+            ),
+          if (workText.isNotEmpty || education != null || languages.isNotEmpty)
+            (
+              title: 'Work & Background',
+              icon: Icons.work_outline_rounded,
+              rows: [
+                if (workText.isNotEmpty) MapEntry('Work', workText),
+                if (education != null) MapEntry('Education', education),
+                if (languages.isNotEmpty) MapEntry('Languages', languages),
+                if (clean(user?.gender) != null)
+                  MapEntry('Gender', clean(user?.gender)!),
+              ],
+            ),
+          if (allInterests.isNotEmpty ||
+              clean(p.archetype) != null ||
+              clean(personality?.energyType) != null ||
+              clean(relationship?.relationshipIntention) != null)
+            (
+              title: 'Vibe & Interests',
+              icon: Icons.auto_awesome_outlined,
+              rows: [
+                if (allInterests.isNotEmpty)
+                  MapEntry('Interests', allInterests.take(6).join(', ')),
+                if (clean(p.archetype) != null)
+                  MapEntry('Archetype', clean(p.archetype)!),
+                if (clean(personality?.energyType) != null)
+                  MapEntry('Energy', clean(personality?.energyType)!),
+                if (clean(relationship?.relationshipIntention) != null)
+                  MapEntry(
+                    'Looking for',
+                    clean(relationship?.relationshipIntention)!,
+                  ),
+              ],
+            ),
+          if (prompts.isNotEmpty)
+            (
+              title: 'Prompts & Answers',
+              icon: Icons.question_answer_outlined,
+              rows: prompts
+                  .map(
+                    (prompt) => MapEntry(
+                      prompt.promptText.trim(),
+                      prompt.answer.trim(),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+        ];
 
     if (cards.isEmpty) return const SizedBox.shrink();
 
@@ -2057,12 +2088,16 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                       children: [
                         Icon(card.icon, size: 15, color: accentCol),
                         const SizedBox(width: 6),
-                        Text(
-                          card.title,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: textCol,
+                        Expanded(
+                          child: Text(
+                            card.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: textCol,
+                            ),
                           ),
                         ),
                       ],

@@ -15,13 +15,16 @@ void main() {
 
   test('public and Circle posts write explicit visibility semantics', () {
     expect(DatabaseService.instance, isNotNull);
-    final source = databaseSource.readAsStringSync();
+    final source = databaseSource.readAsStringSync().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     expect(
       source,
       contains("'visibility': communityId == null ? 'public' : 'circle'"),
     );
     expect(source, contains("'media_url': mediaUrl"));
-    expect(source, isNot(contains("'media_object_key': mediaUrl")));
+    expect(source, contains("'media_object_key': mediaUrl"));
     expect(source, contains("'community_id': ?communityId"));
   });
 

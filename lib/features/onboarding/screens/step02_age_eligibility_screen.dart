@@ -96,7 +96,8 @@ class _Step02AgeEligibilityScreenState
       stepNumber: 2,
       title: 'Age Eligibility',
       subtitle: 'You must be at least 12 years old to use VYOM (Teen Mode applies for 12–17).',
-      canProceed: AdultEligibility.isEligibleMember(_selectedDob) && _isEligible,
+      canProceed:
+          AdultEligibility.isEligibleMember(_selectedDob) && _isEligible,
       onNext: _onNext,
       onBack: widget.onBack,
       child: Column(

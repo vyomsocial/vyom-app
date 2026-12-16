@@ -79,9 +79,7 @@ class ExperiencesHubScreen extends StatelessWidget {
                 Text(
                   'Explore AI matchmaking, curated live connection lounges, private safety companions, and personalized date plans.',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySm(
-                    color: subCol,
-                  ),
+                  style: AppTextStyles.bodySm(color: subCol),
                 ),
               ],
             ),

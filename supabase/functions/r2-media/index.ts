@@ -15,6 +15,7 @@ type MediaPurpose =
   | "reel"
   | "story"
   | "chat_attachment"
+  | "voice_intro"
   | "verification";
 
 interface PurposeRule {
@@ -27,6 +28,13 @@ const videoTypes = new Set([
   "video/mp4",
   "video/quicktime",
   "video/x-m4v",
+]);
+const audioTypes = new Set([
+  "audio/mp4",
+  "audio/aac",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
 ]);
 const purposeRules: Record<MediaPurpose, PurposeRule> = {
   profile_avatar: { maxBytes: 10 * 1024 * 1024, mimeTypes: imageTypes },
@@ -46,12 +54,11 @@ const purposeRules: Record<MediaPurpose, PurposeRule> = {
     mimeTypes: new Set([
       ...imageTypes,
       ...videoTypes,
-      "audio/mp4",
-      "audio/aac",
-      "audio/mpeg",
+      ...audioTypes,
       "application/pdf",
     ]),
   },
+  voice_intro: { maxBytes: 10 * 1024 * 1024, mimeTypes: audioTypes },
   verification: {
     maxBytes: 50 * 1024 * 1024,
     mimeTypes: new Set([...imageTypes, ...videoTypes]),
@@ -113,6 +120,10 @@ function fileExtension(contentType: string): string {
       return "aac";
     case "audio/mpeg":
       return "mp3";
+    case "audio/wav":
+      return "wav";
+    case "audio/ogg":
+      return "ogg";
     case "application/pdf":
       return "pdf";
     default:
@@ -134,6 +145,36 @@ function requiredString(
 function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     .test(value);
+}
+
+const safeErrorMessages = new Set([
+  "unsupported_content_type",
+  "invalid_json_body",
+  "media_asset_lookup_failed",
+  "media_asset_delete_state_failed",
+  "voice_intro_eligibility_check_failed",
+  "media_asset_insert_failed",
+  "media_asset_retry_failed",
+  "media_asset_complete_failed",
+  "invalid_media_cleanup_failed",
+  "media_access_check_failed",
+  "conversation_lookup_failed",
+  "chat_media_cleanup_lookup_failed",
+  "chat_media_asset_lookup_failed",
+  "chat_media_reference_lookup_failed",
+  "chat_media_asset_update_failed",
+  "chat_media_cleanup_update_failed",
+]);
+
+function safeErrorCode(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown";
+  if (safeErrorMessages.has(error.message)) return error.message;
+  if (/^invalid_[A-Za-z0-9_]{1,60}$/.test(error.message)) return error.message;
+  const r2Status = /^r2_(head|signature_read|delete)_failed_([1-5][0-9]{2})$/.exec(
+    error.message,
+  );
+  if (r2Status) return `r2_${r2Status[1]}_failed_${r2Status[2]}`;
+  return error.name;
 }
 
 serve(async (request) => {
@@ -158,6 +199,16 @@ serve(async (request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const r2Config = readR2MediaConfig((name) => Deno.env.get(name));
   if (!supabaseUrl || !anonKey || !serviceRoleKey || !r2Config) {
+    const missing = [
+      ["SUPABASE_URL", supabaseUrl],
+      ["SUPABASE_ANON_KEY", anonKey],
+      ["SUPABASE_SERVICE_ROLE_KEY", serviceRoleKey],
+      ["R2_ACCOUNT_ID", Deno.env.get("R2_ACCOUNT_ID")],
+      ["R2_ACCESS_KEY_ID", Deno.env.get("R2_ACCESS_KEY_ID")],
+      ["R2_SECRET_ACCESS_KEY", Deno.env.get("R2_SECRET_ACCESS_KEY")],
+      ["R2_BUCKET_NAME", Deno.env.get("R2_BUCKET_NAME")],
+    ].filter(([, value]) => !value).map(([name]) => name);
+    console.error(JSON.stringify({ event: "r2_media_configuration_missing", missing }));
     return jsonResponse(503, { error: "R2 media service is not configured" }, origin);
   }
 
@@ -210,7 +261,7 @@ serve(async (request) => {
     } catch (error) {
       console.error(JSON.stringify({
         event: "r2_account_media_cleanup_failed",
-        errorType: error instanceof Error ? error.message : "unknown",
+        errorCode: safeErrorCode(error),
       }));
       return jsonResponse(503, { error: "R2 media cleanup failed" }, origin);
     }
@@ -252,6 +303,16 @@ serve(async (request) => {
           !rule.mimeTypes.has(contentType)
         ) {
           return jsonResponse(415, { error: "Unsupported media type or size" }, origin);
+        }
+
+        if (typedPurpose === "voice_intro") {
+          const { data: canUpload, error: eligibilityError } = await userClient.rpc(
+            "vyom_can_upload_voice_intro_v1",
+          );
+          if (eligibilityError) throw new Error("voice_intro_eligibility_check_failed");
+          if (canUpload !== true) {
+            return jsonResponse(403, { error: "Voice intro upload is not available" }, origin);
+          }
         }
 
         let { data: asset, error: lookupError } = await adminClient
@@ -437,15 +498,20 @@ serve(async (request) => {
         }
         const { data: asset, error: lookupError } = await adminClient
           .from("media_assets")
-          .select("owner_id,object_key,status")
+          .select("owner_id,purpose,object_key,status")
           .eq("id", mediaId)
           .maybeSingle();
         if (lookupError) throw new Error("media_asset_lookup_failed");
         if (!asset || asset.status !== "ready") {
           return jsonResponse(404, { error: "Media not found" }, origin);
         }
+        const accessRpc = asset.purpose === "voice_intro"
+          ? "vyom_can_read_voice_intro_v1"
+          : asset.purpose === "community_post"
+          ? "vyom_can_read_community_post_media_v1"
+          : "vyom_can_read_media_asset_v1";
         const { data: canRead, error: accessError } = await userClient.rpc(
-          "vyom_can_read_media_asset_v1",
+          accessRpc,
           { p_media_id: mediaId },
         );
         if (accessError) throw new Error("media_access_check_failed");
@@ -607,7 +673,7 @@ serve(async (request) => {
     console.error(JSON.stringify({
       event: "r2_media_request_failed",
       action: typeof body.action === "string" ? body.action : "unknown",
-      errorType: error instanceof Error ? error.name : "unknown",
+      errorCode: safeErrorCode(error),
     }));
     return jsonResponse(503, { error: "R2 media request failed" }, origin);
   }

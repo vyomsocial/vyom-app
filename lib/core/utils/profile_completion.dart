@@ -136,10 +136,14 @@ class ProfileCompletionEngine {
       out.add('Basic Details');
     }
     if (profile.media.isNotEmpty) out.add('Profile Photo');
-    if (profile.relationshipPreferences?.relationshipIntention?.trim().isNotEmpty == true) {
+    if (profile.relationshipPreferences?.relationshipIntention
+            ?.trim()
+            .isNotEmpty ==
+        true) {
       out.add('Relationship Goal');
     }
-    if (u?.bio?.trim().isNotEmpty == true || u?.shortBio?.trim().isNotEmpty == true) {
+    if (u?.bio?.trim().isNotEmpty == true ||
+        u?.shortBio?.trim().isNotEmpty == true) {
       out.add('About You');
     }
     if ((profile.interestProfile?.interests.length ?? 0) >= 3) {

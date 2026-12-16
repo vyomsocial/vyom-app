@@ -17,11 +17,36 @@ class ProfileStudioScreen extends StatefulWidget {
 
 class _ProfileStudioScreenState extends State<ProfileStudioScreen> {
   static const _themes = [
-    (id: 'vyom_classic', label: 'VYOM Classic', color: Color(0xFF326DBB), premium: false),
-    (id: 'ocean_blue', label: 'Ocean Blue', color: Color(0xFF1D4E89), premium: false),
-    (id: 'midnight_slate', label: 'Midnight Slate', color: Color(0xFF334155), premium: false),
-    (id: 'aurora_premium', label: 'Aurora (Premium)', color: Color(0xFF6D28D9), premium: true),
-    (id: 'royal_cobalt_premium', label: 'Royal Cobalt (Premium)', color: Color(0xFF1E40AF), premium: true),
+    (
+      id: 'vyom_classic',
+      label: 'VYOM Classic',
+      color: Color(0xFF326DBB),
+      premium: false,
+    ),
+    (
+      id: 'ocean_blue',
+      label: 'Ocean Blue',
+      color: Color(0xFF1D4E89),
+      premium: false,
+    ),
+    (
+      id: 'midnight_slate',
+      label: 'Midnight Slate',
+      color: Color(0xFF334155),
+      premium: false,
+    ),
+    (
+      id: 'aurora_premium',
+      label: 'Aurora (Premium)',
+      color: Color(0xFF6D28D9),
+      premium: true,
+    ),
+    (
+      id: 'royal_cobalt_premium',
+      label: 'Royal Cobalt (Premium)',
+      color: Color(0xFF1E40AF),
+      premium: true,
+    ),
   ];
 
   static const _frames = [
@@ -87,9 +112,8 @@ class _ProfileStudioScreenState extends State<ProfileStudioScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not apply style: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not apply style: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -113,9 +137,8 @@ class _ProfileStudioScreenState extends State<ProfileStudioScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not reset style: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not reset style: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -258,8 +281,14 @@ class _ProfileStudioScreenState extends State<ProfileStudioScreen> {
                             labelText: 'Background',
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'clean', child: Text('Clean')),
-                            DropdownMenuItem(value: 'soft_tint', child: Text('Soft Tint')),
+                            DropdownMenuItem(
+                              value: 'clean',
+                              child: Text('Clean'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'soft_tint',
+                              child: Text('Soft Tint'),
+                            ),
                           ],
                           onChanged: (v) {
                             if (v != null) setState(() => _backgroundStyle = v);
@@ -274,8 +303,14 @@ class _ProfileStudioScreenState extends State<ProfileStudioScreen> {
                             labelText: 'Highlights',
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'pill', child: Text('Pill')),
-                            DropdownMenuItem(value: 'card', child: Text('Card')),
+                            DropdownMenuItem(
+                              value: 'pill',
+                              child: Text('Pill'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'card',
+                              child: Text('Card'),
+                            ),
                           ],
                           onChanged: (v) {
                             if (v != null) setState(() => _highlightStyle = v);

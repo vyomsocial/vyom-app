@@ -195,7 +195,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (title.isEmpty && body.isEmpty && _selectedMediaBytes == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Add a title, message, or media for your Circle post.'),
+            content: Text(
+              'Add a title, message, or media for your Circle post.',
+            ),
           ),
         );
         return;

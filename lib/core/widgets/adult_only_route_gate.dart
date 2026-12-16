@@ -142,9 +142,8 @@ class _AgeRestrictedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 TextButton.icon(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pushNamed(RouteNames.helpCenter),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(RouteNames.helpCenter),
                   icon: const Icon(Icons.support_agent_rounded),
                   label: const Text('Open Support & HelpDesk'),
                 ),
@@ -186,9 +185,8 @@ class _EligibilityUnavailableScreen extends StatelessWidget {
                 FilledButton(onPressed: onRetry, child: const Text('Retry')),
                 const SizedBox(height: 8),
                 TextButton.icon(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pushNamed(RouteNames.helpCenter),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(RouteNames.helpCenter),
                   icon: const Icon(Icons.support_agent_rounded),
                   label: const Text('Open Support & HelpDesk'),
                 ),

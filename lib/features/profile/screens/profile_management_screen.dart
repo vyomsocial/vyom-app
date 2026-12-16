@@ -120,18 +120,16 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen> {
         ),
         title: Text(
           'Profile & Personality Hub',
-          style: AppTextStyles.titleSm(
-            color: textCol,
-          ).copyWith(fontWeight: FontWeight.w700),
+          style: AppTextStyles.titleSm(color: textCol)
+              .copyWith(fontWeight: FontWeight.w700),
         ),
         actions: [
           TextButton(
             onPressed: () => _openEditSection(0),
             child: Text(
               'Edit',
-              style: AppTextStyles.labelMd(
-                color: AppColors.primary,
-              ).copyWith(fontWeight: FontWeight.w700),
+              style: AppTextStyles.labelMd(color: AppColors.primary)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -357,7 +355,8 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen> {
                         _QuickSectionTile(
                           icon: Icons.favorite_border_rounded,
                           title: 'What You Are Looking For',
-                          subtitle: 'Relationship goals and matching preferences',
+                          subtitle:
+                              'Relationship goals and matching preferences',
                           onTap: () => _openEditSection(4),
                         ),
                         _QuickSectionTile(
@@ -406,18 +405,11 @@ class _QuickSectionTile extends StatelessWidget {
           leading: Icon(icon, color: AppColors.primary, size: 22),
           title: Text(
             title,
-            style: AppTextStyles.labelMd(
-              color: textCol,
-            ).copyWith(fontWeight: FontWeight.w600),
+            style: AppTextStyles.labelMd(color: textCol)
+                .copyWith(fontWeight: FontWeight.w600),
           ),
-          subtitle: Text(
-            subtitle,
-            style: AppTextStyles.bodySm(color: subCol),
-          ),
-          trailing: Icon(
-            Icons.chevron_right_rounded,
-            color: subCol,
-          ),
+          subtitle: Text(subtitle, style: AppTextStyles.bodySm(color: subCol)),
+          trailing: Icon(Icons.chevron_right_rounded, color: subCol),
           onTap: onTap,
         ),
         if (showDivider) Divider(height: 1, color: borderCol),

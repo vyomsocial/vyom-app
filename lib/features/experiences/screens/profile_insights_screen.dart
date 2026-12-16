@@ -79,8 +79,7 @@ class _ProfileInsightsScreenState extends State<ProfileInsightsScreen> {
                   icon: Icons.bar_chart_rounded,
                   badge: 'GENUINE METRICS',
                   title: 'How Your Profile Performs',
-                  description:
-                      'Aggregated views and engagement from real activity. Repeat refreshes are deduplicated daily, and visitor identities remain private.',
+                  description: 'Aggregated views and engagement from real activity. Repeat refreshes are deduplicated daily, and visitor identities remain private.',
                 ),
                 const SizedBox(height: 16),
                 GridView.count(
@@ -136,11 +135,12 @@ class _ProfileInsightsScreenState extends State<ProfileInsightsScreen> {
                   VyomProfileSectionCard(
                     icon: Icons.workspace_premium_outlined,
                     title: 'Extended 30-Day Trends',
-                    subtitle:
-                        '30-day profile analytics require an active verified VYOM membership.',
+                    subtitle: '30-day profile analytics require an active verified VYOM membership.',
                     trailing: TextButton(
-                      onPressed: () =>
-                          Navigator.pushNamed(context, RouteNames.subscriptionTiers),
+                      onPressed: () => Navigator.pushNamed(
+                        context,
+                        RouteNames.subscriptionTiers,
+                      ),
                       child: const Text('View Plans'),
                     ),
                     child: const SizedBox.shrink(),
@@ -187,9 +187,8 @@ class _InsightTile extends StatelessWidget {
           Icon(icon, color: AppColors.primary, size: 20),
           Text(
             value,
-            style: AppTextStyles.headlineSm(
-              color: textCol,
-            ).copyWith(fontWeight: FontWeight.w800),
+            style: AppTextStyles.headlineSm(color: textCol)
+                .copyWith(fontWeight: FontWeight.w800),
           ),
           Text(label, style: AppTextStyles.labelSm(color: subCol)),
         ],

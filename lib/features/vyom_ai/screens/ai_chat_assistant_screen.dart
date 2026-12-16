@@ -90,24 +90,31 @@ class _AiChatAssistantScreenState extends State<AiChatAssistantScreen> {
     _scrollToBottom();
 
     // Live Vyom AI — calls Supabase Edge Function with graceful error handling
-    AiService.instance.askWingman(prompt: text.trim()).then((reply) {
-      if (!mounted) return;
-      setState(() {
-        _isTyping = false;
-        _messages.add({'isUser': false, 'text': reply, 'time': 'Just now'});
-      });
-      _scrollToBottom();
-    }).catchError((Object e) {
-      if (!mounted) return;
-      final message = e is AiServiceException
-          ? e.message
-          : 'Could not reach Vyom AI right now. Please try again.';
-      setState(() {
-        _isTyping = false;
-        _messages.add({'isUser': false, 'text': message, 'time': 'Just now'});
-      });
-      _scrollToBottom();
-    });
+    AiService.instance
+        .askWingman(prompt: text.trim())
+        .then((reply) {
+          if (!mounted) return;
+          setState(() {
+            _isTyping = false;
+            _messages.add({'isUser': false, 'text': reply, 'time': 'Just now'});
+          });
+          _scrollToBottom();
+        })
+        .catchError((Object e) {
+          if (!mounted) return;
+          final message = e is AiServiceException
+              ? e.message
+              : 'Could not reach Vyom AI right now. Please try again.';
+          setState(() {
+            _isTyping = false;
+            _messages.add({
+              'isUser': false,
+              'text': message,
+              'time': 'Just now',
+            });
+          });
+          _scrollToBottom();
+        });
   }
 
   void _scrollToBottom() {

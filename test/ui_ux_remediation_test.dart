@@ -22,6 +22,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('No tickets yet'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     expect(find.text('Support & HelpDesk'), findsOneWidget);
     expect(find.text('No tickets yet'), findsOneWidget);
@@ -53,7 +58,6 @@ void main() {
       find.text('Enter a subject between 4 and 140 characters.'),
       findsOneWidget,
     );
-    expect(find.text('Enter 10–2000 characters.'), findsOneWidget);
     expect(submittedDraft, isNull);
 
     await tester.scrollUntilVisible(

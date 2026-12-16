@@ -256,7 +256,9 @@ class _ClaimBargProfileScreenState extends State<ClaimBargProfileScreen> {
                     style: AppTextStyles.labelSm(color: AppColors.primary),
                   ),
                   const SizedBox(height: 4),
-                  ..._myClaims.take(3).map(
+                  ..._myClaims
+                      .take(3)
+                      .map(
                         (c) => Text(
                           '@${c['barg_username']} — ${c['status']?.toString().toUpperCase()}',
                           style: AppTextStyles.bodySm(color: textCol),
@@ -318,12 +320,16 @@ class _ClaimBargProfileScreenState extends State<ClaimBargProfileScreen> {
                                 children: [
                                   Text(
                                     p.name,
-                                    style: AppTextStyles.titleSm(color: textCol),
+                                    style: AppTextStyles.titleSm(
+                                      color: textCol,
+                                    ),
                                   ),
                                   if (handle.isNotEmpty)
                                     Text(
                                       '@$handle',
-                                      style: AppTextStyles.bodySm(color: subCol),
+                                      style: AppTextStyles.bodySm(
+                                        color: subCol,
+                                      ),
                                     ),
                                 ],
                               ),

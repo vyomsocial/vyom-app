@@ -150,18 +150,15 @@ class _TopCreatorsScreenState extends State<TopCreatorsScreen>
           labelStyle: AppTextStyles.labelMd(color: AppColors.primary)
               .copyWith(fontWeight: FontWeight.w700),
           tabs: _tabs
-              .map(
-                (t) => Tab(
-                  icon: Icon(t.icon, size: 18),
-                  text: t.label,
-                ),
-              )
+              .map((t) => Tab(icon: Icon(t.icon, size: 18), text: t.label))
               .toList(),
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: _tabs.map((t) => _buildCreatorList(t.key, textCol, subCol)).toList(),
+        children: _tabs
+            .map((t) => _buildCreatorList(t.key, textCol, subCol))
+            .toList(),
       ),
     );
   }
@@ -320,8 +317,9 @@ class _TopCreatorsScreenState extends State<TopCreatorsScreen>
                     backgroundColor: isFollowing
                         ? AppColors.primary.withValues(alpha: 0.1)
                         : AppColors.primary,
-                    foregroundColor:
-                        isFollowing ? AppColors.primary : Colors.white,
+                    foregroundColor: isFollowing
+                        ? AppColors.primary
+                        : Colors.white,
                     side: const BorderSide(color: AppColors.primary),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,

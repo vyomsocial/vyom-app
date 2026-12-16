@@ -62,9 +62,7 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
     if (picked != null && mounted) {
       setState(() {
         _selectedDob = picked;
-        _errorMessage = AdultEligibility.isAdult(picked, asOf: now)
-            ? null
-            : 'VYOM is strictly 18+. You must be at least 18 years old to register.';
+        _errorMessage = AdultEligibility.isAdult(picked, asOf: now) ? null : 'VYOM is strictly 18+. You must be at least 18 years old to register.';
       });
     }
   }
@@ -499,10 +497,7 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
                   child: InputDecorator(
                     decoration: InputDecoration(
                       labelText: 'Date of Birth (18+ Required)',
-                      prefixIcon: const Icon(
-                        Icons.cake_outlined,
-                        size: 20,
-                      ),
+                      prefixIcon: const Icon(Icons.cake_outlined, size: 20),
                       filled: true,
                       fillColor: Theme.of(context)
                           .colorScheme

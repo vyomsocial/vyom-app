@@ -134,17 +134,18 @@ class GalaxyPainter extends CustomPainter {
 
         // Shaded 3D-like planet sphere
         final spherePaint = Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.35),
-            colors: [
-              Colors.white.withValues(alpha: 0.92),
-              orbit.color,
-              orbit.color.withValues(alpha: 0.85),
-            ],
-            stops: const [0.0, 0.45, 1.0],
-          ).createShader(
-            Rect.fromCircle(center: planetPos, radius: orbit.planetRadius),
-          );
+          ..shader =
+              RadialGradient(
+                center: const Alignment(-0.35, -0.35),
+                colors: [
+                  Colors.white.withValues(alpha: 0.92),
+                  orbit.color,
+                  orbit.color.withValues(alpha: 0.85),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ).createShader(
+                Rect.fromCircle(center: planetPos, radius: orbit.planetRadius),
+              );
         canvas.drawCircle(planetPos, orbit.planetRadius, spherePaint);
 
         // Tilted Saturn-style ring for outer gas giant
@@ -203,11 +204,11 @@ class GalaxyPainter extends CustomPainter {
         colors: [
           (arm == 0
                   ? (lightSurface
-                      ? const Color(0xFF7C3AED)
-                      : CosmicPalette.neonPurple)
+                        ? const Color(0xFF7C3AED)
+                        : CosmicPalette.neonPurple)
                   : (lightSurface
-                      ? const Color(0xFF2563EB)
-                      : CosmicPalette.electricBlue))
+                        ? const Color(0xFF2563EB)
+                        : CosmicPalette.electricBlue))
               .withValues(alpha: (lightSurface ? 0.20 : 0.14) * breath),
           Colors.transparent,
         ],
@@ -223,13 +224,14 @@ class GalaxyPainter extends CustomPainter {
       final py = math.sin(p.angle) * r;
       final particleColor = lightSurface
           ? (i % 9 == 0
-              ? const Color(0xFFF59E0B)
-              : p.color == CosmicPalette.whiteText
-              ? const Color(0xFF4F46E5)
-              : p.color)
+                ? const Color(0xFFF59E0B)
+                : p.color == CosmicPalette.whiteText
+                ? const Color(0xFF4F46E5)
+                : p.color)
           : p.color;
       _particlePaint.color = particleColor.withValues(
-        alpha: (lightSurface ? math.min(1.0, p.opacity * 1.15) : p.opacity) *
+        alpha:
+            (lightSurface ? math.min(1.0, p.opacity * 1.15) : p.opacity) *
             breath,
       );
       canvas.drawCircle(
@@ -275,10 +277,17 @@ class GalaxyPainter extends CustomPainter {
         Offset.zero,
         sunRadius,
         Paint()
-          ..shader = const RadialGradient(
-            center: Alignment(-0.25, -0.25),
-            colors: [Color(0xFFFFFBEB), Color(0xFFF59E0B), Color(0xFFD97706)],
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: sunRadius)),
+          ..shader =
+              const RadialGradient(
+                center: Alignment(-0.25, -0.25),
+                colors: [
+                  Color(0xFFFFFBEB),
+                  Color(0xFFF59E0B),
+                  Color(0xFFD97706),
+                ],
+              ).createShader(
+                Rect.fromCircle(center: Offset.zero, radius: sunRadius),
+              ),
       );
     }
 

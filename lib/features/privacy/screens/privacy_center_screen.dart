@@ -541,7 +541,8 @@ class _PrivacyCenterScreenState extends State<PrivacyCenterScreen> {
                       style: AppTextStyles.bodySm(color: textCol)
                           .copyWith(fontWeight: FontWeight.w600),
                     ),
-                    value: _visibility.professionVisible &&
+                    value:
+                        _visibility.professionVisible &&
                         _visibility.educationVisible,
                     onChanged: _isLoadingPrivacy || _isSavingPrivacy
                         ? null
@@ -560,7 +561,8 @@ class _PrivacyCenterScreenState extends State<PrivacyCenterScreen> {
                       style: AppTextStyles.bodySm(color: textCol)
                           .copyWith(fontWeight: FontWeight.w600),
                     ),
-                    value: _visibility.locationVisible &&
+                    value:
+                        _visibility.locationVisible &&
                         _visibility.languagesVisible,
                     onChanged: _isLoadingPrivacy || _isSavingPrivacy
                         ? null

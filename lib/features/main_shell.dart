@@ -75,7 +75,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(AppPermissionService.instance.promptSignupPermissionsIfNeeded(context));
+      unawaited(
+        AppPermissionService.instance.promptSignupPermissionsIfNeeded(context),
+      );
       unawaited(DatabaseService.instance.recordDeviceSession());
       unawaited(DatabaseService.instance.fetchBargProfiles(limit: 20));
       unawaited(DatabaseService.instance.fetchFollowingIds());

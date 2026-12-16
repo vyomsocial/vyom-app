@@ -363,6 +363,11 @@ void main() {
   testWidgets('Profile details show permitted fields and every prompt', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final profile = ProfileModel(
       id: '00000000-0000-0000-0000-000000000706',
       name: 'Visible Member',
@@ -441,11 +446,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Designing thoughtful products'), findsOneWidget);
+    expect(
+      find.textContaining('Designing thoughtful products', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('Jaipur'), findsWidgets);
-    expect(find.text('Design'), findsOneWidget);
-    expect(find.text('Fourth answer'), findsOneWidget);
-    expect(find.text('Visible interest'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Interests: Visible interest, Design',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Fourth answer', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('Visible Member, 31'), findsNothing);
     expect(
       find.byWidgetPredicate(
@@ -752,5 +768,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(Image), findsWidgets);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -497,14 +497,9 @@ class VyomAppDrawer extends StatelessWidget {
     navigator.pop(); // close drawer
     try {
       await AuthService.instance.signOut();
-      navigator.pushNamedAndRemoveUntil(
-        RouteNames.welcome,
-        (_) => false,
-      );
+      navigator.pushNamedAndRemoveUntil(RouteNames.welcome, (_) => false);
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('Could not sign out: $e')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text('Could not sign out: $e')));
     }
   }
 }

@@ -62,6 +62,7 @@ void main() {
                 requestStatus: 'accepted',
                 requestDirection: 'accepted',
               ),
+              loadCompleteProfile: (_) async => null,
             ),
           ),
         );

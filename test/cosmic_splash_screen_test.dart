@@ -96,7 +96,7 @@ void main() {
       expect(find.text('Your universe. Your connections.'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 950));
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
       expect(find.text('WelcomeRoute'), findsOneWidget);
     },
   );

@@ -649,26 +649,10 @@ class _QuickCategoryStrip extends StatelessWidget {
       value: 'chat_messaging',
       icon: Icons.chat_bubble_outline_rounded,
     ),
-    (
-      label: 'Calls',
-      value: 'voice_video_calling',
-      icon: Icons.call_outlined,
-    ),
-    (
-      label: 'Circles',
-      value: 'communities',
-      icon: Icons.groups_outlined,
-    ),
-    (
-      label: 'Technical',
-      value: 'technical',
-      icon: Icons.build_outlined,
-    ),
-    (
-      label: 'Child Safety',
-      value: 'child_safety',
-      icon: Icons.shield_outlined,
-    ),
+    (label: 'Calls', value: 'voice_video_calling', icon: Icons.call_outlined),
+    (label: 'Circles', value: 'communities', icon: Icons.groups_outlined),
+    (label: 'Technical', value: 'technical', icon: Icons.build_outlined),
+    (label: 'Child Safety', value: 'child_safety', icon: Icons.shield_outlined),
   ];
 
   @override
@@ -753,7 +737,10 @@ class _FaqAccordionSection extends StatelessWidget {
               ],
             ),
             if (i < _faqs.length - 1)
-              Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.6)),
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.6),
+              ),
           ],
         ],
       ),
@@ -951,10 +938,7 @@ class _ContactCard extends StatelessWidget {
 }
 
 class _NewSupportTicketSheet extends StatefulWidget {
-  const _NewSupportTicketSheet({
-    required this.onCreate,
-    this.initialCategory,
-  });
+  const _NewSupportTicketSheet({required this.onCreate, this.initialCategory});
 
   final Future<void> Function(SupportTicketDraft draft) onCreate;
   final String? initialCategory;
@@ -1012,12 +996,13 @@ class _NewSupportTicketSheetState extends State<_NewSupportTicketSheet> {
           if (msg.contains('pgrst205') ||
               msg.contains('42p01') ||
               msg.contains('support_tickets')) {
-            _error =
-                'Support ticket database migration is pending deployment on Supabase. Please contact support@vyom.app meanwhile.';
+            _error = 'Support ticket database migration is pending deployment on Supabase. Please contact support@vyom.app meanwhile.';
           } else if (error is StateError) {
             _error = error.message;
           } else if (error is ArgumentError) {
-            _error = error.message?.toString() ?? 'Please check your ticket details.';
+            _error =
+                error.message?.toString() ??
+                'Please check your ticket details.';
           } else {
             _error = 'Ticket could not be submitted: $error';
           }
@@ -1132,14 +1117,18 @@ class _NewSupportTicketSheetState extends State<_NewSupportTicketSheet> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _priority,
-                      decoration: const InputDecoration(
-                        labelText: 'Priority',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Priority'),
                       items: const [
                         DropdownMenuItem(value: 'low', child: Text('Low')),
-                        DropdownMenuItem(value: 'normal', child: Text('Normal')),
+                        DropdownMenuItem(
+                          value: 'normal',
+                          child: Text('Normal'),
+                        ),
                         DropdownMenuItem(value: 'high', child: Text('High')),
-                        DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
+                        DropdownMenuItem(
+                          value: 'urgent',
+                          child: Text('Urgent'),
+                        ),
                       ],
                       onChanged: _submitting
                           ? null

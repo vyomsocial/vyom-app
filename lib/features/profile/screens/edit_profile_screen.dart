@@ -155,9 +155,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (_usernameController.text.isEmpty) {
         final rawUsername =
             (legacy['username']?.toString().trim().isNotEmpty == true
-                    ? legacy['username'].toString().trim()
-                    : legacy['barg_username']?.toString().trim()) ??
-                '';
+                ? legacy['username'].toString().trim()
+                : legacy['barg_username']?.toString().trim()) ??
+            '';
         final clean = rawUsername.replaceFirst(RegExp(r'^@+'), '');
         _usernameController.text = clean;
         _initialUsername = clean.toLowerCase();
@@ -503,7 +503,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         color: cardCol,
         border: Border(
           top: BorderSide(color: borderCol.withValues(alpha: 0.5), width: 0.8),
-          bottom: BorderSide(color: borderCol.withValues(alpha: 0.7), width: 0.8),
+          bottom: BorderSide(
+            color: borderCol.withValues(alpha: 0.7),
+            width: 0.8,
+          ),
         ),
       ),
       child: Padding(

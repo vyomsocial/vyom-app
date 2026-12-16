@@ -14,6 +14,10 @@ typedef R2ObjectUploader = Future<void> Function(
   Uint8List bytes,
   String contentType,
 );
+typedef LegacyStorageUrlResolver = Future<String> Function(
+  String bucket,
+  String path,
+);
 
 /// Lifecycle stages for any media upload and publishing workflow.
 enum MediaUploadStage {
@@ -56,17 +60,26 @@ class R2MediaException implements Exception {
 }
 
 class StorageMediaService {
-  StorageMediaService._() : _functionInvoker = null, _objectUploader = null;
+  StorageMediaService._()
+    : _functionInvoker = null,
+      _objectUploader = null,
+      _legacyStorageUrlResolver = null;
 
   static final StorageMediaService instance = StorageMediaService._();
   static final StreamController<String> _blockedUsers =
       StreamController<String>.broadcast();
 
   @visibleForTesting
-  StorageMediaService.forTesting(this._functionInvoker, {this._objectUploader});
+  StorageMediaService.forTesting(
+    this._functionInvoker, {
+    R2ObjectUploader? objectUploader,
+    LegacyStorageUrlResolver? legacyStorageUrlResolver,
+  }) : _objectUploader = objectUploader,
+       _legacyStorageUrlResolver = legacyStorageUrlResolver;
 
   final R2FunctionInvoker? _functionInvoker;
   final R2ObjectUploader? _objectUploader;
+  final LegacyStorageUrlResolver? _legacyStorageUrlResolver;
 
   static const signedUrlLifetimeSeconds = 60;
   static const playbackRefreshInterval = Duration(seconds: 40);
@@ -97,6 +110,8 @@ class StorageMediaService {
     'audio/mp4',
     'audio/aac',
     'audio/mpeg',
+    'audio/wav',
+    'audio/ogg',
     'application/pdf',
   };
 
@@ -115,7 +130,10 @@ class StorageMediaService {
 
   final Map<String, ({String url, DateTime expiresAt})> _signedUrlCache = {};
   final Map<String, Future<String>> _inFlightUrlResolutions = {};
-  static const _signedUrlCacheTtl = Duration(minutes: 45);
+  static const _r2SignedUrlCacheTtl = Duration(
+    seconds: signedUrlLifetimeSeconds - 10,
+  );
+  static const _legacySignedUrlCacheTtl = Duration(minutes: 55);
 
   Stream<String> get blockedUsers => _blockedUsers.stream;
 
@@ -167,6 +185,10 @@ class StorageMediaService {
         return 'audio/mp4';
       case 'mp3':
         return 'audio/mpeg';
+      case 'wav':
+        return 'audio/wav';
+      case 'ogg':
+        return 'audio/ogg';
       case 'pdf':
         return 'application/pdf';
       default:
@@ -316,6 +338,10 @@ class StorageMediaService {
             (bytes.length >= 2 &&
                 bytes[0] == 0xff &&
                 (bytes[1] & 0xe0) == 0xe0);
+      case 'audio/wav':
+        return asciiAt(0, 'RIFF') && asciiAt(8, 'WAVE');
+      case 'audio/ogg':
+        return asciiAt(0, 'OggS');
       default:
         return false;
     }
@@ -598,7 +624,8 @@ class StorageMediaService {
     final trimmedSource = source.trim();
     final reference = _parseStorageReference(trimmedSource);
     if (reference == null) return trimmedSource;
-    if (!reference.isR2 && trimmedSource.contains('/storage/v1/object/public/')) {
+    if (!reference.isR2 &&
+        trimmedSource.contains('/storage/v1/object/public/')) {
       return trimmedSource;
     }
 
@@ -614,7 +641,9 @@ class StorageMediaService {
         .then((resolved) {
           _signedUrlCache[trimmedSource] = (
             url: resolved,
-            expiresAt: DateTime.now().add(_signedUrlCacheTtl),
+            expiresAt: DateTime.now().add(
+              reference.isR2 ? _r2SignedUrlCacheTtl : _legacySignedUrlCacheTtl,
+            ),
           );
           return resolved;
         })
@@ -633,6 +662,8 @@ class StorageMediaService {
       final bucket = reference.bucket;
       final path = reference.path;
       if (bucket != null && path != null) {
+        final testResolver = _legacyStorageUrlResolver;
+        if (testResolver != null) return testResolver(bucket, path);
         return await Supabase.instance.client.storage
             .from(bucket)
             .createSignedUrl(path, 3600);
@@ -655,6 +686,9 @@ class StorageMediaService {
     required String source,
     required VideoPlayerController current,
   }) async {
+    if (_parseStorageReference(source.trim())?.isR2 == true) {
+      invalidateSignedUrl(source);
+    }
     final playbackUrl = await resolvePlaybackUrl(source);
     final position = current.value.position;
     final wasPlaying = current.value.isPlaying;

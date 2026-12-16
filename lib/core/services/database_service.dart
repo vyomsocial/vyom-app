@@ -90,9 +90,8 @@ class DatabaseService {
 
   bool _isValidUuid(String id) => _uuidRegex.hasMatch(id);
 
-  /// Whether [id] can be followed via `user_follows` (canonical UUID or `barg_<id>`).
-  bool isFollowableUserId(String id) =>
-      _isValidUuid(id) || id.startsWith('barg_');
+  /// Only persisted VYOM account UUIDs can be followed in `user_follows`.
+  bool isFollowableUserId(String id) => _isValidUuid(id);
 
   /// Remove a swipe action row, falling back to updating `action` to
   /// [inactiveAction] when the Supabase role lacks DELETE privilege on `swipes`.
@@ -305,9 +304,9 @@ class DatabaseService {
 
     final rawUsername =
         (map['username']?.toString().trim().isNotEmpty == true
-                ? map['username'].toString().trim()
-                : map['barg_username']?.toString().trim()) ??
-            '';
+            ? map['username'].toString().trim()
+            : map['barg_username']?.toString().trim()) ??
+        '';
     final cleanUsername = rawUsername.replaceFirst(RegExp(r'^@+'), '');
 
     return ProfileModel(
@@ -665,11 +664,7 @@ class DatabaseService {
             _setCachedFollow(myId, targetId, true);
             _notifyFollowStatsChanged();
             _notifyConnectStateChanged();
-            return (
-              success: true,
-              directConnected: true,
-              conversationId: null,
-            );
+            return (success: true, directConnected: true, conversationId: null);
           }
         } catch (fallbackErr) {
           debugPrint('Follow fallback for legacy profile failed: $fallbackErr');
@@ -737,7 +732,9 @@ class DatabaseService {
     if (client == null || myId == null || trimmed.isEmpty) return [];
 
     // Strip leading @ and escape PostgREST ILIKE wildcards/commas/parens.
-    final noAt = trimmed.startsWith('@') ? trimmed.substring(1).trim() : trimmed;
+    final noAt = trimmed.startsWith('@')
+        ? trimmed.substring(1).trim()
+        : trimmed;
     final sanitized = noAt
         .replaceAll(RegExp(r'[,()%]'), '')
         .replaceAll('*', '');
@@ -971,10 +968,7 @@ class DatabaseService {
             .select('requester_id, recipient_id, status')
             .eq('recipient_id', myId)
             .eq('status', 'accepted'),
-        client
-            .from('user_follows')
-            .select('target_id')
-            .eq('follower_id', myId),
+        client.from('user_follows').select('target_id').eq('follower_id', myId),
       ]);
       final pending = <String>{};
       final connected = <String>{};
@@ -1184,7 +1178,8 @@ class DatabaseService {
           msg.contains('404');
     }
     final text = error.toString().toLowerCase();
-    return text.contains('pgrst202') || text.contains('could not find the function');
+    return text.contains('pgrst202') ||
+        text.contains('could not find the function');
   }
 
   Future<bool> removeConnection(String targetId) async {
@@ -1680,8 +1675,9 @@ class DatabaseService {
           }
         }
       } else {
-        final cleanId =
-            postId.startsWith('comm_') ? postId.substring(5) : postId;
+        final cleanId = postId.startsWith('comm_')
+            ? postId.substring(5)
+            : postId;
         if (_isValidUuid(cleanId)) {
           success = await togglePostLike(cleanId, like);
         }
@@ -1766,8 +1762,7 @@ class DatabaseService {
           .select('reel_id')
           .eq('user_id', myId);
       for (final row in (reelRows as List)) {
-        final rid =
-            (row as Map<String, dynamic>)['reel_id']?.toString() ?? '';
+        final rid = (row as Map<String, dynamic>)['reel_id']?.toString() ?? '';
         if (_isValidUuid(rid)) {
           likedReelIds.add(rid);
           likedReelIds.add('reel_$rid');
@@ -1805,8 +1800,7 @@ class DatabaseService {
         }
       }
 
-      final cleanId =
-          postId.startsWith('comm_') ? postId.substring(5) : postId;
+      final cleanId = postId.startsWith('comm_') ? postId.substring(5) : postId;
       try {
         if (save) {
           await client.from('explore_saved_posts').upsert({
@@ -1963,8 +1957,7 @@ class DatabaseService {
         }
       }
     } else {
-      final cleanId =
-          postId.startsWith('comm_') ? postId.substring(5) : postId;
+      final cleanId = postId.startsWith('comm_') ? postId.substring(5) : postId;
       final appComments = await fetchPostComments(cleanId);
       for (final c in appComments) {
         out.add({
@@ -1987,9 +1980,7 @@ class DatabaseService {
         }
       }
     } catch (error) {
-      AppLogger.log(
-        'local comments load skipped (${error.runtimeType}).',
-      );
+      AppLogger.log('local comments load skipped (${error.runtimeType}).');
     }
     return out;
   }
@@ -2030,8 +2021,7 @@ class DatabaseService {
         }
       }
     } else {
-      final cleanId =
-          postId.startsWith('comm_') ? postId.substring(5) : postId;
+      final cleanId = postId.startsWith('comm_') ? postId.substring(5) : postId;
       if (_isValidUuid(cleanId)) {
         final ok = await addPostComment(cleanId, trimmed);
         if (ok) return true;
@@ -2361,8 +2351,7 @@ class DatabaseService {
               c['media_object_key']?.toString() ??
               c['media_url']?.toString() ??
               '',
-          'isVideo':
-              (c['media_type']?.toString().toLowerCase() == 'video')
+          'isVideo': (c['media_type']?.toString().toLowerCase() == 'video')
               ? '1'
               : '0',
         });
@@ -2601,7 +2590,10 @@ class DatabaseService {
           debugPrint('Error resolving non-numeric BARG profile IDs: $e');
         }
       }
-      final resolvedBargRows = await _attachCanonicalProfileIds(client, bargRows);
+      final resolvedBargRows = await _attachCanonicalProfileIds(
+        client,
+        bargRows,
+      );
       final wantedIds = bargIds.toSet();
       final seenIds = <String>{};
       for (final row in resolvedBargRows) {
@@ -3588,6 +3580,9 @@ class DatabaseService {
         'post_type': postType,
         if (hasMedia) ...{
           'media_object_key': mediaUrl,
+          // Keep the legacy reference populated so existing R2 authorization
+          // helpers and older clients continue to resolve the same asset.
+          'media_url': mediaUrl,
           'media_type': mediaType,
         },
         'tags': tags,
@@ -4173,10 +4168,7 @@ class DatabaseService {
           'updated_at': DateTime.now().toIso8601String(),
         };
         if (existingRow != null) {
-          await client
-              .from('profiles')
-              .update(avatarPayload)
-              .eq('id', user.id);
+          await client.from('profiles').update(avatarPayload).eq('id', user.id);
         } else {
           await client.from('profiles').upsert({
             'id': user.id,
@@ -4963,7 +4955,6 @@ class DatabaseService {
   }
 
   static ProfileModel bargProfileToModel(Map<String, dynamic> c) {
-
     String firstNonEmpty(Iterable<String> keys) {
       for (final key in keys) {
         final value = c[key]?.toString().trim() ?? '';
@@ -5024,8 +5015,12 @@ class DatabaseService {
       isVerified:
           c['is_verified'] == true ||
           c['is_verified']?.toString().toLowerCase() == 'true' ||
+          c['barg_is_verified'] == true ||
+          c['barg_is_verified']?.toString().toLowerCase() == 'true' ||
           c['is_official'] == true ||
-          c['is_premium'] == true,
+          c['is_premium'] == true ||
+          c['barg_is_official'] == true ||
+          c['barg_is_premium'] == true,
       isOfficial: c['is_official'] == true,
       isPremium: c['is_premium'] == true,
       tags: _parseTags(c['tags']).isNotEmpty
@@ -5664,11 +5659,7 @@ class DatabaseService {
         }
       }
       debugPrint('Error applying/joining circle: $e');
-      return (
-        success: false,
-        status: 'error',
-        errorMessage: e.message,
-      );
+      return (success: false, status: 'error', errorMessage: e.message);
     } catch (e) {
       debugPrint('Error applying/joining circle: $e');
       return (
@@ -6243,7 +6234,9 @@ class DatabaseService {
         );
         return true;
       } catch (fallbackErr) {
-        debugPrint('Error adding community post comment fallback: $fallbackErr');
+        debugPrint(
+          'Error adding community post comment fallback: $fallbackErr',
+        );
         return false;
       }
     }

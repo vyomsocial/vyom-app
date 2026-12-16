@@ -26,67 +26,71 @@ void main() {
       AppRoutes.testAuthOverride = null;
     });
 
-    test('All 12 Social & Premium Experience routes resolve to dedicated screens', () {
-      final expectedRoutes = <String, Type>{
-        RouteNames.voicePersonality: VoicePersonalityScreen,
-        RouteNames.conversationGames: ConversationGamesScreen,
-        RouteNames.dailyQuestion: DailyQuestionScreen,
-        RouteNames.speedDating: SpeedDatingScreen,
-        RouteNames.sharedInterestRooms: SharedInterestRoomsScreen,
-        RouteNames.vyomWrapped: VyomWrappedScreen,
-        RouteNames.datePlanner: DatePlannerScreen,
-        RouteNames.advancedMatchInsights: AdvancedMatchInsightsScreen,
-        RouteNames.privateDiscoveryMode: PrivateDiscoveryModeScreen,
-        RouteNames.profileInsights: ProfileInsightsScreen,
-        RouteNames.travelMode: TravelModeScreen,
-        RouteNames.profileStudio: ProfileStudioScreen,
-      };
+    test(
+      'All 12 Social & Premium Experience routes resolve to dedicated screens',
+      () {
+        final expectedRoutes = <String, Type>{
+          RouteNames.voicePersonality: VoicePersonalityScreen,
+          RouteNames.conversationGames: ConversationGamesScreen,
+          RouteNames.dailyQuestion: DailyQuestionScreen,
+          RouteNames.speedDating: SpeedDatingScreen,
+          RouteNames.sharedInterestRooms: SharedInterestRoomsScreen,
+          RouteNames.vyomWrapped: VyomWrappedScreen,
+          RouteNames.datePlanner: DatePlannerScreen,
+          RouteNames.advancedMatchInsights: AdvancedMatchInsightsScreen,
+          RouteNames.privateDiscoveryMode: PrivateDiscoveryModeScreen,
+          RouteNames.profileInsights: ProfileInsightsScreen,
+          RouteNames.travelMode: TravelModeScreen,
+          RouteNames.profileStudio: ProfileStudioScreen,
+        };
 
-      for (final entry in expectedRoutes.entries) {
-        final route =
-            AppRoutes.onGenerateRoute(RouteSettings(name: entry.key))
-                as MaterialPageRoute<dynamic>;
-        expect(route.settings.name, entry.key);
-      }
-    });
+        for (final entry in expectedRoutes.entries) {
+          final route = AppRoutes.onGenerateRoute(
+            RouteSettings(name: entry.key),
+          ) as MaterialPageRoute<dynamic>;
+          expect(route.settings.name, entry.key);
+        }
+      },
+    );
 
-    testWidgets('VyomExperienceScaffold and HeroCard render in light and dark themes', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light(),
-          darkTheme: ThemeData.dark(),
-          themeMode: ThemeMode.dark,
-          home: const VyomExperienceScaffold(
-            title: 'Test Experience',
-            subtitle: 'Subtitle',
-            body: SingleChildScrollView(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  VyomExperienceHeroCard(
-                    icon: Icons.auto_awesome_rounded,
-                    badge: 'SOCIAL',
-                    title: 'Hero Title',
-                    description: 'Short clear description.',
-                  ),
-                  SizedBox(height: 16),
-                  VyomExperienceStateView(
-                    icon: Icons.inbox_outlined,
-                    title: 'Empty Title',
-                    message: 'Empty message.',
-                  ),
-                ],
+    testWidgets(
+      'VyomExperienceScaffold and HeroCard render in light and dark themes',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData.light(),
+            darkTheme: ThemeData.dark(),
+            themeMode: ThemeMode.dark,
+            home: const VyomExperienceScaffold(
+              title: 'Test Experience',
+              subtitle: 'Subtitle',
+              body: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    VyomExperienceHeroCard(
+                      icon: Icons.auto_awesome_rounded,
+                      badge: 'SOCIAL',
+                      title: 'Hero Title',
+                      description: 'Short clear description.',
+                    ),
+                    SizedBox(height: 16),
+                    VyomExperienceStateView(
+                      icon: Icons.inbox_outlined,
+                      title: 'Empty Title',
+                      message: 'Empty message.',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Test Experience'), findsOneWidget);
-      expect(find.text('Hero Title'), findsOneWidget);
-      expect(find.text('Empty Title'), findsOneWidget);
-    });
+        expect(find.text('Test Experience'), findsOneWidget);
+        expect(find.text('Hero Title'), findsOneWidget);
+        expect(find.text('Empty Title'), findsOneWidget);
+      },
+    );
   });
 }

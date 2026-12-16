@@ -766,16 +766,14 @@ class _SpeedDatingScreenState extends State<SpeedDatingScreen> {
         if (!mounted) return;
         setState(() => _joinedSocialSessionIds.add(sessionId));
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Joined Social Connect session!'),
-          ),
+          const SnackBar(content: Text('Joined Social Connect session!')),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not update session: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not update session: $e')));
     }
   }
 
@@ -808,10 +806,7 @@ class _SpeedDatingScreenState extends State<SpeedDatingScreen> {
               color: AppColors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.bolt_rounded,
-              color: AppColors.primary,
-            ),
+            child: const Icon(Icons.bolt_rounded, color: AppColors.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

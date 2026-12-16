@@ -132,18 +132,17 @@ class _SplashScreenState extends State<SplashScreen>
     }
   }
 
+  void _finishProfileCheck() {
+    if (!mounted || !_profileCheckPending) return;
+    setState(() => _profileCheckPending = false);
+  }
+
   void _scheduleNavigation(bool reduceMotion) {
     _navigationTimer?.cancel();
-    // Let the short entrance finish, but don't add a separate artificial wait.
     _navigationTimer = Timer(
       Duration(milliseconds: reduceMotion ? 16 : 1800),
       _navigateNext,
     );
-  }
-
-  void _finishProfileCheck() {
-    if (!mounted || !_profileCheckPending) return;
-    setState(() => _profileCheckPending = false);
   }
 
   Future<bool> _loadAdultEligibility() async {
@@ -259,12 +258,13 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Text(
                           'CONNECT  \u00B7  SHARE  \u00B7  BELONG',
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.labelSm(
-                            color: const Color(0xFF64748B),
-                          ).copyWith(
-                            letterSpacing: 2.4,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style:
+                              AppTextStyles.labelSm(
+                                color: const Color(0xFF64748B),
+                              ).copyWith(
+                                letterSpacing: 2.4,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       SizedBox(height: isCompact ? 6 : 12),
@@ -310,12 +310,13 @@ class _SplashScreenState extends State<SplashScreen>
                             Text(
                               'Your universe. Your connections.',
                               textAlign: TextAlign.center,
-                              style: AppTextStyles.headlineSm(
-                                color: const Color(0xFF0F172A),
-                              ).copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.3,
-                              ),
+                              style:
+                                  AppTextStyles.headlineSm(
+                                    color: const Color(0xFF0F172A),
+                                  ).copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                  ),
                             ),
                             const SizedBox(height: 6),
                             Text(

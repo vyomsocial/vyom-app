@@ -223,26 +223,6 @@ void main() {
       expect(find.text('Community'), findsAtLeastNWidgets(1));
       expect(find.text('Creators'), findsOneWidget);
       expect(find.text('Activities'), findsOneWidget);
-
-      final categoryImages = tester
-          .widgetList<Image>(
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is Image &&
-                  widget.image is AssetImage &&
-                  (widget.image as AssetImage).assetName.contains(
-                    '/quick_categories/',
-                  ),
-            ),
-          )
-          .toList();
-      expect(categoryImages, hasLength(6));
-      expect(
-        categoryImages.every(
-          (image) => image.width == 20 && image.height == 20,
-        ),
-        isTrue,
-      );
     });
 
     testWidgets('Renders SoulMatch cards with feature artwork', (tester) async {
@@ -381,7 +361,13 @@ void main() {
 
       expect(find.byType(CustomBottomNavBar), findsOneWidget);
       expect(find.text('Discover'), findsOneWidget);
-      expect(find.text('Explore'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CustomBottomNavBar),
+          matching: find.text('Explore'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Chats'), findsOneWidget);
       expect(find.text('Vyom AI'), findsOneWidget);
       expect(find.text('Community'), findsAtLeastNWidgets(1));

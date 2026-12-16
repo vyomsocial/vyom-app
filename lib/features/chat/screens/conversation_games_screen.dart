@@ -172,9 +172,8 @@ class _ConversationGamesScreenState extends State<ConversationGamesScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not send invite: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not send invite: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -230,14 +229,13 @@ class _ConversationGamesScreenState extends State<ConversationGamesScreen> {
       _sessionControllers[sessionId]?.clear();
       await _loadData();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Answer submitted!')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Answer submitted!')));
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not submit answer: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not submit answer: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -269,8 +267,7 @@ class _ConversationGamesScreenState extends State<ConversationGamesScreen> {
                     icon: Icons.sports_esports_rounded,
                     badge: '5 MINI GAMES',
                     title: 'Break the Ice With Play',
-                    description:
-                        'Invite a match to This or That, Would You Rather, 2 Truths 1 Lie, Guess My Answer, or Rapid Fire.',
+                    description: 'Invite a match to This or That, Would You Rather, 2 Truths 1 Lie, Guess My Answer, or Rapid Fire.',
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -358,10 +355,14 @@ class _ConversationGamesScreenState extends State<ConversationGamesScreen> {
                         : Column(
                             children: _sessions.map((s) {
                               final sessionId = s['id']?.toString() ?? '';
-                              final status = s['status']?.toString() ?? 'pending';
+                              final status =
+                                  s['status']?.toString() ?? 'pending';
                               final isInvitee =
                                   s['invitee_id']?.toString() == myId;
-                              final partnerName = _partnerNameForSession(s, myId);
+                              final partnerName = _partnerNameForSession(
+                                s,
+                                myId,
+                              );
                               final gameInfo = _games.firstWhere(
                                 (g) => g.type == s['game_type'],
                                 orElse: () => _games.first,
@@ -400,9 +401,12 @@ class _ConversationGamesScreenState extends State<ConversationGamesScreen> {
                                             '${gameInfo.title} • with $partnerName',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTextStyles.labelMd(
-                                              color: textCol,
-                                            ).copyWith(fontWeight: FontWeight.w700),
+                                            style:
+                                                AppTextStyles.labelMd(
+                                                  color: textCol,
+                                                ).copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                           ),
                                         ),
                                         const SizedBox(width: 8),

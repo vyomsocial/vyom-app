@@ -1,8 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { getAdminSupabase } from "../../../lib/supabaseAdmin";
+
+const privateJson = (
+  body: Record<string, unknown>,
+  init: ResponseInit = {},
+) => {
+  const headers = new Headers(init.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return NextResponse.json(body, { ...init, headers });
+};
+
+async function requireAdmin(req: NextRequest): Promise<NextResponse | null> {
+  const token = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) return privateJson({ error: "Authentication required" }, { status: 401 });
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    return privateJson({ error: "Admin authentication is not configured" }, { status: 503 });
+  }
+
+  const userClient = createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: authData, error: authError } = await userClient.auth.getUser(token);
+  if (authError || !authData.user) {
+    return privateJson({ error: "Invalid or expired session" }, { status: 401 });
+  }
+
+  const { data: isAdmin, error: roleError } = await userClient.rpc("vyom_is_admin_v1");
+  if (roleError) {
+    console.error("Admin role verification failed:", roleError.code);
+    return privateJson({ error: "Admin authorization is unavailable" }, { status: 503 });
+  }
+  if (isAdmin !== true) {
+    return privateJson({ error: "Admin access required" }, { status: 403 });
+  }
+  return null;
+}
 
 export async function GET(req: NextRequest) {
   try {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
+
     const supabase = getAdminSupabase();
     const { searchParams } = new URL(req.url);
     const action = searchParams.get("action") ?? "overview";
@@ -34,7 +77,7 @@ export async function GET(req: NextRequest) {
       if (analyticsRes.error) throw analyticsRes.error;
       const aiRow = aiCfgRes.data;
       const rawKey = typeof aiRow?.api_key === "string" ? aiRow.api_key : "";
-      return NextResponse.json({
+      return privateJson({
         analytics: analyticsRes.data,
         remoteConfig: configRes.data ?? [],
         users: usersRes.data ?? [],
@@ -52,25 +95,28 @@ export async function GET(req: NextRequest) {
     if (action === "dossier") {
       const userId = searchParams.get("userId");
       if (!userId) {
-        return NextResponse.json({ error: "userId required" }, { status: 400 });
+        return privateJson({ error: "userId required" }, { status: 400 });
       }
       const { data, error } = await supabase.rpc(
         "admin_get_user_full_dossier_v1",
         { p_user_id: userId },
       );
       if (error) throw error;
-      return NextResponse.json({ dossier: data });
+      return privateJson({ dossier: data });
     }
 
-    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    return privateJson({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Admin API error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("Admin GET failed:", err instanceof Error ? err.name : "unknown");
+    return privateJson({ error: "Admin request failed" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
+
     const supabase = getAdminSupabase();
     const body = (await req.json()) as Record<string, unknown>;
     const action = String(body.action ?? "");
@@ -84,7 +130,7 @@ export async function POST(req: NextRequest) {
         .update({ enabled, value_text: valueText, updated_at: new Date().toISOString() })
         .eq("key", key);
       if (error) throw error;
-      return NextResponse.json({ ok: true });
+      return privateJson({ ok: true });
     }
 
     if (action === "update_user_flag") {
@@ -92,14 +138,14 @@ export async function POST(req: NextRequest) {
       const field = String(body.field ?? "");
       const value = Boolean(body.value);
       if (!["is_verified", "is_official", "is_premium", "is_suspended"].includes(field)) {
-        return NextResponse.json({ error: "Invalid field" }, { status: 400 });
+        return privateJson({ error: "Invalid field" }, { status: 400 });
       }
       const { error } = await supabase
         .from("profiles")
         .update({ [field]: value, updated_at: new Date().toISOString() })
         .eq("id", userId);
       if (error) throw error;
-      return NextResponse.json({ ok: true });
+      return privateJson({ ok: true });
     }
 
     if (action === "review_claim") {
@@ -112,7 +158,7 @@ export async function POST(req: NextRequest) {
         p_admin_note: adminNote,
       });
       if (error) throw error;
-      return NextResponse.json({ ok: true, result: data });
+      return privateJson({ ok: true, result: data });
     }
 
     if (action === "update_ai_config") {
@@ -134,12 +180,12 @@ export async function POST(req: NextRequest) {
         .from("admin_ai_provider_config")
         .upsert(payload, { onConflict: "id" });
       if (error) throw error;
-      return NextResponse.json({ ok: true });
+      return privateJson({ ok: true });
     }
 
-    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    return privateJson({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Admin API error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("Admin POST failed:", err instanceof Error ? err.name : "unknown");
+    return privateJson({ error: "Admin request failed" }, { status: 500 });
   }
 }

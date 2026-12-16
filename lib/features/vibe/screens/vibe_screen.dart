@@ -1038,9 +1038,7 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not save reel. Please try again.'),
-        ),
+        const SnackBar(content: Text('Could not save reel. Please try again.')),
       );
       return;
     }
@@ -1783,8 +1781,7 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
                                   item.authorProfile?.isVerified == true,
                               isOfficial:
                                   item.authorProfile?.isOfficial == true,
-                              isPremium:
-                                  item.authorProfile?.isPremium == true,
+                              isPremium: item.authorProfile?.isPremium == true,
                               size: 16,
                               standardColor: Colors.white,
                             ),

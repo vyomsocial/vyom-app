@@ -123,6 +123,10 @@ function matchesSignature(bytes: Uint8Array, contentType: string): boolean {
     case "video/x-m4v":
     case "audio/mp4":
       return ascii(4, "ftyp");
+    case "audio/wav":
+      return ascii(0, "RIFF") && ascii(8, "WAVE");
+    case "audio/ogg":
+      return ascii(0, "OggS");
     case "application/pdf":
       return ascii(0, "%PDF-");
     case "audio/aac":

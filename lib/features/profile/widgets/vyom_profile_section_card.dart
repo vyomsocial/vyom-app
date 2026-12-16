@@ -29,9 +29,7 @@ class VyomProfileCompletionBanner extends StatelessWidget {
     final score = ProfileCompletionEngine.calculate(profile);
     final pct = (score * 100).round().clamp(0, 100);
     final remaining = ProfileCompletionEngine.remainingSections(profile);
-    final recommendations = ProfileCompletionEngine.getRecommendations(
-      profile,
-    );
+    final recommendations = ProfileCompletionEngine.getRecommendations(profile);
     final isDark = ThemeController.isDark(context);
     final textCol = ThemeController.textColor(context);
     final subCol = ThemeController.subtextColor(context);
@@ -50,7 +48,9 @@ class VyomProfileCompletionBanner extends StatelessWidget {
         border: fullWidth
             ? Border(
                 bottom: BorderSide(
-                  color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.2),
+                  color: AppColors.primary.withValues(
+                    alpha: isDark ? 0.35 : 0.2,
+                  ),
                 ),
               )
             : Border.all(
@@ -81,9 +81,8 @@ class VyomProfileCompletionBanner extends StatelessWidget {
                   children: [
                     Text(
                       'Profile Completion',
-                      style: AppTextStyles.labelMd(
-                        color: textCol,
-                      ).copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.labelMd(color: textCol)
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
                       ProfileCompletionEngine.milestoneMessage(score),
@@ -103,9 +102,8 @@ class VyomProfileCompletionBanner extends StatelessWidget {
                 ),
                 child: Text(
                   '$pct%',
-                  style: AppTextStyles.labelSm(
-                    color: Colors.white,
-                  ).copyWith(fontWeight: FontWeight.w700),
+                  style: AppTextStyles.labelSm(color: Colors.white)
+                      .copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -151,9 +149,8 @@ class VyomProfileCompletionBanner extends StatelessWidget {
                   ),
                   child: Text(
                     continueLabel,
-                    style: AppTextStyles.labelSm(
-                      color: accent,
-                    ).copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyles.labelSm(color: accent)
+                        .copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -216,9 +213,8 @@ class VyomProfileSectionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyles.titleSm(
-                        color: textCol,
-                      ).copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.titleSm(color: textCol)
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -286,9 +282,12 @@ class VyomSelectableChip extends StatelessWidget {
             ],
             Text(
               label,
-              style: AppTextStyles.labelSm(
-                color: selected ? Colors.white : textCol,
-              ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500),
+              style:
+                  AppTextStyles.labelSm(
+                    color: selected ? Colors.white : textCol,
+                  ).copyWith(
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
             ),
           ],
         ),

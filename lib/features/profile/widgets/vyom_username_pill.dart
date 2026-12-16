@@ -10,11 +10,7 @@ class VyomUsernamePill extends StatelessWidget {
   final String username;
   final Color? accentColor;
 
-  const VyomUsernamePill({
-    super.key,
-    required this.username,
-    this.accentColor,
-  });
+  const VyomUsernamePill({super.key, required this.username, this.accentColor});
 
   @override
   Widget build(BuildContext context) {

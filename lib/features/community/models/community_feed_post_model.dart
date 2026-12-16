@@ -90,8 +90,7 @@ class CommunityFeedPostModel {
 
     return CommunityFeedPostModel(
       id: row['id']?.toString() ?? '',
-      authorId:
-          row['user_id']?.toString() ?? row['author_id']?.toString(),
+      authorId: row['user_id']?.toString() ?? row['author_id']?.toString(),
       authorName: row['author_name']?.toString() ?? 'Community Member',
       authorAvatar: row['author_avatar']?.toString() ?? '',
       circleName: row['circle_name']?.toString() ?? 'Open Circle',

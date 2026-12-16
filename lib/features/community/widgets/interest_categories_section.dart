@@ -248,12 +248,13 @@ class InterestCategoriesSection extends StatelessWidget {
                                 children: [
                                   Text(
                                     cat.name,
-                                    style: AppTextStyles.labelMd(
-                                      color: Colors.white,
-                                    ).copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 11.5,
-                                    ),
+                                    style:
+                                        AppTextStyles.labelMd(
+                                          color: Colors.white,
+                                        ).copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 11.5,
+                                        ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),

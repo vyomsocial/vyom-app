@@ -584,118 +584,130 @@ class _VipEventsScreenState extends State<VipEventsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-
-            // Search Bar
-            TextField(
-              controller: _searchController,
-              style: TextStyle(color: textCol, fontSize: 13.5),
-              decoration: InputDecoration(
-                hintText: 'Search events, circles, or venues...',
-                hintStyle: TextStyle(color: subCol, fontSize: 12.5),
-                prefixIcon: Icon(Icons.search, size: 20, color: subCol),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: Icon(Icons.close, size: 18, color: subCol),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                isDense: true,
-                filled: true,
-                fillColor: cardCol,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: borderCol),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: borderCol),
-                ),
-              ),
-              onChanged: (v) => setState(() => _searchQuery = v),
-            ),
-            const SizedBox(height: 10),
-
-            // Filter Chips
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _buildFilterChip(0, 'All'),
-                  _buildFilterChip(1, 'In Person'),
-                  _buildFilterChip(2, 'Online'),
-                  _buildFilterChip(3, 'Going ($goingCount)'),
-                  _buildFilterChip(4, 'Saved (${_savedEventKeys.length})'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            if (_isLoading)
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                ),
-              )
-            else if (_loadError != null)
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: cardCol,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderCol),
-                ),
-                child: Column(
-                  children: [
-                    Icon(Icons.cloud_off_outlined, size: 40, color: subCol),
-                    const SizedBox(height: 8),
-                    Text(
-                      _loadError!,
-                      style: AppTextStyles.bodySm(color: subCol),
-                      textAlign: TextAlign.center,
+                  // Search Bar
+                  TextField(
+                    controller: _searchController,
+                    style: TextStyle(color: textCol, fontSize: 13.5),
+                    decoration: InputDecoration(
+                      hintText: 'Search events, circles, or venues...',
+                      hintStyle: TextStyle(color: subCol, fontSize: 12.5),
+                      prefixIcon: Icon(Icons.search, size: 20, color: subCol),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(Icons.close, size: 18, color: subCol),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            )
+                          : null,
+                      isDense: true,
+                      filled: true,
+                      fillColor: cardCol,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderCol),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: borderCol),
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: _loadEventsAndSaved,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Try again'),
+                    onChanged: (v) => setState(() => _searchQuery = v),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Filter Chips
+                  SizedBox(
+                    height: 36,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _buildFilterChip(0, 'All'),
+                        _buildFilterChip(1, 'In Person'),
+                        _buildFilterChip(2, 'Online'),
+                        _buildFilterChip(3, 'Going ($goingCount)'),
+                        _buildFilterChip(
+                          4,
+                          'Saved (${_savedEventKeys.length})',
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              )
-            else if (filtered.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: cardCol,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderCol),
-                ),
-                child: Column(
-                  children: [
-                    Icon(Icons.event_busy_outlined, size: 40, color: subCol),
-                    const SizedBox(height: 8),
-                    Text(
-                      _events.isEmpty
-                          ? 'No upcoming events yet. Host the first event for your circle!'
-                          : 'No events match your current filter.',
-                      style: AppTextStyles.bodySm(color: subCol),
-                      textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+
+                  if (_isLoading)
+                    const Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
+                  else if (_loadError != null)
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: cardCol,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: borderCol),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.cloud_off_outlined,
+                            size: 40,
+                            color: subCol,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _loadError!,
+                            style: AppTextStyles.bodySm(color: subCol),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton.icon(
+                            onPressed: _loadEventsAndSaved,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (filtered.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: cardCol,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: borderCol),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.event_busy_outlined,
+                            size: 40,
+                            color: subCol,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _events.isEmpty
+                                ? 'No upcoming events yet. Host the first event for your circle!'
+                                : 'No events match your current filter.',
+                            style: AppTextStyles.bodySm(color: subCol),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    ...filtered.map(
+                      (ev) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildEventCard(ev),
+                      ),
                     ),
-                  ],
-                ),
-              )
-            else
-              ...filtered.map(
-                (ev) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _buildEventCard(ev),
-                ),
-              ),
                 ],
               ),
             ),

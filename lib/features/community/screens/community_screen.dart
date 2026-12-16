@@ -211,7 +211,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
         refreshedPosts.add(
           CommunityFeedPostModel(
             id: 'barg_${post['barg_id']?.toString() ?? ''}',
-            authorId: profile?.id ??
+            authorId:
+                profile?.id ??
                 (post['barg_owner_id'] != null
                     ? 'barg_${post['barg_owner_id']}'
                     : null),
@@ -594,17 +595,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.groups_outlined,
-                        color: accentCol,
-                      ),
+                      Icon(Icons.groups_outlined, color: accentCol),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Invited to $commName',
-                          style: AppTextStyles.titleSm(
-                            color: textCol,
-                          ).copyWith(fontSize: 13),
+                          style: AppTextStyles.titleSm(color: textCol)
+                              .copyWith(fontSize: 13),
                         ),
                       ),
                       TextButton(
@@ -897,9 +894,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         const SizedBox(height: 12),
         CommunityFeedSection(
           posts: _filterFeedPosts(
-            _posts
-                .where((p) => p.postType == PostType.announcement)
-                .toList(),
+            _posts.where((p) => p.postType == PostType.announcement).toList(),
           ),
         ),
       ],

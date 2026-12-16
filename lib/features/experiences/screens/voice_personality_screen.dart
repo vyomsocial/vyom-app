@@ -111,7 +111,9 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not preview this audio format on this device.'),
+            content: Text(
+              'Could not preview this audio format on this device.',
+            ),
           ),
         );
       }
@@ -181,9 +183,8 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isUploading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Upload failed: $e')));
     }
   }
 
@@ -217,9 +218,8 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
         _pendingFile = null;
         _isPlaying = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Voice intro removed.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Voice intro removed.')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -256,8 +256,7 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
                   icon: Icons.graphic_eq_rounded,
                   badge: 'VOICE INTRO',
                   title: 'Let People Hear Your Vibe',
-                  description:
-                      'Share a short 15–30 second voice clip introducing yourself, your favorite weekend plan, or a quick fun fact.',
+                  description: 'Share a short 15–30 second voice clip introducing yourself, your favorite weekend plan, or a quick fun fact.',
                 ),
                 const SizedBox(height: 16),
                 VyomProfileSectionCard(
@@ -267,7 +266,8 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
                       : _asset != null
                       ? 'Your Active Voice Intro'
                       : 'Add Your Voice Intro',
-                  subtitle: 'Supported formats: M4A, AAC, MP3, WAV, OGG (max 10 MB)',
+                  subtitle:
+                      'Supported formats: M4A, AAC, MP3, WAV, OGG (max 10 MB)',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -307,7 +307,9 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
                                     ),
                                     Text(
                                       'Tap play to preview audio',
-                                      style: AppTextStyles.bodySm(color: subCol),
+                                      style: AppTextStyles.bodySm(
+                                        color: subCol,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -333,7 +335,9 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
                               onPressed: _isUploading ? null : _pickAudioClip,
                               icon: const Icon(Icons.audio_file_rounded),
                               label: Text(
-                                hasAudio ? 'Replace Audio Clip' : 'Select Audio Clip',
+                                hasAudio
+                                    ? 'Replace Audio Clip'
+                                    : 'Select Audio Clip',
                               ),
                             ),
                           ),
@@ -374,9 +378,21 @@ class _VoicePersonalityScreenState extends State<VoicePersonalityScreen> {
                   child: Column(
                     children: [
                       for (final opt in const [
-                        ('public', 'Everyone on VYOM', 'Plays on your public profile'),
-                        ('connections', 'Connections Only', 'Only people connected with you'),
-                        ('private', 'Only Me (Private)', 'Hidden from other users'),
+                        (
+                          'public',
+                          'Everyone on VYOM',
+                          'Plays on your public profile',
+                        ),
+                        (
+                          'connections',
+                          'Connections Only',
+                          'Only people connected with you',
+                        ),
+                        (
+                          'private',
+                          'Only Me (Private)',
+                          'Hidden from other users',
+                        ),
                       ])
                         RadioListTile<String>(
                           value: opt.$1,

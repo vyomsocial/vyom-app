@@ -45,10 +45,8 @@ class _PrivateDiscoveryModeScreenState
           .fetchDiscoveryPreferences();
       if (!mounted) return;
       setState(() {
-        _privateDiscoveryEnabled =
-            prefs['private_discovery_enabled'] == true;
-        _discoverableBy =
-            prefs['discoverable_by']?.toString() ?? 'everyone';
+        _privateDiscoveryEnabled = prefs['private_discovery_enabled'] == true;
+        _discoverableBy = prefs['discoverable_by']?.toString() ?? 'everyone';
         _showInTravelDiscovery = prefs['show_in_travel_discovery'] == true;
         _showAge = prefs['show_age'] != false;
         _showCity = prefs['show_city'] != false;
@@ -119,8 +117,7 @@ class _PrivateDiscoveryModeScreenState
                   icon: Icons.visibility_off_rounded,
                   badge: 'PRIVACY CONTROLS',
                   title: 'Browse on Your Terms',
-                  description:
-                      'Limit who can discover you in recommendations and choose which details appear on your public card. Existing chats and safety rules remain active.',
+                  description: 'Limit who can discover you in recommendations and choose which details appear on your public card. Existing chats and safety rules remain active.',
                 ),
                 const SizedBox(height: 16),
                 VyomProfileSectionCard(
@@ -150,9 +147,21 @@ class _PrivateDiscoveryModeScreenState
                       ),
                       const Divider(),
                       for (final opt in const [
-                        ('everyone', 'Everyone on VYOM', 'Standard discovery visibility'),
-                        ('connections', 'Connections Only', 'Only people you follow or match with'),
-                        ('nobody', 'Paused (Nobody)', 'Hide from new discovery feeds'),
+                        (
+                          'everyone',
+                          'Everyone on VYOM',
+                          'Standard discovery visibility',
+                        ),
+                        (
+                          'connections',
+                          'Connections Only',
+                          'Only people you follow or match with',
+                        ),
+                        (
+                          'nobody',
+                          'Paused (Nobody)',
+                          'Hide from new discovery feeds',
+                        ),
                       ])
                         RadioListTile<String>(
                           value: opt.$1,

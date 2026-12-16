@@ -53,35 +53,58 @@ class AdvancedExperiencesService {
       throw ArgumentError('Voice file must be between 1 byte and 10 MB.');
     }
     final ext = file.path.split('.').last.toLowerCase();
-    final safeExt = ['m4a', 'aac', 'mp3', 'wav', 'ogg'].contains(ext)
-        ? ext
-        : 'm4a';
-    final mime = switch (safeExt) {
+    const supportedExtensions = {'m4a', 'aac', 'mp3', 'wav', 'ogg'};
+    if (!supportedExtensions.contains(ext)) {
+      throw ArgumentError('Use an M4A, AAC, MP3, WAV, or OGG voice file.');
+    }
+    final mime = switch (ext) {
       'mp3' => 'audio/mpeg',
       'aac' => 'audio/aac',
+      'wav' => 'audio/wav',
+      'ogg' => 'audio/ogg',
       _ => 'audio/mp4',
     };
+    final previousAsset = await _client
+        .from('voice_profile_assets')
+        .select('object_path')
+        .eq('user_id', uid)
+        .maybeSingle();
+    final previousReference = previousAsset?['object_path']?.toString();
     final r2Ref = await StorageMediaService.instance.uploadBinaryWithRetry(
-      purpose: 'chat_attachment',
+      purpose: 'voice_intro',
       bytes: bytes,
       contentType: mime,
       idempotencyKey: const Uuid().v4(),
     );
 
-    final row = await _client
-        .from('voice_profile_assets')
-        .upsert({
-          'user_id': uid,
-          'storage_bucket': 'r2',
-          'object_path': r2Ref,
-          'duration_seconds': durationSeconds.clamp(1, 60),
-          'format': safeExt,
-          'file_size_bytes': bytes.length,
-          'visibility': visibility,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, onConflict: 'user_id')
-        .select()
-        .single();
+    late final Map<String, dynamic> row;
+    try {
+      row = await _client
+          .from('voice_profile_assets')
+          .upsert({
+            'user_id': uid,
+            'storage_bucket': 'r2',
+            'object_path': r2Ref,
+            'duration_seconds': durationSeconds.clamp(1, 60),
+            'format': ext,
+            'file_size_bytes': bytes.length,
+            'visibility': visibility,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          }, onConflict: 'user_id')
+          .select()
+          .single();
+    } catch (_) {
+      await StorageMediaService.instance.removeObjectQuietly(reference: r2Ref);
+      rethrow;
+    }
+
+    if (previousReference != null &&
+        previousReference != r2Ref &&
+        previousReference.startsWith('r2://')) {
+      await StorageMediaService.instance.removeObjectQuietly(
+        reference: previousReference,
+      );
+    }
 
     final map = Map<String, dynamic>.from(row);
     map['signed_url'] = await StorageMediaService.instance.resolvePlaybackUrl(
@@ -333,10 +356,7 @@ class AdvancedExperiencesService {
     String query = '',
     String? category,
   }) async {
-    var req = _client
-        .from('interest_rooms')
-        .select()
-        .eq('is_active', true);
+    var req = _client.from('interest_rooms').select().eq('is_active', true);
     if (category != null && category != 'All') {
       req = req.eq('category', category);
     }
@@ -385,7 +405,9 @@ class AdvancedExperiencesService {
   Future<List<Map<String, dynamic>>> fetchRoomMessages(String roomId) async {
     final rows = await _client
         .from('interest_room_messages')
-        .select('id, room_id, user_id, body, created_at, profiles(full_name, username, avatar_url)')
+        .select(
+          'id, room_id, user_id, body, created_at, profiles(full_name, username, avatar_url)',
+        )
         .eq('room_id', roomId)
         .eq('is_deleted', false)
         .order('created_at', ascending: true)
@@ -502,10 +524,7 @@ class AdvancedExperiencesService {
   Future<void> resetProfileCustomization() async {
     final uid = currentUserId;
     if (uid == null) return;
-    await _client
-        .from('profile_customizations')
-        .delete()
-        .eq('user_id', uid);
+    await _client.from('profile_customizations').delete().eq('user_id', uid);
   }
 
   // ---------------------------------------------------------------------------

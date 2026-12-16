@@ -61,7 +61,9 @@ class _VyomWrappedScreenState extends State<VyomWrappedScreen> {
       ..writeln('Conversations started: ${_stats['conversations_count'] ?? 0}')
       ..writeln('Communities joined: ${_stats['communities_count'] ?? 0}')
       ..writeln('Events joined: ${_stats['events_count'] ?? 0}')
-      ..writeln('Vibes & Posts: ${(_stats['vibes_count'] ?? 0) + (_stats['posts_count'] ?? 0)}');
+      ..writeln(
+        'Vibes & Posts: ${(_stats['vibes_count'] ?? 0) + (_stats['posts_count'] ?? 0)}',
+      );
     if (_includeInterestsInShare && interests.isNotEmpty) {
       buffer.writeln('Top interests: $interests');
     }
@@ -104,8 +106,7 @@ class _VyomWrappedScreenState extends State<VyomWrappedScreen> {
                   icon: Icons.auto_awesome_rounded,
                   badge: _period == 'year' ? 'YEARLY RECAP' : 'MONTHLY RECAP',
                   title: 'Your VYOM Story',
-                  description:
-                      'Genuine highlights from your connections, conversations, communities, and events.',
+                  description: 'Genuine highlights from your connections, conversations, communities, and events.',
                   trailing: SegmentedButton<String>(
                     segments: const [
                       ButtonSegment(value: 'month', label: Text('Month')),
@@ -178,7 +179,9 @@ class _VyomWrappedScreenState extends State<VyomWrappedScreen> {
                                   ),
                                   child: Text(
                                     i,
-                                    style: AppTextStyles.labelSm(color: textCol),
+                                    style: AppTextStyles.labelSm(
+                                      color: textCol,
+                                    ),
                                   ),
                                 ),
                               )
@@ -256,9 +259,8 @@ class _StatCard extends StatelessWidget {
           Icon(icon, color: AppColors.primary, size: 20),
           Text(
             value,
-            style: AppTextStyles.headlineSm(
-              color: textCol,
-            ).copyWith(fontWeight: FontWeight.w800),
+            style: AppTextStyles.headlineSm(color: textCol)
+                .copyWith(fontWeight: FontWeight.w800),
           ),
           Text(label, style: AppTextStyles.labelSm(color: subCol)),
         ],

@@ -273,9 +273,7 @@ class _VyomNetworkImageState extends State<VyomNetworkImage> {
   }
 
   void _evictSignedImage(String url) {
-    unawaited(
-      CachedNetworkImage.evictFromCache(url).catchError((_) => false),
-    );
+    unawaited(CachedNetworkImage.evictFromCache(url).catchError((_) => false));
   }
 
   @override

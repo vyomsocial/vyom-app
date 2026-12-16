@@ -109,6 +109,7 @@ abstract class AppRoutes {
   // These routes are needed to establish eligibility or reach safety/help
   // information. Every dating/social feature route is gated below.
   static const Set<String> _adultOnlyDatingRoutes = {
+    RouteNames.voicePersonality,
     RouteNames.blindMatch,
     RouteNames.secretCrush,
     RouteNames.speedDating,

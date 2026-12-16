@@ -35,6 +35,11 @@ void main() {
         matching: find.byType(SwitchListTile),
       );
       expect(tester.widget<SwitchListTile>(restoredSwitch).value, isFalse);
+      await tester.scrollUntilVisible(
+        find.text('Let matches see when you have read their messages'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         find.text('Let matches see when you have read their messages'),
         findsOneWidget,

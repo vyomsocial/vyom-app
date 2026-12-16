@@ -1233,8 +1233,9 @@ class _IndividualChatScreenState extends State<IndividualChatScreen> {
                     });
                     return;
                   }
-                  final deleted = await DatabaseService.instance
-                      .deleteMessage(msg.id);
+                  final deleted = await DatabaseService.instance.deleteMessage(
+                    msg.id,
+                  );
                   if (!mounted) return;
                   if (deleted) {
                     setState(() {

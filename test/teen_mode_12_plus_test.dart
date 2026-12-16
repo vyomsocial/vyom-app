@@ -16,16 +16,22 @@ void main() {
       expect(AdultEligibility.tierOn(dob11, asOf: asOf), VyomAgeTier.under12);
     });
 
-    test('Age 12, 13, and 17 are permitted in Teen Mode but not Adult Mode', () {
-      for (final age in [12, 13, 17]) {
-        final dob = DateTime(asOf.year - age, asOf.month, asOf.day);
-        expect(AdultEligibility.ageOn(dob, asOf: asOf), age);
-        expect(AdultEligibility.isEligibleMember(dob, asOf: asOf), isTrue);
-        expect(AdultEligibility.isTeen(dob, asOf: asOf), isTrue);
-        expect(AdultEligibility.isAdult(dob, asOf: asOf), isFalse);
-        expect(AdultEligibility.tierOn(dob, asOf: asOf), VyomAgeTier.teen12To17);
-      }
-    });
+    test(
+      'Age 12, 13, and 17 are permitted in Teen Mode but not Adult Mode',
+      () {
+        for (final age in [12, 13, 17]) {
+          final dob = DateTime(asOf.year - age, asOf.month, asOf.day);
+          expect(AdultEligibility.ageOn(dob, asOf: asOf), age);
+          expect(AdultEligibility.isEligibleMember(dob, asOf: asOf), isTrue);
+          expect(AdultEligibility.isTeen(dob, asOf: asOf), isTrue);
+          expect(AdultEligibility.isAdult(dob, asOf: asOf), isFalse);
+          expect(
+            AdultEligibility.tierOn(dob, asOf: asOf),
+            VyomAgeTier.teen12To17,
+          );
+        }
+      },
+    );
 
     test('Age 18 has full Adult Mode eligibility', () {
       final dob18 = DateTime(2008, 12, 14);
@@ -33,11 +39,17 @@ void main() {
       expect(AdultEligibility.isEligibleMember(dob18, asOf: asOf), isTrue);
       expect(AdultEligibility.isTeen(dob18, asOf: asOf), isFalse);
       expect(AdultEligibility.isAdult(dob18, asOf: asOf), isTrue);
-      expect(AdultEligibility.tierOn(dob18, asOf: asOf), VyomAgeTier.adult18Plus);
+      expect(
+        AdultEligibility.tierOn(dob18, asOf: asOf),
+        VyomAgeTier.adult18Plus,
+      );
     });
 
     test('Future DOB and out-of-range (>120) DOB are rejected', () {
-      expect(AdultEligibility.ageOn(DateTime(2026, 12, 15), asOf: asOf), isNull);
+      expect(
+        AdultEligibility.ageOn(DateTime(2026, 12, 15), asOf: asOf),
+        isNull,
+      );
       expect(AdultEligibility.ageOn(DateTime(1900, 1, 1), asOf: asOf), isNull);
       expect(AdultEligibility.isEligibleMember(null, asOf: asOf), isFalse);
     });
@@ -46,7 +58,10 @@ void main() {
       // Day before 12th birthday -> 11 (not eligible yet)
       final dayBefore12 = DateTime(2014, 12, 15);
       expect(AdultEligibility.ageOn(dayBefore12, asOf: asOf), 11);
-      expect(AdultEligibility.isEligibleMember(dayBefore12, asOf: asOf), isFalse);
+      expect(
+        AdultEligibility.isEligibleMember(dayBefore12, asOf: asOf),
+        isFalse,
+      );
 
       // Day before 18th birthday -> 17 (Teen Mode)
       final dayBefore18 = DateTime(2008, 12, 15);
@@ -60,40 +75,49 @@ void main() {
       expect(AdultEligibility.ageOn(leapDob, asOf: DateTime(2026, 3, 1)), 18);
     });
 
-    testWidgets('Teen Mode blocks adult dating routes while allowing core routes', (
-      tester,
-    ) async {
-      AppRoutes.testAuthOverride = true;
-      AppRoutes.testAdultEligibilityOverride = false;
-      addTearDown(() {
-        AppRoutes.testAuthOverride = null;
-        AppRoutes.testAdultEligibilityOverride = null;
-      });
+    testWidgets(
+      'Teen Mode blocks adult dating routes while allowing core routes',
+      (tester) async {
+        AppRoutes.testAuthOverride = true;
+        AppRoutes.testAdultEligibilityOverride = false;
+        addTearDown(() {
+          AppRoutes.testAuthOverride = null;
+          AppRoutes.testAdultEligibilityOverride = null;
+        });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: AdultOnlyRouteGate(
-            eligibilityOverride: false,
-            requireAdultOnly: true,
-            child: const Scaffold(body: Text('Adult Dating Content')),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdultOnlyRouteGate(
+              eligibilityOverride: false,
+              requireAdultOnly: true,
+              child: const Scaffold(body: Text('Adult Dating Content')),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Adult Dating Content'), findsNothing);
-      expect(
-        find.text('This feature is restricted by VYOM age eligibility rules.'),
-        findsOneWidget,
-      );
+        expect(find.text('Adult Dating Content'), findsNothing);
+        expect(
+          find.text(
+            'This feature is restricted by VYOM age eligibility rules.',
+          ),
+          findsOneWidget,
+        );
 
-      // Confirm adult dating routes use AdultOnlyRouteGate
-      final blindRoute =
-          AppRoutes.onGenerateRoute(
-                const RouteSettings(name: RouteNames.blindMatch),
-              )
-              as MaterialPageRoute<dynamic>;
-      expect(blindRoute.settings.name, RouteNames.blindMatch);
-    });
+        // Confirm adult dating routes use AdultOnlyRouteGate
+        final blindRoute = AppRoutes.onGenerateRoute(
+          const RouteSettings(name: RouteNames.blindMatch),
+        ) as MaterialPageRoute<dynamic>;
+        expect(blindRoute.settings.name, RouteNames.blindMatch);
+
+        final voiceRoute = AppRoutes.onGenerateRoute(
+          const RouteSettings(name: RouteNames.voicePersonality),
+        ) as MaterialPageRoute<dynamic>;
+        expect(
+          voiceRoute.builder(tester.element(find.byType(MaterialApp))),
+          isA<AdultOnlyRouteGate>(),
+        );
+      },
+    );
   });
 }

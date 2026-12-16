@@ -37,7 +37,11 @@ class VyomExperienceScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: textCol),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: textCol,
+          ),
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Column(
@@ -45,15 +49,11 @@ class VyomExperienceScaffold extends StatelessWidget {
           children: [
             Text(
               title,
-              style: AppTextStyles.titleSm(
-                color: textCol,
-              ).copyWith(fontWeight: FontWeight.w700),
+              style: AppTextStyles.titleSm(color: textCol)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
             if (subtitle != null)
-              Text(
-                subtitle!,
-                style: AppTextStyles.labelSm(color: subCol),
-              ),
+              Text(subtitle!, style: AppTextStyles.labelSm(color: subCol)),
           ],
         ),
         centerTitle: true,
@@ -216,9 +216,8 @@ class VyomExperienceStateView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTextStyles.titleSm(
-                color: textCol,
-              ).copyWith(fontWeight: FontWeight.w700),
+              style: AppTextStyles.titleSm(color: textCol)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(

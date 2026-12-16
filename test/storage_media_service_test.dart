@@ -20,7 +20,12 @@ void main() {
       final first = await service.resolvePlaybackUrl(reference);
       final second = await service.resolvePlaybackUrl(reference);
 
-      expect(first, isNot(second));
+      expect(second, first);
+      expect(actions, ['sign-read']);
+      service.invalidateSignedUrl(reference);
+      final refreshed = await service.resolvePlaybackUrl(reference);
+
+      expect(refreshed, isNot(first));
       expect(actions, ['sign-read', 'sign-read']);
       expect(
         service.ownerIdForReference(reference),
@@ -29,26 +34,35 @@ void main() {
       expect(service.isProtectedReference(reference), isTrue);
     });
 
-    test('never falls back to Supabase Storage for legacy media', () async {
-      var invocationCount = 0;
-      final service = StorageMediaService.forTesting((_) async {
-        invocationCount++;
-        return {'url': 'unexpected'};
-      });
+    test('preserves signed reads for legacy Supabase Storage media', () async {
+      final requests = <(String, String)>[];
+      final service = StorageMediaService.forTesting(
+        (_) async => throw StateError('R2 should not be used for legacy media'),
+        legacyStorageUrlResolver: (bucket, path) async {
+          requests.add((bucket, path));
+          return 'https://storage.example.test/signed/$bucket/$path';
+        },
+      );
 
-      await expectLater(
-        service.resolvePlaybackUrl(
+      expect(
+        await service.resolvePlaybackUrl(
           'vyom-private://private-profile-media/user-1/gallery/photo.webp',
         ),
-        throwsA(isA<R2MediaException>()),
+        'https://storage.example.test/signed/private-profile-media/user-1/gallery/photo.webp',
       );
-      await expectLater(
-        service.resolvePlaybackUrl(
+      expect(
+        await service.resolvePlaybackUrl(
           'https://storage.example.test/storage/v1/object/sign/photos/user-1/photo.jpg',
         ),
-        throwsA(isA<R2MediaException>()),
+        'https://storage.example.test/signed/photos/user-1/photo.jpg',
       );
-      expect(invocationCount, 0);
+      const publicUrl =
+          'https://storage.example.test/storage/v1/object/public/photos/user-1/photo.jpg';
+      expect(await service.resolvePlaybackUrl(publicUrl), publicUrl);
+      expect(requests, [
+        ('private-profile-media', 'user-1/gallery/photo.webp'),
+        ('photos', 'user-1/photo.jpg'),
+      ]);
     });
 
     test(
@@ -155,6 +169,8 @@ void main() {
       expect(StorageMediaService.detectMimeType('reel.mp4'), 'video/mp4');
       expect(StorageMediaService.detectMimeType('clip.mov'), 'video/quicktime');
       expect(StorageMediaService.detectMimeType('clip.m4v'), 'video/x-m4v');
+      expect(StorageMediaService.detectMimeType('voice.wav'), 'audio/wav');
+      expect(StorageMediaService.detectMimeType('voice.ogg'), 'audio/ogg');
       expect(
         StorageMediaService.detectMimeType('contract.pdf'),
         'application/pdf',
@@ -210,6 +226,8 @@ void main() {
           '%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF'.codeUnits,
         );
         final jpeg = Uint8List.fromList([0xff, 0xd8, 0xff, 0xd9]);
+        final wav = Uint8List.fromList('RIFF0000WAVEfmt '.codeUnits);
+        final ogg = Uint8List.fromList('OggS\x00\x02\x00\x00'.codeUnits);
 
         expect(
           StorageMediaService.validateMedia(
@@ -237,6 +255,22 @@ void main() {
             fallbackKind: MediaKind.document,
           ).isValid,
           isFalse,
+        );
+        expect(
+          StorageMediaService.validateMedia(
+            bytes: wav,
+            bucket: 'chat-media',
+            rawPathOrExt: 'voice.wav',
+          ).isValid,
+          isTrue,
+        );
+        expect(
+          StorageMediaService.validateMedia(
+            bytes: ogg,
+            bucket: 'chat-media',
+            rawPathOrExt: 'voice.ogg',
+          ).isValid,
+          isTrue,
         );
         expect(
           StorageMediaService.validateMedia(

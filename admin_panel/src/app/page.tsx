@@ -30,6 +30,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { getSupabaseBrowserClient } from "../lib/supabaseBrowser";
 
 const WINDOWS = [
   { id: "today", label: "Today" },
@@ -87,6 +88,12 @@ type AiConfigState = {
 };
 
 export default function VyomCommandCenter() {
+  const [authReady, setAuthReady] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
   const [windowKey, setWindowKey] = useState("7d");
   const [tab, setTab] = useState<"analytics" | "users" | "claims" | "controls">("analytics");
   const [loading, setLoading] = useState(true);
@@ -107,11 +114,76 @@ export default function VyomCommandCenter() {
   const [dossier, setDossier] = useState<Record<string, unknown> | null>(null);
   const [dossierLoading, setDossierLoading] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    let unsubscribe = () => {};
+    try {
+      const client = getSupabaseBrowserClient();
+      const { data } = client.auth.onAuthStateChange((_event, session) => {
+        if (!active) return;
+        setAccessToken(session?.access_token ?? null);
+        setAuthReady(true);
+        if (session) setAuthError(null);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+      void client.auth.getSession().then(({ data: sessionData, error: sessionError }) => {
+        if (!active) return;
+        setAccessToken(sessionData.session?.access_token ?? null);
+        setAuthReady(true);
+        if (sessionError) setAuthError("Could not restore the admin session. Sign in again.");
+      });
+    } catch {
+      setAuthError("Admin sign-in is not configured.");
+      setAuthReady(true);
+    }
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const adminFetch = useCallback(
+    (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const headers = new Headers(init.headers);
+      if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+      return fetch(input, { ...init, headers, cache: "no-store" });
+    },
+    [accessToken],
+  );
+
+  const signIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoginBusy(true);
+    setAuthError(null);
+    try {
+      const { data, error: signInError } = await getSupabaseBrowserClient().auth
+          .signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
+      if (signInError || !data.session) {
+        setAuthError("Sign-in failed. Check the account and password.");
+        return;
+      }
+      setAccessToken(data.session.access_token);
+      setLoginPassword("");
+    } catch {
+      setAuthError("Could not sign in. Check the admin panel configuration.");
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await getSupabaseBrowserClient().auth.signOut();
+    } finally {
+      setAccessToken(null);
+    }
+  };
+
   const loadData = useCallback(async (w: string) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin?action=overview&window=${w}`);
+      const res = await adminFetch(`/api/admin?action=overview&window=${w}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Failed to load admin data");
       setAnalytics(json.analytics ?? null);
@@ -124,18 +196,19 @@ export default function VyomCommandCenter() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [adminFetch]);
 
   useEffect(() => {
-    void loadData(windowKey);
-  }, [windowKey, loadData]);
+    if (authReady && accessToken) void loadData(windowKey);
+    else if (authReady) setLoading(false);
+  }, [authReady, accessToken, windowKey, loadData]);
 
   const openDossier = async (userId: string) => {
     setSelectedUserId(userId);
     setDossierLoading(true);
     setDossier(null);
     try {
-      const res = await fetch(`/api/admin?action=dossier&userId=${userId}`);
+      const res = await adminFetch(`/api/admin?action=dossier&userId=${encodeURIComponent(userId)}`);
       const json = await res.json();
       if (res.ok) setDossier(json.dossier ?? null);
     } finally {
@@ -151,7 +224,7 @@ export default function VyomCommandCenter() {
           : r,
       ),
     );
-    await fetch("/api/admin", {
+    await adminFetch("/api/admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -167,7 +240,7 @@ export default function VyomCommandCenter() {
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, [field]: value } : u)),
     );
-    await fetch("/api/admin", {
+    await adminFetch("/api/admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "update_user_flag", userId, field, value }),
@@ -178,7 +251,7 @@ export default function VyomCommandCenter() {
     setClaims((prev) =>
       prev.map((c) => (c.id === claimId ? { ...c, status: decision } : c)),
     );
-    await fetch("/api/admin", {
+    await adminFetch("/api/admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "review_claim", claimId, decision }),
@@ -188,7 +261,7 @@ export default function VyomCommandCenter() {
   const saveAiConfig = async () => {
     setSavingAi(true);
     try {
-      await fetch("/api/admin", {
+      await adminFetch("/api/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -231,6 +304,56 @@ export default function VyomCommandCenter() {
         (u.city ?? "").toLowerCase().includes(q),
     );
   }, [users, search]);
+
+  if (!authReady) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
+        Checking admin session…
+      </main>
+    );
+  }
+
+  if (!accessToken) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-slate-950 px-4 text-slate-100">
+        <form
+          onSubmit={signIn}
+          className="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900 p-8 shadow-2xl"
+        >
+          <h1 className="text-2xl font-bold">VYOM Command Center</h1>
+          <p className="mt-2 text-sm text-slate-400">Sign in with an authorized VYOM admin account.</p>
+          <label className="mt-6 block text-sm text-slate-300" htmlFor="admin-email">Email</label>
+          <input
+            id="admin-email"
+            type="email"
+            autoComplete="username"
+            required
+            value={loginEmail}
+            onChange={(event) => setLoginEmail(event.target.value)}
+            className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-violet-400"
+          />
+          <label className="mt-4 block text-sm text-slate-300" htmlFor="admin-password">Password</label>
+          <input
+            id="admin-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={loginPassword}
+            onChange={(event) => setLoginPassword(event.target.value)}
+            className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-violet-400"
+          />
+          {authError && <p role="alert" className="mt-4 text-sm text-rose-300">{authError}</p>}
+          <button
+            type="submit"
+            disabled={loginBusy}
+            className="mt-6 w-full rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white disabled:opacity-60"
+          >
+            {loginBusy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </main>
+    );
+  }
 
   return (
     <div className="min-h-screen px-4 py-6 md:px-8 max-w-7xl mx-auto">
@@ -280,6 +403,12 @@ export default function VyomCommandCenter() {
               title="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+            <button
+              onClick={() => void signOut()}
+              className="rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/10"
+            >
+              Sign out
             </button>
           </div>
         </div>

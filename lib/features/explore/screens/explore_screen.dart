@@ -20,6 +20,7 @@ import '../../../core/widgets/navigation/custom_app_bar.dart';
 import '../../../core/widgets/states/vyom_skeleton.dart';
 import '../../../models/profile_model.dart';
 import '../services/explore_feed_ranker.dart';
+import '../utils/community_post_media_reference.dart';
 
 enum ExplorePostKind { image, video, text }
 
@@ -300,8 +301,8 @@ class _ExploreScreenState extends State<ExploreScreen>
         final title = c['title']?.toString().trim() ?? '';
         final content = c['content']?.toString().trim() ?? '';
         final combined = [title, content].where((s) => s.isNotEmpty).join('\n');
-        final mediaUrl = c['media_url']?.toString().trim();
-        final hasMedia = mediaUrl != null && mediaUrl.isNotEmpty;
+        final mediaUrl = communityPostMediaReference(c);
+        final hasMedia = mediaUrl.isNotEmpty;
         final mediaType = c['media_type']?.toString().toLowerCase();
         final isVideo =
             hasMedia &&
@@ -455,32 +456,30 @@ class _ExploreScreenState extends State<ExploreScreen>
             ? matchedProfile!.imageUrl
             : DatabaseService.bargProfileImageUrl(b);
         final postLocation = b['barg_location_name']?.toString().trim() ?? '';
-            final resolvedBargProfile =
-                matchedProfile ??
-                ProfileModel(
-                  id: 'barg_${b['barg_owner_id'] ?? username}',
-                  name: author,
-                  username: username.isNotEmpty ? username : null,
-                  age: 0,
-                  profession: '@$username',
-                  location: '',
-                  imageUrl: creatorAvatar,
-                  compatibilityMatch: 0,
-                  hasPersonalizedMatch: false,
-                  distanceMiles: 0,
-                  isVerified: false,
-                  tags: tags.isNotEmpty ? tags : const ['Member'],
-                  whyYouMatch: 'VYOM community member.',
-                  bio: '',
-                  zodiac: '',
-                  emotionalResonance: 0,
-                  followersCount: DatabaseService.bargProfileToModel(
-                    b,
-                  ).followersCount,
-                  followingCount: DatabaseService.bargProfileToModel(
-                    b,
-                  ).followingCount,
-                );
+        final resolvedBargProfile =
+            matchedProfile ??
+            ProfileModel(
+              id: 'barg_${b['barg_owner_id'] ?? username}',
+              name: author,
+              username: username.isNotEmpty ? username : null,
+              age: 0,
+              profession: '@$username',
+              location: '',
+              imageUrl: creatorAvatar,
+              compatibilityMatch: 0,
+              hasPersonalizedMatch: false,
+              distanceMiles: 0,
+              isVerified: false,
+              tags: tags.isNotEmpty ? tags : const ['Member'],
+              whyYouMatch: 'VYOM community member.',
+              bio: '',
+              zodiac: '',
+              emotionalResonance: 0,
+              followersCount: DatabaseService.bargProfileToModel(b)
+                  .followersCount,
+              followingCount: DatabaseService.bargProfileToModel(b)
+                  .followingCount,
+            );
 
         addCandidate(
           username,
@@ -846,25 +845,27 @@ class _ExploreScreenState extends State<ExploreScreen>
         builder: (ctx, setSheetState) {
           if (!fetchStarted) {
             fetchStarted = true;
-            DatabaseService.instance.fetchExploreComments(post.id).then((rows) {
-              if (ctx.mounted) {
-                setSheetState(() {
-                  loadedComments = rows;
-                  loading = false;
+            DatabaseService.instance
+                .fetchExploreComments(post.id)
+                .then((rows) {
+                  if (ctx.mounted) {
+                    setSheetState(() {
+                      loadedComments = rows;
+                      loading = false;
+                    });
+                  }
+                })
+                .catchError((_) {
+                  if (ctx.mounted) {
+                    setSheetState(() {
+                      loadedComments = [];
+                      loading = false;
+                    });
+                  }
                 });
-              }
-            }).catchError((_) {
-              if (ctx.mounted) {
-                setSheetState(() {
-                  loadedComments = [];
-                  loading = false;
-                });
-              }
-            });
           }
           final commentsList = loadedComments ?? [];
-          final displayCount =
-              _commentCountOverrides[post.id] ?? post.comments;
+          final displayCount = _commentCountOverrides[post.id] ?? post.comments;
           return Padding(
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
@@ -1298,10 +1299,14 @@ class _ExploreScreenState extends State<ExploreScreen>
             children: [
               ClipOval(
                 child: VyomNetworkImage(
-                  imageUrl: ProfileService.instance.cachedProfile?.media
-                              .isNotEmpty ==
+                  imageUrl:
+                      ProfileService.instance.cachedProfile?.media.isNotEmpty ==
                           true
-                      ? ProfileService.instance.cachedProfile!.media.first
+                      ? ProfileService
+                            .instance
+                            .cachedProfile!
+                            .media
+                            .first
                             .storageReference
                       : AssetConstants.userAvatar,
                   width: 34,
