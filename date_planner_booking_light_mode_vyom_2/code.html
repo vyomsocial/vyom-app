@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#e7e1e5",
+          "inverse-on-surface": "#322f33",
+          "surface-container": "#211f22",
+          "secondary-container": "#871b3a",
+          "on-tertiary-container": "#4c1724",
+          "on-error": "#690005",
+          "surface-tint": "#ffb2b9",
+          "surface-container-highest": "#373437",
+          "on-tertiary-fixed-variant": "#713341",
+          "on-primary-container": "#5b0019",
+          "tertiary": "#ffb2bf",
+          "primary-container": "#ff5070",
+          "inverse-primary": "#b91641",
+          "on-surface-variant": "#e2bec0",
+          "surface-bright": "#3b383c",
+          "on-surface": "#e7e1e5",
+          "primary-fixed": "#ffdadc",
+          "on-secondary-fixed": "#400014",
+          "surface-container-high": "#2c292c",
+          "surface-container-low": "#1d1b1e",
+          "tertiary-fixed-dim": "#ffb2bf",
+          "on-tertiary": "#551d2b",
+          "surface-dim": "#151316",
+          "outline-variant": "#5a4042",
+          "surface": "#151316",
+          "on-primary": "#67001e",
+          "outline": "#a9898b",
+          "primary-fixed-dim": "#ffb2b9",
+          "tertiary-fixed": "#ffd9de",
+          "background": "#151316",
+          "on-primary-fixed-variant": "#91002e",
+          "on-primary-fixed": "#40000f",
+          "secondary-fixed": "#ffd9de",
+          "secondary": "#ffb2be",
+          "on-secondary": "#660025",
+          "on-tertiary-fixed": "#3a0817",
+          "on-secondary-container": "#ff97a9",
+          "surface-variant": "#373437",
+          "on-secondary-fixed-variant": "#871b3a",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#100d11",
+          "inverse-surface": "#e7e1e5",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffb2be",
+          "tertiary-container": "#c77b89",
+          "error": "#ffb4ab",
+          "primary": "#ffb2b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="CRUSH Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnO-zdkUrYzg6rYK91SLWG95BNokueHIRYflCqQ-O91cqqOQbagPQdh5Clj_LoyVu5NhApWbrdRNij0WNrPVGHWwMOscrAjAhp48JbDRTRLjqz5LA7cU0wKk9ffI9Sn0l7sFChKnSCyziSph0esg4q-HV9EQ8d86B0UWvsooCjWKga6PFR4rktuSJkdmUjQKcqhQi6OyVAhbm9ps4wMTGryd_sg_Siu7YR6Z5qmGZB"/><span class="text-headline-sm font-headline-sm text-primary tracking-wider">Crush Ai</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full pb-8">
+<!-- Concierge Header Badge -->
+<div class="flex items-center justify-between py-space-sm mb-space-sm">
+<div class="inline-flex items-center gap-space-xs px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider">VYOM Concierge • Bespoke Itinerary</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant font-semibold">Step 2 of 3</span>
+</div>
+<!-- Match Spotlight Card -->
+<div class="relative w-full rounded-xl bg-surface-container-lowest p-space-md shadow-sm mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="High-fashion editorial portrait of Elena Vance, 27-year-old art director with refined features, soft porcelain skin, gentle natural smile, warm studio backlight, delicate gold jewelry, artistic minimalism in blush and taupe tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyGAAx_YJBRzsJcOWs1m_6aMhhgV7Yz15Mxwhvh4etQzGNmSgWEcb3Ns-jZWKTMYsCIScgz59PN5PXdBl586Ecxdu6tXWpvxI4wW9t-CBucN5_vV06ozNU1g6SGdx5iO7qSgybkaxM8LC7onT1S0LkbRxganBB4DRGc3LB8PVA_-bSp38qSykG64d35GnsynkAXawIUWNsLwZ2IuJ3fPtGeUqMDaGDx6P-9E9j0-CO"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/30 to-transparent"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-md text-headline-md text-on-surface truncate">Elena Vance</h2>
+<span class="font-body-md text-body-md text-on-surface-variant">27</span>
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Art Director &amp; Spatial Designer</p>
+<div class="flex items-center gap-1 mt-1 text-primary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-label-caps text-label-caps text-primary">Mutual crush 2h ago</span>
+</div>
+</div>
+</div>
+<!-- Chemistry Synergy Pill -->
+<div class="mt-space-sm p-space-sm rounded-lg bg-surface-container flex items-start gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-on-primary-fixed-variant text-[16px]">all_inclusive</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-caps text-label-caps text-primary font-bold">98% Synergistic Match</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Very High Rapport</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+          Shared love for vinyl acoustics, late-night ambient jazz &amp; minimalist spatial design.
+        </p>
+</div>
+</div>
+</div>
+<!-- Vibe Selector -->
+<div class="mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider">Select Date Atmosphere</span>
+<span class="font-body-sm text-body-sm text-primary font-medium">Curated by AI</span>
+</div>
+<div class="flex gap-space-xs overflow-x-auto no-scrollbar py-1">
+<button class="flex-shrink-0 px-4 py-2 rounded-full bg-primary text-on-primary shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">nightlife</span>
+<span class="font-label-interactive text-label-interactive">Intimate &amp; Speakeasy</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">museum</span>
+<span class="font-label-interactive text-label-interactive">Art &amp; Gallery Nocturne</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">wb_twilight</span>
+<span class="font-label-interactive text-label-interactive">Sunset Aperitivo</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">ramen_dining</span>
+<span class="font-label-interactive text-label-interactive">Omakase Experience</span>
+</button>
+</div>
+</div>
+<!-- Timeline & Target Slot -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm mb-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">calendar_clock</span>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface">Friday, Oct 24 • 8:30 PM</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mayfair &amp; Chelsea Quarter</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-primary font-bold">96%</span>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase">Predicted Chemistry</p>
+</div>
+</div>
+<!-- Section Title -->
+<div class="flex items-center justify-between mb-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Curated Itinerary</h3>
+<span class="font-body-sm text-body-sm text-primary flex items-center gap-0.5">
+      Priority Access
+      <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</span>
+</div>
+<!-- Venue Cards List -->
+<div class="space-y-space-md mb-space-lg">
+<!-- Venue 1: Primary Pick -->
+<div class="rounded-xl bg-surface-container-lowest overflow-hidden shadow-md relative">
+<div class="relative w-full h-44 bg-cover bg-center" data-alt="Atmospheric dimly lit high-end luxury cocktail lounge in Mayfair with mid-century velvet seating, warm golden amber accent lighting, brass fixtures, vintage turntable vinyl bar and quiet intimate candlelit booths in rosewood and deep crimson tones" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDixRSFK4ptHXMDMuNhaLciNlCCZG1Ja7HzjUk-lCaeF-ZkUNLS9vGWMFgbzotugjZEHjAUAI0uHCXTr6YC01aLKRGThTe5EqPI-fzY0NHWF5Mp6aacnXB3QH5bx5_XD_Qjixk5cckaxhvC-6hOjtzGLwW0LlSy6OUcUzGlCyWzxHmuXIQjLtt2ENRtG6L2FjgNHeNXYixUdljXGLFQPIT8p4rh7SeWMH_gu0iNp065')">
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-on-background/30 to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm flex gap-space-xs">
+<span class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            Primary Destination
+          </span>
+<span class="px-2 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-caps text-label-caps">
+            Mayfair
+          </span>
+</div>
+<div class="absolute bottom-space-sm left-space-sm right-space-sm text-surface-container-lowest">
+<div class="flex items-end justify-between">
+<div>
+<h4 class="font-headline-md text-headline-md font-bold leading-tight">The Velvet &amp; Vinyl Salon</h4>
+<p class="font-body-sm text-body-sm text-surface-dim opacity-90">Dim amber acoustics &amp; private booths</p>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-lowest/20 backdrop-blur-md px-2 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">grade</span>
+<span class="font-label-caps text-label-caps text-surface-container-lowest font-bold">4.9</span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-space-md">
+<!-- Tags -->
+<div class="flex flex-wrap gap-1.5 mb-space-sm">
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm">Acoustic Warmth</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm">Craft Negronis $$$</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm">Michelin Curated</span>
+</div>
+<!-- VIP Perk Banner -->
+<div class="rounded-lg bg-surface-container-low p-space-sm mb-space-md flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-caps text-label-caps text-primary font-bold uppercase tracking-wide">VYOM Concierge Perk</p>
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">Reserved Booth 4 • Welcome Rosé Brut on arrival</p>
+</div>
+</div>
+<!-- Hold Confirmation Bar -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div>
+<span class="font-label-interactive text-label-interactive text-on-surface font-semibold block leading-none">Hold Confirmed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Guaranteed for 45 mins</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-colors">
+            Modify Time
+          </button>
+</div>
+</div>
+</div>
+<!-- Venue 2: Stroll / Alternative Pick -->
+<div class="rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm">
+<div class="relative w-full h-32 bg-cover bg-center" data-alt="Contemporary modern art gallery garden at twilight, soft ethereal glowing path lighting illuminating minimalist marble sculptures, lush manicured botanical courtyard with romantic secluded stone benches in London Chelsea" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBYKeRp1Dv9am2uqsMK-NtvC_lb8a6TkxI5Esz0Fq2w9rpIjayOQc80pClZKXL0-i1-chIuIfkn7fNJLGEQrZPynLGQhliDdpFeHvkhmhES-GDgSR8CSURqnD9p8RJACJNGTkXJV1BFiS8QH_mh7-X3T6egQi6w086qUdslDR4y461r0Mj64Ep8Ptb6UYQK5Ic6k1Zzwg0wn_5phgpX7zrhXa0IIycjmy-YCqZZMYqN')">
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-transparent to-transparent"></div>
+<div class="absolute top-space-sm left-space-sm">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-caps text-label-caps">
+            Post-Drink Stroll • 10:15 PM
+          </span>
+</div>
+<div class="absolute bottom-space-sm left-space-sm text-surface-container-lowest">
+<h4 class="font-title-sm text-title-sm font-bold">Sloane Modern Gallery Garden</h4>
+<p class="font-body-sm text-body-sm text-surface-dim opacity-90">Late-night sculpture pavilion &amp; quiet courtyard</p>
+</div>
+</div>
+<div class="p-space-md">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">directions_walk</span>
+            12 min scenic stroll
+          </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm">Intimate Conversation</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm">Open till midnight</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Date Shield™ Concierge Safety Panel -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface">Date Shield™ Protection</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-label-caps font-bold">ACTIVE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+      Discreet safety protocols managed quietly in the background for both guests.
+    </p>
+<div class="space-y-space-sm">
+<!-- Toggle 1 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-none">Automated Concierge Check-in</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Gentle discreet prompt at 10:30 PM</p>
+</div>
+</div>
+<button class="w-11 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors" id="toggle-checkin" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('bg-surface-dim'); this.firstElementChild.classList.toggle('translate-x-0'); this.firstElementChild.classList.toggle('-translate-x-5');">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transition-transform"></span>
+</button>
+</div>
+<!-- Toggle 2 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">ring_volume</span>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-none">Discreet Exit Call Ready</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">One-tap realistic urgent callback</p>
+</div>
+</div>
+<button class="w-11 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors" id="toggle-exit" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('bg-surface-dim'); this.firstElementChild.classList.toggle('translate-x-0'); this.firstElementChild.classList.toggle('-translate-x-5');">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transition-transform"></span>
+</button>
+</div>
+<!-- Toggle 3 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">share_location</span>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-none">Share Status with Trusted Contact</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Live venue pin shared with Sarah</p>
+</div>
+</div>
+<button class="w-11 h-6 rounded-full bg-surface-dim p-0.5 flex items-center justify-start transition-colors" id="toggle-share" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('bg-surface-dim'); this.firstElementChild.classList.toggle('translate-x-5'); this.firstElementChild.classList.toggle('translate-x-0');">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+<!-- Reservation Summary & CTAs -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-center gap-1.5 py-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span class="font-body-sm text-body-sm">No upfront deposit • Table held under Julian Carter</span>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-primary to-secondary-container text-on-primary font-headline-sm text-headline-sm font-bold shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group" id="send-invite-btn">
+<span>Send Date Invitation to Elena</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>
+</button>
+<!-- Secondary Action Button -->
+<button class="w-full py-3.5 px-6 rounded-full bg-surface-container text-on-surface font-label-interactive text-label-interactive font-semibold hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Customize Itinerary &amp; Add Calendar</span>
+</button>
+</div>
+</div>
+<script>
+  // Interactive micro-delight: Feedback upon clicking invitation
+  const inviteBtn = document.getElementById('send-invite-btn');
+  if (inviteBtn) {
+    inviteBtn.addEventListener('click', function() {
+      const originalContent = this.innerHTML;
+      this.innerHTML = `
+        <span class="material-symbols-outlined animate-spin text-[20px]">autorenew</span>
+        <span>Securing Curated Table...</span>
+      `;
+      setTimeout(() => {
+        this.innerHTML = `
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+          <span>Invitation Dispatched to Elena!</span>
+        `;
+        this.classList.remove('from-primary', 'to-secondary-container');
+        this.classList.add('bg-secondary');
+      }, 900);
+    });
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl" data-active-classes="text-primary bg-surface-container-highest"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="crush-ai" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="text-label-sm">AI Match</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm">Profile</span></a></div></nav>
+</body></html>

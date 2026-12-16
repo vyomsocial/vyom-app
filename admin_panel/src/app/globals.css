@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #070812;
+  --card-glass: rgba(17, 21, 42, 0.72);
+  --border-glow: rgba(139, 92, 246, 0.22);
+}
+
+body {
+  background: radial-gradient(circle at 15% 15%, #161838 0%, #070812 55%, #04050b 100%);
+  color: #f8fafc;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}

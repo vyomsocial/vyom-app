@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#faf7f8" />
+  <meta name="description" content="Vyom operations and member safety workspace." />
+  <title>Vyom · Admin Control</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='13' fill='%23171622'/%3E%3Cpath d='M20 31s-12-7-12-15a6 6 0 0 1 12-3 6 6 0 0 1 12 3c0 8-12 15-12 15Z' fill='%23e99ab5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin-premium.css" />
+  <script src="/config.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="login-view" class="login-screen">
+    <section class="login-card">
+      <div class="brand"><span class="brand-mark">V</span><span><b>VYOM</b><small>ADMIN CONTROL</small></span></div>
+      <div class="login-art" aria-hidden="true"><span class="art-orbit orbit-a"></span><span class="art-orbit orbit-b"></span><span class="art-core">V</span><i>✦</i><i>✧</i></div>
+      <p class="eyebrow">PRIVATE OPERATIONS WORKSPACE</p>
+      <h1>Welcome back.</h1>
+      <p class="subtle">Sign in with an authorized Vyom administrator account.</p>
+      <div id="login-error" class="alert" role="alert" hidden></div>
+      <form id="login-form">
+        <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" placeholder="admin@vyom.app" required />
+        <div class="password-label-row"><label for="password">Password</label><button id="forgot-password" class="forgot-link" type="button">Forgot password?</button></div><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
+        <button id="login-button" class="primary-button" type="submit">Secure sign in <span>→</span></button>
+      </form>
+      <div class="secure-note"><span class="secure-dot"></span> Admin access is verified on every request</div>
+    </section>
+  </main>
+
+  <div id="admin-view" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#overview"><span class="brand-mark">V</span><span><b>VYOM</b><small>ADMIN CONTROL</small></span></a>
+      <div class="workspace-label">WORKSPACE <span>ADMIN</span></div>
+      <nav class="navigation" aria-label="Admin sections">
+        <button class="nav-button active" data-tab="overview" data-permission="overview.read"><span class="nav-glyph">◫</span>Overview</button>
+        <button class="nav-button" data-tab="controls" data-permission="overview.read"><span class="nav-glyph">⚙</span>App Control</button>
+        <button class="nav-button" data-tab="programs" data-permission="overview.read"><span class="nav-glyph">▦</span>Programs</button>
+        <button class="nav-button" data-tab="barg" data-permission="barg.read"><span class="nav-glyph">◎</span>BARG data</button>
+        <button class="nav-button" data-tab="users" data-permission="members.read"><span class="nav-glyph">♙</span>Members <span id="nav-members" class="nav-count">—</span></button>
+        <button class="nav-button" data-tab="intelligence" data-permission="intelligence.read"><span class="nav-glyph">✧</span>Personalization</button>
+        <button class="nav-button" data-tab="personality" data-permission="personality.read"><span class="nav-glyph">◉</span>Personality</button>
+        <button class="nav-button" data-tab="verification" data-permission="verification.read"><span class="nav-glyph">◈</span>Identity review</button>
+        <button class="nav-button" data-tab="reports" data-permission="reports.read"><span class="nav-glyph">⚑</span>Safety queue <span id="nav-reports" class="nav-count warning-count" hidden>0</span></button>
+        <button class="nav-button" data-tab="support" data-permission="support.read"><span class="nav-glyph">✉</span>HelpDesk <span id="nav-support-count" class="nav-count warning-count" hidden>0</span></button>
+        <button class="nav-button" data-tab="audit" data-permission="audit.read"><span class="nav-glyph">◷</span>Activity log</button>
+        <button class="nav-button" data-tab="storage" data-permission="storage.read"><span class="nav-glyph">▧</span>R2 storage</button>
+        <button class="nav-button" data-tab="roles" data-permission="admin.roles.manage"><span class="nav-glyph">♙</span>Access control</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card"><span class="connection-icon">⌁</span><span><b id="side-health-label">Checking systems</b><small id="side-health-detail">Admin API · Supabase</small></span><i id="side-health-dot"></i></div>
+        <button id="logout-button" class="signout-button"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand brand"><span class="brand-mark">V</span><span><b>VYOM</b><small>ADMIN</small></span></div>
+        <div class="crumb"><span>Operations</span><span>/</span><b id="page-label">Overview</b></div>
+        <div class="topbar-right"><div id="system-health-pill" class="live-pill" role="status" aria-live="polite"><i></i><span id="system-health-label">Checking systems</span></div><button id="mfa-button" class="security-button" title="Set up administrator MFA">◈ <span>MFA</span></button><button id="refresh-button" class="square-button" title="Refresh data" aria-label="Refresh data">↻</button><button id="top-logout-button" class="user-chip" title="Sign out" aria-label="Sign out">A</button></div>
+      </header>
+      <div id="page-error" class="page-error" role="alert" hidden></div>
+      <div id="loading-view" class="loading"><span class="spinner"></span><span>Connecting to your workspace…</span></div>
+
+      <main id="overview-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">VYOM OPERATIONS / OVERVIEW</p><h1>Central command</h1><p class="subtle">Verified account, profile, and application records from connected systems.</p></div><div class="heading-actions"><span class="updated-label"><i></i><span id="data-updated">Awaiting data</span></span><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="kpi-grid command-metrics" aria-label="Verified operational metrics">
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">♙</span><span class="trend-tag">AUTH</span></div><p>Auth accounts</p><strong id="metric-auth_accounts">—</strong><small id="meta-auth_accounts" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">▤</span><span class="trend-tag">PROFILES</span></div><p>Profile records</p><strong id="metric-profile_records">—</strong><small id="meta-profile_records" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-green">↔</span><span class="trend-tag">JOINED</span></div><p>Auth linked profiles</p><strong id="metric-linked_profiles">—</strong><small id="meta-linked_profiles" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">⚑</span><span class="trend-tag attention">INTEGRITY</span></div><p>Unmatched profiles</p><strong id="metric-unmatched_profiles">—</strong><small id="meta-unmatched_profiles" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">↔</span><span class="trend-tag">AUTH</span></div><p>Auth accounts without profile</p><strong id="metric-auth_without_profile">—</strong><small id="meta-auth_without_profile" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">⌁</span><span class="trend-tag">AUTH</span></div><p>Deleted Auth rows retained</p><strong id="metric-deleted_accounts">—</strong><small id="meta-deleted_accounts" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">✦</span><span class="trend-tag">AUTH</span></div><p>Registrations · 7 days</p><strong id="metric-registrations_7d">—</strong><small id="meta-registrations_7d" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">↗</span><span class="trend-tag">AUTH</span></div><p>Registrations · 30 days</p><strong id="metric-registrations_30d">—</strong><small id="meta-registrations_30d" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">⏸</span><span class="trend-tag attention">ADMIN FLAG</span></div><p>Suspended profiles</p><strong id="metric-suspended_profiles">—</strong><small id="meta-suspended_profiles" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">◈</span><span class="trend-tag">ADMIN FLAG</span></div><p>Verified flags</p><strong id="metric-verified_flags">—</strong><small id="meta-verified_flags" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">○</span><span class="trend-tag">ADMIN FLAG</span></div><p>Unverified flags</p><strong id="metric-unverified_profiles">—</strong><small id="meta-unverified_profiles" class="metric-meta"></small></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">⚑</span><span class="trend-tag attention">SAFETY</span></div><p>Open reports</p><strong id="metric-open_reports">—</strong><small id="meta-open_reports" class="metric-meta"></small><button class="inline-link" data-go="reports">Open safety queue <span>→</span></button></article>
+        </section>
+        <section class="analytics-grid">
+          <article class="surface chart-card"><div class="surface-heading"><div><p class="eyebrow">AUTH GROWTH</p><h2>Account registrations</h2><p class="subtle">Daily Auth account creation · last 14 UTC days</p></div><span class="chart-legend"><i></i> Auth accounts</span></div><div class="chart-wrap"><div id="growth-chart" class="growth-chart" aria-label="Auth account registrations over the last fourteen days"></div></div><p class="chart-footnote">Source: auth.users.created_at. The chart does not include profile-only records.</p></article>
+          <article class="surface health-card"><div class="surface-heading"><div><p class="eyebrow">APPLICATION RECORDS</p><h2>Observed totals</h2></div><span class="health-orb">◈</span></div><div class="command-records"><div><span>Swipes</span><b id="metric-swipes">—</b></div><small id="meta-swipes" class="metric-meta"></small><div><span>Conversations</span><b id="metric-conversations">—</b></div><small id="meta-conversations" class="metric-meta"></small><div><span>Messages · includes detached rows</span><b id="metric-messages">—</b></div><small id="meta-messages" class="metric-meta"></small><div><span>Detached messages</span><b id="metric-unlinked_messages">—</b></div><small id="meta-unlinked_messages" class="metric-meta"></small><div><span>Community posts</span><b id="metric-community_posts">—</b></div><small id="meta-community_posts" class="metric-meta"></small><div><span>Media metadata rows · not R2 usage</span><b id="metric-media_metadata">—</b></div><small id="meta-media_metadata" class="metric-meta"></small></div></article>
+        </section>
+        <section class="analytics-grid">
+          <article class="surface chart-card"><div class="surface-heading"><div><p class="eyebrow">ACCOUNT COMPOSITION</p><h2>Identity breakdown</h2><p class="subtle">Live distribution across Auth &amp; Profile records</p></div></div><div id="identity-donut-chart" class="donut-chart-wrap" aria-label="Account identity composition chart"></div></article>
+          <article class="surface chart-card"><div class="surface-heading"><div><p class="eyebrow">ECOSYSTEM ACTIVITY</p><h2>Platform volume</h2><p class="subtle">Live comparative bar chart of core VYOM tables</p></div></div><div id="ecosystem-bar-chart" class="eco-bar-wrap" aria-label="Ecosystem activity bar chart"></div></article>
+        </section>
+        <section class="analytics-grid availability-grid">
+          <article class="surface"><div class="surface-heading"><div><p class="eyebrow">UNAVAILABLE METRICS</p><h2>Not measured by production data</h2></div></div><div class="availability-list"><span>DAU / WAU / MAU, retention, churn</span><b>Unavailable · no qualifying activity event stream</b><span>Online presence, last seen, active users</span><b>Unavailable · no presence service or trusted activity definition</b><span>Profile completion</span><b>Unavailable · required-field contract is not defined</b><span>Matches, likes, and conversion</span><b>Unavailable · no verified match/like event definition</b><span>Notifications, profile updates, program executions</span><b>Unavailable · no delivery/event ledger</b><span>Revenue and subscriptions</span><b>Unavailable · no billing backend</b><span>VIBE feed and video processing</span><b>Unavailable · no feed or processing contract</b><span>Verification queue and evidence</span><b>Unavailable · no production provider or request table</b></div></article>
+          <section class="surface recent-safety"><div class="surface-heading"><div><p class="eyebrow">TRUST &amp; SAFETY</p><h2>Recent reports</h2></div><button class="text-link" data-go="reports">View queue <span>→</span></button></div><div id="recent-reports" class="report-list"></div></section>
+        </section>
+      </main>
+
+      <main id="controls-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">CENTRAL APP CONTROL</p><h1>Remote feature flags</h1><p class="subtle">Toggle any VYOM app module live via Supabase <code>app_remote_config</code>.</p></div><div class="heading-actions"><button class="outline-button" id="controls-refresh">↻ <span>Refresh</span></button></div></div>
+        <div id="controls-error" class="page-error" role="alert" hidden></div>
+        <section id="controls-grid" class="controls-grid" aria-label="Remote feature flag controls"></section>
+      </main>
+
+      <main id="programs-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">APP PROGRAM OPERATIONS</p><h1>Programs</h1><p class="subtle">Admin coverage for the feature areas shipped in the VYOM app.</p></div></div>
+        <section class="program-access-grid" aria-label="Program administration coverage">
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">♙</span><span class="trend-tag positive">AVAILABLE</span></div><h2>Member accounts &amp; profiles</h2><p>Find members, inspect profile data, review account status and manage suspension.</p><button class="text-link" data-go="users">Open member operations →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">⚑</span><span class="trend-tag positive">AVAILABLE</span></div><h2>Safety reports</h2><p>Review submitted member reports and record a resolution or dismissal. This is not a full community post moderation feed.</p><button class="text-link" data-go="reports">Open safety queue →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">✧</span><span class="trend-tag attention">API NOT CONNECTED</span></div><h2>Personalization (APIE)</h2><p>Production analytics endpoint and database migration are not deployed yet. Individual mood, behavior and inferred-interest records stay private.</p><button class="text-link" data-go="intelligence">Open personalization status →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">◉</span><span class="trend-tag attention">SCHEMA PENDING</span></div><h2>Personality Intelligence</h2><p>Production aggregate endpoint and required schema are pending review. Member answers, summaries and assessment history are not exposed.</p><button class="text-link" data-go="personality">Open personality status →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">◈</span><span class="trend-tag attention">API NOT CONNECTED</span></div><h2>Identity verification</h2><p>Production overview endpoint is not deployed. No verification provider or individual biometric evidence view is enabled.</p><button class="text-link" data-go="verification">Open identity status →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">▧</span><span class="trend-tag positive">INVENTORY</span></div><h2>Profile &amp; Vibe media (R2)</h2><p>Inspect private bucket object metadata. This workspace does not expose or download object contents.</p><button class="text-link" data-go="storage">Open R2 inventory →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">◷</span><span class="trend-tag positive">AVAILABLE</span></div><h2>Administrator activity</h2><p>Review server-recorded administrator actions for accountability.</p><button class="text-link" data-go="audit">Open activity log →</button></article>
+          <article class="surface program-access-card"><div class="program-access-top"><span class="directory-icon">◎</span><span class="trend-tag positive">AVAILABLE</span></div><h2>BARG profiles, posts &amp; places</h2><p>Review curated imported profiles, public post metrics, hashtag trends, venues, and sync history.</p><button class="text-link" data-go="barg">Open BARG data →</button></article>
+          <article class="surface program-access-card program-access-limited"><div class="program-access-top"><span class="directory-icon">⌁</span><span class="trend-tag attention">NOT AVAILABLE</span></div><h2>Discovery, chat, community, calls &amp; experiences</h2><p>No dedicated admin activity view or moderation controls are connected for matching, private messages, community posts, calls or concierge activity.</p><span class="muted-value">Admin controls require scoped backend endpoints and privacy review.</span></article>
+        </section>
+        <p class="privacy-note"><span>◈</span> Admin access is limited to the information and controls described on each card. Private messages, personality answers/history, behavioral timelines, biometric evidence and R2 object contents are not exposed.</p>
+      </main>
+      <main id="barg-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">CONNECTED SOCIAL DATA</p><h1>BARG data</h1><p class="subtle">All curated profile, post, comment, hashtag, place, and sync records connected to VYOM. Updates automatically while this panel is open.</p></div><div class="heading-actions"><span id="barg-updated" class="updated-label"><i></i><span>Awaiting data</span></span><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <div id="barg-error" class="page-error" role="alert" hidden></div>
+        <section class="kpi-grid command-metrics" aria-label="BARG record totals">
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">♙</span><span class="trend-tag">PROFILES</span></div><p>Imported profiles</p><strong id="barg-count-profiles">—</strong></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">▤</span><span class="trend-tag">CONTENT</span></div><p>Posts</p><strong id="barg-count-posts">—</strong></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">◌</span><span class="trend-tag">CONTENT</span></div><p>Comments</p><strong id="barg-count-comments">—</strong></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-green">#</span><span class="trend-tag">DISCOVERY</span></div><p>Hashtags</p><strong id="barg-count-hashtags">—</strong></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">⌖</span><span class="trend-tag">PLACES</span></div><p>Locations</p><strong id="barg-count-locations">—</strong></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">↻</span><span class="trend-tag">SYNC</span></div><p>Sync runs</p><strong id="barg-count-sync_runs">—</strong></article>
+        </section>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">♙</span><div><b>Imported profiles</b><small>All available rows · public profile fields and sync status.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>USERNAME</th><th>NAME / BIO</th><th>FOLLOWERS</th><th>FOLLOWING</th><th>POSTS</th><th>STATUS</th><th>LAST SYNC</th></tr></thead><tbody id="barg-profiles-body"></tbody></table><div id="barg-profiles-empty" class="empty-state" hidden><span>◎</span><b>No BARG profiles found</b><p>Imported profiles will appear after a successful sync.</p></div></div></section>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">▤</span><div><b>Imported posts</b><small>All available rows · caption, public engagement totals, and source link.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>CREATOR</th><th>POST</th><th>TYPE</th><th>LIKES</th><th>COMMENTS</th><th>DATE</th><th>LOCATION</th><th></th></tr></thead><tbody id="barg-posts-body"></tbody></table><div id="barg-posts-empty" class="empty-state" hidden><span>▤</span><b>No BARG posts found</b><p>Imported posts will appear after a successful sync.</p></div></div></section>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">◌</span><div><b>Imported comments</b><small>All available rows · imported comment text, author name, and engagement totals.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>AUTHOR</th><th>COMMENT</th><th>LIKES</th><th>REPLIES</th><th>DATE</th></tr></thead><tbody id="barg-comments-body"></tbody></table><div id="barg-comments-empty" class="empty-state" hidden><span>◌</span><b>No BARG comments found</b><p>Imported comments will appear after sync.</p></div></div></section>
+        <section class="analytics-grid">
+          <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">#</span><div><b>Hashtags</b><small>All available rows ordered by indexed post count.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>HASHTAG</th><th>POSTS</th><th>POSTS / DAY</th><th>DIFFICULTY</th></tr></thead><tbody id="barg-hashtags-body"></tbody></table><div id="barg-hashtags-empty" class="empty-state" hidden><span>#</span><b>No hashtags found</b><p>Hashtag metrics will appear after sync.</p></div></div></section>
+          <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">⌖</span><div><b>Places</b><small>All available rows · venue name, category, and city.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>PLACE</th><th>CATEGORY</th><th>CITY</th><th>PRICE</th><th></th></tr></thead><tbody id="barg-locations-body"></tbody></table><div id="barg-locations-empty" class="empty-state" hidden><span>⌖</span><b>No places found</b><p>Imported venues will appear after sync.</p></div></div></section>
+        </section>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">↔</span><div><b>BARG relationship indexes</b><small>Record totals for the profile, post, hashtag and place links.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>RELATION</th><th>RECORDS</th></tr></thead><tbody id="barg-relations-body"></tbody></table></div></section>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">↻</span><div><b>Sync runs</b><small>All available rows · run type, status, time and item count. Scraper inputs and raw errors are excluded.</small></div></div></div><div class="table-scroll"><table class="member-table"><thead><tr><th>RUN</th><th>DATA TYPE</th><th>STATUS</th><th>ITEMS</th><th>STARTED</th><th>FINISHED</th></tr></thead><tbody id="barg-syncs-body"></tbody></table><div id="barg-syncs-empty" class="empty-state" hidden><span>↻</span><b>No sync runs found</b><p>Run history will appear here.</p></div></div></section>
+        <p class="privacy-note"><span>◈</span> Curated records are shown here. Raw imported payloads, personal contact details, exact venue addresses, and scraper inputs stay out of this view.</p>
+      </main>
+      <main id="users-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MEMBER OPERATIONS</p><h1>Member directory</h1><p class="subtle">Review profile details and manage account access.</p></div><div class="heading-actions"><span id="members-total" class="total-pill">— members</span><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="surface directory-card">
+          <div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">♙</span><div><b>Linked member accounts</b><small>Auth account email and administrative profile flags</small></div></div><div class="directory-tools"><label class="search-field"><span>⌕</span><input id="user-search" type="search" placeholder="Search Auth email…" aria-label="Search members by Auth email" /></label><select id="status-filter" class="filter-select" aria-label="Filter by account status"><option value="all">All linked accounts</option><option value="active">Not suspended</option><option value="suspended">Suspended</option><option value="verified">Verified flag set</option></select></div></div>
+          <div class="table-scroll"><table class="member-table"><thead><tr><th>AUTH ACCOUNT</th><th>PROFILE DATA</th><th>ACCOUNT STATUS</th><th>AUTH CREATED</th><th></th></tr></thead><tbody id="users-body"></tbody></table><div id="users-empty" class="empty-state" hidden><span>⌕</span><b>No linked accounts match</b><p>Search uses Auth email. Unmatched profile rows are excluded from the member directory.</p></div></div>
+          <div class="table-footer"><span id="user-count">Showing 0 members</span><div class="pagination"><button id="prev-page" class="page-button" aria-label="Previous page">←</button><span id="page-number">Page 1</span><button id="next-page" class="page-button" aria-label="Next page">→</button></div></div>
+        </section>
+        <p class="privacy-note"><span>◈</span> The directory includes only profiles linked to active Auth accounts. Profile facts with no stored source marker are suppressed; missing account/profile relationships appear in the overview integrity metrics.</p>
+      </main>
+
+      <main id="verification-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MEMBER TRUST &amp; SAFETY</p><h1>Identity verification</h1><p class="subtle">Human identity checks and high-risk review status.</p></div><div class="heading-actions"><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="kpi-grid" aria-label="Identity verification metrics">
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">◈</span><span class="trend-tag">ADMIN FLAGS</span></div><p>Verified profile flags</p><strong id="verification-verified">Unavailable</strong><div class="kpi-foot"><span>Not identity evidence</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">◷</span><span class="trend-tag">REVIEW</span></div><p>Pending review</p><strong id="verification-pending">—</strong><div class="kpi-foot"><span>Pending, processing or needs review</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">⚑</span><span class="trend-tag attention">HIGH RISK</span></div><p>Unreviewed suspicious events</p><strong id="verification-suspicious">—</strong><div class="kpi-foot"><span>High or critical severity</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-green">✓</span><span class="trend-tag">LAST 30 DAYS</span></div><p>Decision success rate</p><strong id="verification-rate">—</strong><div class="kpi-foot"><span><b id="verification-failed">—</b> failed or retry attempts</span></div></article>
+        </section>
+        <section class="surface verification-provider-card"><div class="surface-heading"><div><p class="eyebrow">PROVIDER STATUS</p><h2 id="verification-provider-title">Verification provider unavailable</h2></div><span class="trend-tag attention">BADGES FAIL CLOSED</span></div><p id="verification-provider-note" class="subtle">No selfie evidence or liveness result is collected in this build. The queue will remain empty until a real provider is configured and validated.</p></section>
+      </main>
+      <main id="intelligence-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">CONSENT AWARE ANALYTICS</p><h1>Personalization</h1><p class="subtle">Aggregate opt-in and interest-learning activity.</p></div><div class="heading-actions"><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="kpi-grid" aria-label="Personalization metrics">
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">✧</span><span class="trend-tag">OPT IN</span></div><p>Personalization enabled</p><strong id="apie-personalization">—</strong><div class="kpi-foot"><span id="apie-personalization-rate">— of — members</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">◉</span><span class="trend-tag">OPT IN</span></div><p>Behavior learning</p><strong id="apie-learning">—</strong><div class="kpi-foot"><span>Repeated coarse topic selections</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">☼</span><span class="trend-tag">OPT IN</span></div><p>Mood personalization</p><strong id="apie-mood">—</strong><div class="kpi-foot"><span>Explicit temporary check-ins</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-green">⌁</span><span class="trend-tag">LAST 30 DAYS</span></div><p>Coarse topic signals</p><strong id="apie-signals">—</strong><div class="kpi-foot"><span>Selections and dismissals</span></div></article>
+        </section>
+        <section class="analytics-grid">
+          <article class="surface chart-card"><div class="surface-heading"><div><p class="eyebrow">COARSE INTEREST TRENDS</p><h2>Common inferred topics</h2><p class="subtle">Only cohorts with at least 10 members appear.</p></div></div><div id="apie-topics" class="apie-topics"></div></article>
+          <article class="surface health-card"><div class="surface-heading"><div><p class="eyebrow">DATA BOUNDARIES</p><h2>Member controlled</h2></div><span class="health-orb">◈</span></div><p class="subtle">This panel shows aggregate counts only. It does not expose individual mood, inferred interests, behavioral timelines, message content, or profile-level intelligence.</p><p class="chart-footnote">Model: <b id="apie-model-version">—</b> · Signals are optional and resettable.</p></article>
+        </section>
+      </main>
+      <main id="personality-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">SELF-REPORTED ANSWERS</p><h1>Personality intelligence</h1><p class="subtle">Aggregate participation and answer coverage. Individual profiles and answer history stay private.</p></div><div class="heading-actions"><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="kpi-grid" aria-label="Personality metrics">
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-violet">◉</span><span class="trend-tag">MEMBER PROVIDED</span></div><p>Profiles with answers</p><strong id="personality-profiles">—</strong><div class="kpi-foot"><span>Optional self-reported data</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-blue">✓</span><span class="trend-tag">70% COVERAGE</span></div><p>Assessments with broad coverage</p><strong id="personality-completed">—</strong><div class="kpi-foot"><span>Coverage is not trait certainty</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-amber">▤</span><span class="trend-tag">ANSWER COVERAGE</span></div><p>Average answered areas</p><strong id="personality-average">—</strong><div class="kpi-foot"><span id="personality-coverage-counts">—</span></div></article>
+          <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon icon-green">↻</span><span class="trend-tag">LAST 30 DAYS</span></div><p>Assessment updates</p><strong id="personality-updates">—</strong><div class="kpi-foot"><span>Member edits and recalculations</span></div></article>
+        </section>
+        <section class="surface verification-provider-card"><div class="surface-heading"><div><p class="eyebrow">ENGINE &amp; DATA BOUNDARIES</p><h2 id="personality-engine-title">Deterministic self-report summary</h2></div><span class="trend-tag" id="personality-ai-status">AI DISABLED</span></div><p class="subtle">Summaries are generated from answers members chose to provide. This panel contains aggregate counts only; it does not expose individual answers, evidence, history, or profile summaries.</p><p class="chart-footnote">Assessment version: <b id="personality-version">—</b></p></section>
+      </main>
+      <main id="reports-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">TRUST &amp; SAFETY</p><h1>Safety queue</h1><p class="subtle">Review member reports and record an outcome.</p></div><div class="heading-actions"><select id="report-filter" class="filter-select"><option value="open">Open reports</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="surface safety-surface"><div class="surface-heading"><div><p class="eyebrow">REPORT REVIEW</p><h2>Member concerns</h2></div><span id="reports-total" class="total-pill">0 reports</span></div><div id="reports-list" class="report-list report-list-page"></div><div id="reports-empty" class="empty-state" hidden><span>✓</span><b>Nothing in this queue</b><p>There are no reports with this status.</p></div></section>
+      </main>
+      <main id="support-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MEMBER CARE</p><h1>Support &amp; HelpDesk</h1><p class="subtle">Respond to tickets in the private member thread. Under-18 and child-safety tickets require the restricted priority queue.</p></div><div class="heading-actions"><select id="support-status-filter" class="filter-select" aria-label="Filter HelpDesk tickets"><option value="open">Open tickets</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <div id="support-error" class="alert" role="alert" hidden></div>
+        <div class="support-queue-tabs" role="tablist" aria-label="HelpDesk queues">
+          <button class="support-queue-button active" data-support-queue="general" role="tab" aria-selected="true">Member support</button>
+          <button class="support-queue-button priority" data-support-queue="priority" data-admin-permission="child_safety.read" role="tab" aria-selected="false">Priority &amp; child safety</button>
+        </div>
+        <div class="support-workspace">
+          <section class="surface support-ticket-list">
+            <div class="surface-heading"><div><p class="eyebrow" id="support-queue-label">MEMBER SUPPORT</p><h2>Tickets</h2></div><span id="support-ticket-count" class="total-pill">0 tickets</span></div>
+            <div id="support-ticket-list-body" class="support-ticket-list-body"></div>
+            <div id="support-ticket-list-empty" class="empty-state"><span>✉</span><b>No tickets in this queue</b><p>New tickets will appear here when members submit them.</p></div>
+          </section>
+          <section id="support-ticket-detail" class="surface support-ticket-detail" hidden>
+            <div class="surface-heading"><div><p class="eyebrow">TICKET THREAD</p><h2 id="support-ticket-subject">Select a ticket</h2></div><span id="support-ticket-priority" class="trend-tag"></span></div>
+            <div id="support-ticket-meta" class="support-ticket-meta"></div>
+            <div id="support-ticket-thread" class="support-ticket-thread"></div>
+            <form id="support-reply-form" class="support-reply-form">
+              <label for="support-reply-message">Reply to member</label>
+              <textarea id="support-reply-message" rows="4" maxlength="2000" minlength="2" required placeholder="Write a clear, respectful response. Avoid requesting passwords or one-time codes."></textarea>
+              <div class="support-reply-actions"><select id="support-reply-status" class="filter-select" aria-label="Ticket status after replying"><option value="open">Mark open</option><option value="in_progress">Keep in progress</option><option value="resolved">Resolve ticket</option></select><button id="support-reply-submit" class="primary-button" type="submit">Send reply</button></div>
+              <p class="privacy-note"><span>◈</span> Replies are visible to the member and logged in the admin audit trail.</p>
+            </form>
+          </section>
+          <section id="support-ticket-detail-empty" class="surface support-ticket-detail-empty">
+            <span class="directory-icon">✉</span><h2>Choose a ticket</h2><p>Member details and replies appear here after you select a ticket.</p>
+          </section>
+        </div>
+      </main>
+      <main id="roles-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">ADMINISTRATOR SECURITY</p><h1>Access control</h1><p class="subtle">Assign least privilege roles to approved administrator accounts.</p></div><div class="heading-actions"><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">♙</span><div><b>Administrator roles</b><small>Role changes require a reason and are written to the append-only audit log.</small></div></div></div><div id="roles-error" class="alert" role="alert" hidden></div><div class="table-scroll"><table class="member-table roles-table"><thead><tr><th>ADMIN ACCOUNT ID</th><th>CURRENT ROLE</th><th>ASSIGNED</th><th>CHANGE ROLE</th><th></th></tr></thead><tbody id="roles-body"></tbody></table><div id="roles-empty" class="empty-state" hidden><span>♙</span><b>No administrator role assignments</b><p>Only approved admin_users accounts can be assigned a role.</p></div></div></section>
+        <section class="surface role-reference"><div class="surface-heading"><div><p class="eyebrow">SERVER ENFORCED SCOPES</p><h2>Role boundaries</h2><p class="subtle">API and database permissions are checked on each request. Hidden navigation alone is not an authorization control.</p></div></div><div id="role-reference-list" class="availability-list"></div></section>
+      </main>
+      <main id="audit-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">SECURITY &amp; ACCOUNTABILITY</p><h1>Admin activity log</h1><p class="subtle">Server-recorded history of sensitive administrative actions.</p></div><div class="heading-actions"><span id="audit-total" class="total-pill">0 actions</span><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">◷</span><div><b>Recorded actions</b><small>Entries are append-only and generated by the trusted API. Each action records its reason.</small></div></div></div><div class="table-scroll"><table class="member-table audit-table"><thead><tr><th>TIME</th><th>ADMIN ID</th><th>ACTION</th><th>TARGET</th><th>REASON</th><th>PREVIOUS STATE</th><th>NEW STATE</th><th>RESULT</th><th>REQUEST ID</th></tr></thead><tbody id="audit-body"></tbody></table><div id="audit-empty" class="empty-state" hidden><span>◷</span><b>No admin actions recorded</b><p>Future member and safety actions will appear here.</p></div></div><div class="table-footer"><span id="audit-count">Showing 0 actions</span><div class="pagination"><button id="audit-prev" class="page-button" aria-label="Previous audit page">←</button><span id="audit-page">Page 1</span><button id="audit-next" class="page-button" aria-label="Next audit page">→</button></div></div></section>
+      </main>
+      <main id="storage-panel" class="page-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">PRIVATE OBJECT STORAGE</p><h1>R2 storage</h1><p class="subtle">Live object inventory from the private Vyom bucket.</p></div><div class="heading-actions"><span id="storage-count" class="total-pill">— objects</span><button class="outline-button" data-refresh>↻ <span>Refresh</span></button></div></div>
+        <div id="storage-error" class="page-error" role="alert" hidden></div>
+        <section class="surface directory-card"><div class="directory-toolbar"><div class="directory-title"><span class="directory-icon">▧</span><div><b>Bucket objects</b><small>Object keys and metadata only; R2 credentials stay server-side. This is not a bucket-wide storage-usage metric.</small></div></div></div><div class="table-scroll"><table class="member-table storage-table"><thead><tr><th>OBJECT KEY</th><th>SIZE</th><th>LAST MODIFIED</th><th>TYPE</th></tr></thead><tbody id="storage-body"></tbody></table><div id="storage-empty" class="empty-state" hidden><span>▧</span><b>No objects returned on this page</b><p>An empty page does not establish that the bucket contains no objects.</p></div></div><div class="table-footer"><span id="storage-count-footer">Latest page</span><div class="pagination"><button id="storage-prev" class="page-button" aria-label="Previous object page" disabled>←</button><span id="storage-page">Page 1</span><button id="storage-next" class="page-button" aria-label="Next object page" disabled>→</button></div></div></section>
+        <p class="privacy-note"><span>◈</span> This inventory is available only to authenticated Vyom administrators. Object contents are not exposed here.</p>
+      </main>
+      <footer class="page-footer"><span>VYOM OPERATIONS</span><span>Private workspace · Admin actions require verification</span></footer>
+    </section>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="member-drawer" class="member-drawer" aria-labelledby="drawer-title" aria-modal="true" role="dialog" hidden><div class="drawer-header"><div><p class="eyebrow">MEMBER PROFILE</p><h2 id="drawer-title">Profile details</h2></div><button id="drawer-close" class="square-button" aria-label="Close profile">×</button></div><div id="drawer-content" class="drawer-content"></div></aside>
+  <div id="mfa-backdrop" class="drawer-backdrop" hidden></div>
+  <section id="mfa-dialog" class="mfa-dialog" aria-labelledby="mfa-title" aria-modal="true" role="dialog" hidden><div class="drawer-header"><div><p class="eyebrow">ADMIN ACCOUNT SECURITY</p><h2 id="mfa-title">Set up authenticator MFA</h2></div><button id="mfa-close" class="square-button" aria-label="Close MFA setup">×</button></div><p id="mfa-description" class="subtle">Use an authenticator app to protect administrator access.</p><div id="mfa-qr-section" class="mfa-qr-section" hidden><img id="mfa-qr" alt="Authenticator setup QR code" /><p>Scan this QR code with your authenticator app.</p><small>Can’t scan? Enter this setup key manually:</small><code id="mfa-secret"></code></div><label for="mfa-code">6-digit authenticator code</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" /><p id="mfa-error" class="mfa-error" role="alert" hidden></p><button id="mfa-submit" class="primary-button">Verify code <span>→</span></button></section>
+  <div id="reset-backdrop" class="drawer-backdrop" hidden></div>
+  <section id="reset-dialog" class="mfa-dialog" aria-labelledby="reset-title" aria-modal="true" role="dialog" hidden><div class="drawer-header"><div><p class="eyebrow">ADMIN ACCOUNT RECOVERY</p><h2 id="reset-title">Reset your password</h2></div><button id="reset-close" class="square-button" aria-label="Close password recovery">×</button></div><p id="reset-description" class="subtle">We’ll send a secure reset link if this administrator email is registered.</p><div id="reset-request-fields"><label for="reset-email">Administrator email</label><input id="reset-email" type="email" autocomplete="email" placeholder="admin@vyom.app" /></div><div id="reset-password-fields" hidden><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters" /><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter it again" /></div><p id="reset-error" class="mfa-error" role="alert" hidden></p><button id="reset-submit" class="primary-button">Send secure reset link <span>→</span></button></section>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

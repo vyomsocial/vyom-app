@@ -1,0 +1,16 @@
+# VYOM Screen-by-Screen UI Audit
+
+## 1. Screens Audited & Updated
+- **Splash & Onboarding**: [splash_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/auth/screens/splash_screen.dart) (dark cosmic space preserved; Vertex Originals attribution added).
+- **Discover & AI Matches**: [discover_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/discover/screens/discover_screen.dart), [featured_profile_card.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/discover/widgets/featured_profile_card.dart), [ai_recommendation_hero.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/discover/widgets/ai_recommendation_hero.dart).
+- **Explore**: [explore_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/explore/screens/explore_screen.dart) (tokens applied to story rings, composer, comments, engagement bar).
+- **Chat & Calling**: [individual_chat_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/chat/screens/individual_chat_screen.dart) (attachment sheet, preview sheet, sent/received bubbles, video dialog).
+- **Community / Circle**: [create_post_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/community/screens/create_post_screen.dart), [community_create_fab.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/community/widgets/community_create_fab.dart), [community_hero_section.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/community/widgets/community_hero_section.dart).
+- **Vibe Video & Stories**: [video_upload_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/vibe/screens/video_upload_screen.dart), [profile_stories_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/connections/screens/profile_stories_screen.dart).
+- **Profiles & Subscriptions**: [profile_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/profile/screens/profile_screen.dart), [public_profile_view_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/profile/screens/public_profile_view_screen.dart), [edit_profile_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/profile/screens/edit_profile_screen.dart), [subscription_tiers_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/subscriptions/screens/subscription_tiers_screen.dart).
+- **Settings, Notifications & Date Planner**: [settings_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/settings/screens/settings_screen.dart), [notifications_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/notifications/screens/notifications_screen.dart), [date_planner_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/date_planner/screens/date_planner_screen.dart), [date_vault_screen.dart](file:///c:/Users/Administrator/Desktop/Vyom/lib/features/date_planner/screens/date_vault_screen.dart).
+
+## 2. Intentional Color Exceptions Preserved
+- Cosmic splash canvas painters (`lib/features/auth/widgets/cosmic_splash/*`).
+- Media/video overlay scrims (`Colors.black.withValues(...)`, `Colors.white` controls over video/photo).
+- Metallic Gold VIP/Official verification badges (`VyomOfficialTheme`).

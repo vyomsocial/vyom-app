@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#1e1b1d",
+          "surface-container-lowest": "#ffffff",
+          "surface-variant": "#f4ecee",
+          "outline": "#8f6f71",
+          "error": "#ba1a1a",
+          "on-tertiary-fixed-variant": "#514347",
+          "surface-dim": "#e0d8db",
+          "background": "#fff7fa",
+          "error-container": "#ffdad6",
+          "on-secondary-container": "#5b0019",
+          "tertiary": "#67585c",
+          "on-secondary": "#ffffff",
+          "surface-container-highest": "#eee6e9",
+          "on-primary": "#ffffff",
+          "inverse-on-surface": "#f7eff1",
+          "surface": "#ffffff",
+          "on-error": "#ffffff",
+          "primary": "#b9003b",
+          "on-primary-container": "#fffbff",
+          "surface-bright": "#fff7fa",
+          "inverse-surface": "#332f31",
+          "on-surface-variant": "#5b4042",
+          "on-primary-fixed-variant": "#91002c",
+          "secondary-fixed": "#ffdadc",
+          "surface-tint": "#bd053d",
+          "primary-fixed": "#ffdadb",
+          "on-tertiary": "#ffffff",
+          "secondary-fixed-dim": "#ffb2b9",
+          "primary-fixed-dim": "#ffb2b8",
+          "on-surface": "#1e1b1d",
+          "outline-variant": "#ebd7dc",
+          "secondary-container": "#ff5070",
+          "surface-container-low": "#faf2f4",
+          "surface-container-high": "#eee6e9",
+          "surface-container": "#f7eff1",
+          "tertiary-fixed-dim": "#d5c2c6",
+          "inverse-primary": "#ffb2b8",
+          "secondary": "#b91641",
+          "tertiary-fixed": "#f2dde2",
+          "on-secondary-fixed": "#40000f",
+          "on-tertiary-container": "#fffbff",
+          "tertiary-container": "#807075",
+          "on-tertiary-fixed": "#23191c",
+          "on-primary-fixed": "#40000e",
+          "on-error-container": "#93000a",
+          "primary-container": "#dd2a51",
+          "on-secondary-fixed-variant": "#91002e"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "margin-tablet": "2rem",
+          "space-md": "1rem",
+          "space-lg": "1.5rem",
+          "margin-desktop": "3rem",
+          "space-sm": "0.5rem",
+          "gutter": "1rem",
+          "space-xl": "2.5rem",
+          "gutter-desktop": "1.5rem",
+          "margin": "1rem"
+        },
+        "fontFamily": {
+          "title-sm": ["Plus Jakarta Sans"],
+          "body-sm": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "display-hero": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-interactive": ["Plus Jakarta Sans"],
+          "label-caps": ["Plus Jakarta Sans"],
+          "headline-lg-mobile": ["Plus Jakarta Sans"],
+          "display-hero-mobile": ["Plus Jakarta Sans"],
+          "label-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+          "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "500" }],
+          "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "display-hero": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+          "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+          "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+          "label-interactive": ["15px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+          "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span></div><div class="flex flex-col"><span class="text-headline-sm font-headline-sm text-primary tracking-tight font-bold">VYOM</span><span class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant -mt-1">Date Concierge</span></div></div><div class="flex items-center gap-space-sm"><button class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant/60 flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-sm"><span class="material-symbols-outlined text-[19px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full pb-10">
+<!-- Sub-Header & VIP Access Token Ribbon -->
+<div class="flex items-center justify-between py-space-sm mb-space-sm">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-caps tracking-widest uppercase shadow-sm">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>VYOM VIP PASS</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button aria-label="Sync to Calendar" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[19px]">event_upcoming</span>
+</button>
+<button aria-label="Share Itinerary" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[19px]">ios_share</span>
+</button>
+</div>
+</div>
+<!-- Mutual RSVP Hero Banner -->
+<div class="relative overflow-hidden rounded-lg bg-surface-container-lowest p-space-lg shadow-sm mb-space-lg">
+<div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-primary/5 blur-2xl pointer-events-none"></div>
+<div class="flex flex-col items-center text-center relative z-10">
+<!-- Interlocked Couple Avatars with Heart Pulse -->
+<div class="relative flex items-center justify-center mb-space-md pt-2">
+<div class="w-16 h-16 rounded-full overflow-hidden shadow-md bg-surface-container p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Chiseled modern man Julian Carter, subtle smile, wearing an unstructured charcoal Italian linen blazer in warm amber evening illumination, high-end editorial dating portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEESQ4SM_cj0kSq_AhY8AsMCJg4Xt1iJt2c_g1hakGBIAj9Ya3-ttdcbouOj1Xr5PUJFuqo-0nXNo3ixF6xYxjIKw8SQopV7-ECqjieGTCxYq7jHvcUWWDq-7CZIeCV-p9KkFggWcyyAtGdfF5LO8hjkEx2SaviIfNhgSnPT5KeJPfRygwclhPUJpPut2jRPd88g3e85WEVOIC6zqXXKzuGuw1Nksa9hBN9T3Ei2_4"/>
+</div>
+<div class="relative -ml-4 w-16 h-16 rounded-full overflow-hidden shadow-md bg-surface-container p-0.5 z-10">
+<img class="w-full h-full object-cover rounded-full" data-alt="Radiant artistic woman Elena Vance with honey-brown loose waves, wearing a delicate silk halter dress in deep velvet crimson, laughing softly in warm candlelight restaurant ambience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDJ9afq3bpq1vlRK-SSt10Sav_-jluDBJIXYqpDRPos5e-rDDTAGoLcT-qt1yqn5-mfGaQGxOi0UpgR34rZF-BIliTuqUOqmaMpM1fw1seoVTLV2C1Yk-k3tr6T4hXuEfszrLhx2ky-GwmjKGCeHg2w-qlRzLzlc-DgHkq_9vSdkIKwgFoX2IUva16I9Kb5CZYd2Ck2U24BBOF1EAJh49uF0HXPr4xm5nUlPjCp_8Q"/>
+</div>
+<div class="absolute -bottom-1 left-1/2 -translate-x-1/2 z-20 w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+</div>
+<!-- Live RSVP Pill -->
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-caps uppercase tracking-wider mb-space-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        MUTUAL RSVP CONFIRMED
+      </div>
+<!-- Names & Schedule -->
+<h1 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface font-extrabold tracking-tight mt-1 mb-1">
+        You &amp; Elena Vance
+      </h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center justify-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+        Friday, Oct 24 • 8:45 PM EDT
+      </p>
+<!-- Romantic Quote Snippet Bubble -->
+<div class="mt-space-md w-full bg-surface-container-low px-space-md py-space-sm rounded-full flex items-center gap-2 justify-center shadow-inner">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">format_quote</span>
+<span class="text-body-sm font-body-sm text-on-surface italic truncate max-w-[280px]">“Can't wait! The vinyl selection there looks amazing 🍸”</span>
+<span class="text-label-caps font-label-caps text-on-surface-variant/70 shrink-0">12m ago</span>
+</div>
+</div>
+</div>
+<!-- VIP Table Reservation Card (Porcelain White + Subtle Crimson Flair) -->
+<div class="rounded-lg bg-surface-container-lowest p-space-md shadow-sm mb-space-lg relative overflow-hidden">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="text-label-caps font-label-caps text-primary tracking-widest uppercase">VIP TABLE RESERVATION</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant font-mono">#VYOM-8829</span>
+</div>
+<!-- Venue Ambiance Photo Hero -->
+<div class="relative w-full h-44 rounded-DEFAULT overflow-hidden mb-space-md shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Intimate luxury vinyl listening lounge called The Velvet Stanza in SoHo Manhattan, dark wood walnut booths, glowing warm Edison candlelight, analog turntables, brass cocktail shakers, ultra-chic interior design photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPQOIQ4V0ta_BmB4xIaqt90OdjqFvgdx9o5FexubZLBThwLEcCRDEDvI4K5Zk2pZvtdL2hDMH33z4tsn9ibBa1pJIUji0RZoliKb84sMZBFWAUmbbsgz_KL3BAUaSJB_Mhngwgusa9x9SvXZs-fQ8YF6W2qGmrzplfMbxux7o-pk-wphcx24Dcng0TiFrbFcaS8iEW_KZl3SEHv-06I4rMB_N6KW0HHkl1_nQl9bqy"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/85 via-on-background/25 to-transparent"></div>
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+<div>
+<h2 class="text-headline-md font-headline-md text-on-primary font-bold drop-shadow-sm">The Velvet Stanza</h2>
+<p class="text-body-sm font-body-sm text-on-primary/90 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary-fixed">place</span>
+            142 Mercer St, SoHo • Manhattan
+          </p>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-surface/90 backdrop-blur-md text-on-surface text-label-caps font-bold shadow-sm">
+          Booth #4
+        </div>
+</div>
+</div>
+<!-- Seating & Host Spec Pills -->
+<div class="flex flex-wrap gap-2 mb-space-md">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">chair</span>
+<span>Private Vinyl Corner • Low Ambient</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-secondary">how_to_reg</span>
+<span>Pre-checked In • Walk Directly to Table 4</span>
+</div>
+</div>
+<!-- VYOM Concierge Courtesy Highlight -->
+<div class="rounded-DEFAULT bg-secondary-fixed/50 p-space-sm mb-space-md flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary mt-0.5">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">local_bar</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm font-body-sm font-bold text-on-secondary-fixed">VYOM Concierge Courtesy</span>
+<p class="text-body-sm font-body-sm text-on-secondary-container leading-relaxed">
+          2x Smoked Rose Negronis on seating + VIP complimentary coat check pre-credited to tab.
+        </p>
+</div>
+</div>
+<!-- Contactless Pass Action -->
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low p-space-sm rounded-DEFAULT">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-[20px]">contactless</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm font-body-sm font-bold text-on-surface">Discreet Host Tap Pass</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Seamless zero-friction entry</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-full bg-on-background text-surface text-label-caps uppercase tracking-wider font-semibold shadow-sm flex items-center gap-1.5 active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[14px]">wallet</span>
+<span>Apple Wallet</span>
+</button>
+</div>
+</div>
+<!-- Evening Itinerary Timeline Section -->
+<div class="mb-space-lg">
+<div class="flex items-center justify-between mb-space-md px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">timeline</span>
+<h2 class="text-title-sm font-title-sm text-on-surface font-bold tracking-tight">Evening Flow Itinerary</h2>
+</div>
+<span class="text-label-caps font-label-caps text-on-surface-variant uppercase">Adaptive Sync</span>
+</div>
+<!-- Timeline Container -->
+<div class="relative pl-6 space-y-space-md before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-outline-variant/60">
+<!-- Item 1: Transit -->
+<div class="relative group">
+<div class="absolute -left-[19px] top-1.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center ring-4 ring-background shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-primary tracking-wide uppercase font-bold">8:15 PM • TRANSIT [Scheduled]</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-body-sm font-body-sm text-on-surface-variant font-medium">Uber Black</span>
+</div>
+<h3 class="text-body-lg font-body-lg text-on-surface font-bold mb-1">Arrival Synchronization</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mb-2">
+            Both transit ETAs matched. Ride coordinates automatically sync so you arrive within 3 minutes of each other.
+          </p>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary">directions_car</span>
+            Elena is ~18m away (West Village route)
+          </div>
+</div>
+</div>
+<!-- Item 2: Reserved Table -->
+<div class="relative group">
+<div class="absolute -left-[19px] top-1.5 w-4 h-4 rounded-full bg-primary-container flex items-center justify-center ring-4 ring-background shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-primary tracking-wide uppercase font-bold">8:45 PM • RESERVED [VIP Table]</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm font-bold">Confirmed</span>
+</div>
+<h3 class="text-body-lg font-body-lg text-on-surface font-bold mb-1">The Velvet Stanza Welcome</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">
+            Host escort directly to Corner Velvet Booth #4. House sommelier pours your paired Smoked Rose Negronis upon seating.
+          </p>
+</div>
+</div>
+<!-- Item 3: Live Audio -->
+<div class="relative group">
+<div class="absolute -left-[19px] top-1.5 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center ring-4 ring-background shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-tertiary tracking-wide uppercase font-bold">9:30 PM • LIVE AUDIO [Curated Vibe]</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+</div>
+<h3 class="text-body-lg font-body-lg text-on-surface font-bold mb-1">Blue Note Vinyl Session</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">
+            Resident selector spinning rare Miles Davis &amp; Ahmad Jamal pressings through custom analog tube sound system.
+          </p>
+</div>
+</div>
+<!-- Item 4: Optional Encore -->
+<div class="relative group">
+<div class="absolute -left-[19px] top-1.5 w-4 h-4 rounded-full bg-surface-container-high flex items-center justify-center ring-4 ring-background shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-caps font-label-caps text-on-surface-variant tracking-wide uppercase font-bold">10:45 PM • OPTIONAL ENCORE [After-Lounge]</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-body-sm font-body-sm text-on-surface-variant">Unscheduled</span>
+</div>
+<h3 class="text-body-lg font-body-lg text-on-surface font-bold mb-1">Spring St Cobblestone Stroll &amp; Gelato</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">
+            Quiet romantic pedestrian route pre-mapped toward Morgenstern's or late-night espresso stop at Caffe Dante.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Date Shield™ Safety Guardian Active Module -->
+<div class="rounded-lg bg-surface-container-lowest p-space-md shadow-sm mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div>
+<span class="text-body-sm font-body-sm font-bold text-on-surface flex items-center gap-1.5">
+            Date Shield™ Guardian Active
+            <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+</span>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Silent haptic check-in scheduled: 10:15 PM</p>
+</div>
+</div>
+<button class="text-body-sm font-body-sm text-primary font-semibold hover:underline" type="button">
+        Configure
+      </button>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-DEFAULT flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">contact_emergency</span>
+<span class="text-body-sm font-body-sm text-on-surface">Trusted Contact: <span class="font-bold">Sarah K.</span></span>
+</div>
+<span class="text-label-caps font-label-caps text-primary uppercase font-bold">Synced</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<button class="py-2.5 px-space-sm rounded-full bg-surface-container flex items-center justify-center gap-1.5 text-body-sm font-body-sm text-on-surface font-semibold active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">phone_in_talk</span>
+<span>Discreet Call Me</span>
+</button>
+<button class="py-2.5 px-space-sm rounded-full bg-surface-container flex items-center justify-center gap-1.5 text-body-sm font-body-sm text-error font-semibold active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[17px] text-error">emergency_home</span>
+<span>Live SOS Beacon</span>
+</button>
+</div>
+</div>
+<!-- Curated Chemistry Sparks (Conversation Prompts) -->
+<div class="mb-space-lg">
+<div class="flex items-center gap-2 mb-space-sm px-1">
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<h2 class="text-title-sm font-title-sm text-on-surface font-bold tracking-tight">Curated Chemistry Sparks</h2>
+<span class="ml-auto text-label-caps font-label-caps text-primary uppercase font-bold">Tailored to Elena</span>
+</div>
+<div class="space-y-space-sm">
+<!-- Spark 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-caps uppercase font-bold">Travel • Valencia Memory</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+          Ask about the tiny jazz hole-in-the-wall she stumbled on in El Carmen when she lost her luggage in Spain.
+        </p>
+</div>
+<!-- Spark 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-caps uppercase font-bold">Music • Deep Cut</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+          “Which single vinyl album would you play start-to-finish during a midnight cross-country desert drive?”
+        </p>
+</div>
+</div>
+</div>
+<!-- Bottom Sticky Action CTA Group -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<!-- Primary Glowing Rose Button -->
+<button class="w-full py-4 px-space-lg rounded-full bg-primary text-on-primary text-label-interactive font-label-interactive flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span>Launch Live Date Mode</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Secondary Actions Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<button class="py-3 px-space-md rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-interactive font-label-interactive flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">chat</span>
+<span>Message Elena</span>
+</button>
+<button class="py-3 px-space-md rounded-full bg-surface-container text-on-surface text-label-interactive font-label-interactive flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">near_me</span>
+<span>Venue Nav</span>
+</button>
+</div>
+</div>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl border-t border-outline-variant/50" data-active-classes="text-primary bg-secondary-fixed"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm font-medium">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm font-medium">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-primary bg-secondary-fixed shadow-sm transition-all" data-path="crush-ai" href="#"><span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span><span class="text-label-sm font-bold">VYOM Concierge</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm font-medium">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm font-medium">Profile</span></a></div></nav>
+</body></html>

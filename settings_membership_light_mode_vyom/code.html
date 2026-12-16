@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary-fixed": "#40000f",
+          "surface-variant": "#e8e0e3",
+          "surface-container-highest": "#e8e0e3",
+          "primary": "#b9003b",
+          "error-container": "#ffdad6",
+          "on-surface": "#1e1b1d",
+          "surface-container-lowest": "#ffffff",
+          "tertiary-container": "#807075",
+          "surface-tint": "#bd053d",
+          "secondary-fixed": "#ffdadc",
+          "tertiary-fixed": "#f2dde2",
+          "background": "#fff7fa",
+          "surface-bright": "#fff7fa",
+          "outline": "#8f6f71",
+          "on-error": "#ffffff",
+          "surface": "#fff7fa",
+          "secondary-fixed-dim": "#ffb2b9",
+          "tertiary": "#67585c",
+          "on-primary-fixed-variant": "#91002c",
+          "inverse-surface": "#332f31",
+          "on-secondary-fixed-variant": "#91002e",
+          "primary-fixed": "#ffdadb",
+          "surface-container-low": "#faf2f4",
+          "outline-variant": "#e3bdbf",
+          "primary-container": "#dd2a51",
+          "on-primary": "#ffffff",
+          "surface-container": "#f4ecee",
+          "on-surface-variant": "#5b4042",
+          "on-primary-container": "#fffbff",
+          "surface-container-high": "#eee6e9",
+          "inverse-primary": "#ffb2b8",
+          "surface-dim": "#e0d8db",
+          "on-error-container": "#93000a",
+          "error": "#ba1a1a",
+          "on-secondary-container": "#5b0019",
+          "secondary": "#b91641",
+          "inverse-on-surface": "#f7eff1",
+          "on-tertiary-fixed-variant": "#514347",
+          "tertiary-fixed-dim": "#d5c2c6",
+          "primary-fixed-dim": "#ffb2b8",
+          "on-tertiary": "#ffffff",
+          "on-background": "#1e1b1d",
+          "on-secondary": "#ffffff",
+          "secondary-container": "#ff5070",
+          "on-tertiary-container": "#fffbff",
+          "on-primary-fixed": "#40000e",
+          "on-tertiary-fixed": "#23191c"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/30 pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white shadow-sm shadow-primary/20"><span class="material-symbols-outlined text-[18px]">favorite</span></div><span class="text-headline-sm font-headline-sm text-primary tracking-wider font-bold">VYOM Chats</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full gap-space-lg pb-12">
+<!-- Membership Tier Spotlight Card -->
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-lowest via-surface-container-low to-secondary-fixed/40 p-space-lg shadow-sm">
+<!-- Ambient Rose Aura -->
+<div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-primary/10 blur-3xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-12 w-36 h-36 rounded-full bg-secondary-container/15 blur-2xl pointer-events-none"></div>
+<div class="relative flex flex-col gap-space-md z-10">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-on-primary shadow-sm shadow-primary/25">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">VYOM ELITE</span>
+<span class="px-space-xs py-0.5 rounded-full bg-primary/10 text-primary font-label-caps text-label-caps font-bold">VIP</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Active Tier • Renews Oct 24, 2025</p>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-highest text-on-surface font-label-caps text-label-caps tracking-widest uppercase">TIER 01</span>
+</div>
+<!-- Privilege Micro-Badges Mosaic -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-caps text-label-caps shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+          Unlimited Hyper-Sparks
+        </span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-caps text-label-caps shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">speed</span>
+          Priority Queue
+        </span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-caps text-label-caps shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+          Date Shield™
+        </span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-caps text-label-caps shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">visibility_off</span>
+          Incognito
+        </span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-caps text-label-caps shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">done_all</span>
+          Read Receipts
+        </span>
+</div>
+<!-- Quick Action Pill Button -->
+<button class="mt-space-xs w-full py-3 px-space-md rounded-full bg-surface-container-lowest flex items-center justify-between text-primary font-label-interactive text-label-interactive shadow-sm hover:bg-secondary-fixed/50 active:scale-[0.99] transition-all" type="button">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">credit_card</span>
+          Manage Subscription &amp; Billing
+        </span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Discovery & Match Preferences -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<h2 class="font-label-caps text-label-caps text-on-surface-variant font-bold tracking-widest uppercase">Discovery Preferences</h2>
+<span class="font-body-sm text-body-sm text-primary font-medium">Automatic Refine</span>
+</div>
+<div class="flex flex-col gap-2 rounded-2xl bg-surface-container-low p-space-md shadow-sm">
+<!-- Distance Slider Control -->
+<div class="flex flex-col gap-2 py-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[19px]">near_me</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Maximum Distance</span>
+</div>
+<span class="font-label-interactive text-label-interactive text-primary font-bold" id="distance-val">35 miles</span>
+</div>
+<div class="relative w-full py-1">
+<input class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-primary" id="distance-slider" max="100" min="5" type="range" value="35"/>
+</div>
+<div class="flex justify-between font-label-caps text-label-caps text-on-surface-variant">
+<span>Local (5 mi)</span>
+<span>Regional (100 mi)</span>
+</div>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Age Range Control -->
+<div class="flex flex-col gap-2 py-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[19px]">cake</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Age Range</span>
+</div>
+<span class="font-label-interactive text-label-interactive text-primary font-bold">24 — 34</span>
+</div>
+<div class="relative w-full py-1">
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full relative">
+<div class="absolute left-[20%] right-[32%] h-full bg-primary rounded-full"></div>
+<div class="absolute left-[20%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md"></div>
+<div class="absolute right-[32%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md"></div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Focusing on high-resonance matches within 10 years.</p>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Global Passport / Roaming -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">travel_explore</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Global Passport</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Explore curated circles in Paris, Milan, Tokyo</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Verified Profiles Only -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">verified</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Verified Couture Profiles</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Biometrically verified portrait identities only</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Privacy & Stealth Suite -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<h2 class="font-label-caps text-label-caps text-on-surface-variant font-bold tracking-widest uppercase">Privacy &amp; Stealth Suite</h2>
+<span class="flex items-center gap-1 font-label-caps text-label-caps text-on-surface-variant font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary">lock</span> E2EE Active
+      </span>
+</div>
+<div class="flex flex-col gap-2 rounded-2xl bg-surface-container-low p-space-md shadow-sm">
+<!-- Incognito Browsing -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">eyeglasses</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Incognito Stealth</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Your card is exclusively revealed to profiles you like</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Blurred Photo Preview until Mutual Like -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">blur_on</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Frosted Gallery Preview</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Soft blur on imagery until a mutual match sparks</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Live Date Shield Guardian -->
+<button class="flex items-center justify-between py-1 text-left w-full hover:opacity-90 transition-opacity" type="button">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">security</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Live Date Shield™ Guardian</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Paired Concierge: Sarah K. (Active)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+</button>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Biometric Face ID -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">face</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Biometric App Lock</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Require Face ID / Touch ID when unlocking VYOM</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- VYOM AI Wingman & Intelligence -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<h2 class="font-label-caps text-label-caps text-on-surface-variant font-bold tracking-widest uppercase">VYOM AI &amp; Intelligence</h2>
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-primary font-label-caps text-label-caps font-bold">V-NEURAL 4.1</span>
+</div>
+<div class="flex flex-col gap-2 rounded-2xl bg-surface-container-low p-space-md shadow-sm">
+<!-- Conversational Wingman Mode -->
+<div class="flex items-start justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[75%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Conversational Wingman</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Real-time tone nuances, chemistry prompts &amp; reply starters</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-caps text-label-caps font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          HIGH RESONANCE
+        </div>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Voice Chemistry Analysis -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">graphic_eq</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Voice Note Chemistry</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tonality warmth &amp; inflection compatibility analytics</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<!-- Smart Date Itinerary Auto-Drafting -->
+<div class="flex items-center justify-between py-1">
+<div class="flex items-start gap-2.5 max-w-[78%]">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">restaurant</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Haute Date Itinerary Drafting</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Suggest reservation pairings based on mutual culinary tastes</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Safety, Codex & Support -->
+<div class="flex flex-col gap-space-sm">
+<h2 class="px-space-xs font-label-caps text-label-caps text-on-surface-variant font-bold tracking-widest uppercase">Safety &amp; Codex Guidelines</h2>
+<div class="flex flex-col rounded-2xl bg-surface-container-low p-space-md shadow-sm gap-2">
+<!-- Vyom Codex -->
+<a class="flex items-center justify-between py-1.5 group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">menu_book</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors">The VYOM Codex</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Etiquette, Explicit Consent &amp; Modern Dating Culture</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">open_in_new</span>
+</a>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<!-- Emergency SOS Contact -->
+<a class="flex items-center justify-between py-1.5 group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">quick_reference</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors">Emergency SOS Contact</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sarah K. • +1 (917) 555-0192</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</a>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<!-- Data & Privacy Policy -->
+<a class="flex items-center justify-between py-1.5 group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">policy</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors">Data Dignity &amp; Privacy Policy</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Zero-ad network, self-deleting telemetry specs</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Account Management & Actions -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<!-- Snooze Mode Action -->
+<button class="w-full py-3.5 px-space-md rounded-full bg-surface-container text-on-surface font-label-interactive text-label-interactive flex items-center justify-center gap-2 active:scale-[0.98] transition-all hover:bg-surface-container-high" type="button">
+<span class="material-symbols-outlined text-[19px]">bedtime</span>
+      Pause Account • Snooze Dating Mode
+    </button>
+<div class="flex items-center justify-center gap-space-lg pt-space-xs">
+<button class="font-label-interactive text-label-interactive text-on-surface-variant hover:text-primary transition-colors" type="button">
+        Sign Out
+      </button>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<button class="font-label-interactive text-label-interactive text-error hover:opacity-80 transition-opacity" type="button">
+        Delete Account
+      </button>
+</div>
+</div>
+<!-- Editorial Signature & Architecture Footer -->
+<div class="flex flex-col items-center justify-center gap-1.5 pt-space-md text-center">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[14px] text-primary">lock_clock</span>
+<span>End-to-End Encrypted Architecture</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant/80">
+      VYOM Dating Intelligence v2.4.1 (Build 412)
+    </p>
+<p class="font-label-caps text-label-caps text-on-surface-variant/60 tracking-wider">
+      DESIGNED FOR MODERN HIGH-INTENT ROMANCE
+    </p>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for distance slider display
+  const slider = document.getElementById('distance-slider');
+  const display = document.getElementById('distance-val');
+  if (slider && display) {
+    slider.addEventListener('input', (e) => {
+      display.textContent = `${e.target.value} miles`;
+    });
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl border-t border-outline-variant/30" data-active-classes="text-primary bg-surface-container-high"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full hover:text-primary transition-all text-primary bg-surface-container-high" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="crush-ai" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="text-label-sm">AI Match</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm">Profile</span></a></div></nav></body></html>

@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "571303957986",
+    "project_id": "vyom-connect",
+    "storage_bucket": "vyom-connect.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:571303957986:android:b18e71b616fb5c739b95bb",
+        "android_client_info": {
+          "package_name": "com.connect.vyom"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "571303957986-1rlcjk45tsrbq0nrsgrr6is0267704mb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.connect.vyom",
+            "certificate_hash": "2b9df932492454ee3ed1444f6a7706f45de59908"
+          }
+        },
+        {
+          "client_id": "571303957986-1rlcjk45tsrbq0nrsgrr6is0267704mb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.connect.vyom",
+            "certificate_hash": "bd4afab41865da46917fa4f8ce2b88fa9254ce6f"
+          }
+        },
+        {
+          "client_id": "571303957986-kfnadur1gnceamj4c5r0ash7r4k7hbg1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQnSx8wM77Dvr4jl-RQIvih_RhjiKm-Oo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "571303957986-kfnadur1gnceamj4c5r0ash7r4k7hbg1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

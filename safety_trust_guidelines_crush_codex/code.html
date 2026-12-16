@@ -1,0 +1,304 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#e7e1e5",
+          "inverse-on-surface": "#322f33",
+          "surface-container": "#211f22",
+          "secondary-container": "#871b3a",
+          "on-tertiary-container": "#4c1724",
+          "on-error": "#690005",
+          "surface-tint": "#ffb2b9",
+          "surface-container-highest": "#373437",
+          "on-tertiary-fixed-variant": "#713341",
+          "on-primary-container": "#5b0019",
+          "tertiary": "#ffb2bf",
+          "primary-container": "#ff5070",
+          "inverse-primary": "#b91641",
+          "on-surface-variant": "#e2bec0",
+          "surface-bright": "#3b383c",
+          "on-surface": "#e7e1e5",
+          "primary-fixed": "#ffdadc",
+          "on-secondary-fixed": "#400014",
+          "surface-container-high": "#2c292c",
+          "surface-container-low": "#1d1b1e",
+          "tertiary-fixed-dim": "#ffb2bf",
+          "on-tertiary": "#551d2b",
+          "surface-dim": "#151316",
+          "outline-variant": "#5a4042",
+          "surface": "#151316",
+          "on-primary": "#67001e",
+          "outline": "#a9898b",
+          "primary-fixed-dim": "#ffb2b9",
+          "tertiary-fixed": "#ffd9de",
+          "background": "#151316",
+          "on-primary-fixed-variant": "#91002e",
+          "on-primary-fixed": "#40000f",
+          "secondary-fixed": "#ffd9de",
+          "secondary": "#ffb2be",
+          "on-secondary": "#660025",
+          "on-tertiary-fixed": "#3a0817",
+          "on-secondary-container": "#ff97a9",
+          "surface-variant": "#373437",
+          "on-secondary-fixed-variant": "#871b3a",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#100d11",
+          "inverse-surface": "#e7e1e5",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffb2be",
+          "tertiary-container": "#c77b89",
+          "error": "#ffb4ab",
+          "primary": "#ffb2b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="VYOM Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnO-zdkUrYzg6rYK91SLWG95BNokueHIRYflCqQ-O91cqqOQbagPQdh5Clj_LoyVu5NhApWbrdRNij0WNrPVGHWwMOscrAjAhp48JbDRTRLjqz5LA7cU0wKk9ffI9Sn0l7sFChKnSCyziSph0esg4q-HV9EQ8d86B0UWvsooCjWKga6PFR4rktuSJkdmUjQKcqhQi6OyVAhbm9ps4wMTGryd_sg_Siu7YR6Z5qmGZB"><span class="text-headline-sm font-headline-sm text-primary tracking-wider">Profile</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Breadcrumb & Category Header -->
+<div class="flex flex-col gap-space-sm pt-space-md pb-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<button class="flex items-center gap-space-xs text-label-md hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Codex Home</span>
+</button>
+<span class="text-label-md">/</span>
+<span class="text-label-md">Safety &amp; Trust</span>
+</div>
+<span class="px-space-sm py-space-xs bg-secondary-container text-on-secondary-container text-label-sm rounded-full">CAT-D</span>
+</div>
+<span class="text-label-md text-primary tracking-wider uppercase font-semibold">CATEGORY D — SAFETY &amp; TRUST</span>
+<h1 class="text-headline-lg font-headline-lg text-on-surface">Dating Safety &amp; Trust Guidelines</h1>
+<p class="text-body-md text-on-surface-variant">Your safety, privacy, and emotional well-being are paramount to VYOM. Read our comprehensive guidelines for building safe, respectful connections.</p>
+</div>
+<!-- Metadata Card -->
+<div class="bg-surface-container rounded-lg p-space-md mb-space-lg flex flex-col gap-space-sm">
+<div class="grid grid-cols-2 gap-space-md">
+<div>
+<span class="text-label-sm text-on-surface-variant block uppercase">Effective Date</span>
+<span class="text-body-md text-on-surface font-medium">Oct 24, 2024</span>
+</div>
+<div>
+<span class="text-label-sm text-on-surface-variant block uppercase">Last Updated</span>
+<span class="text-body-md text-on-surface font-medium">Nov 15, 2024</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<span class="text-label-sm px-space-xs py-0.5 bg-surface-container-high rounded text-on-surface-variant">Version 3.4</span>
+<span class="text-label-sm text-primary italic">Internal note: Legal review required before publication</span>
+</div>
+</div>
+<!-- Table of Contents -->
+<div class="bg-surface-container-low rounded-lg p-space-md mb-space-xl">
+<div class="flex items-center gap-space-sm mb-space-md">
+<span class="material-symbols-outlined text-primary text-[20px]">list_alt</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Table of Contents</h2>
+</div>
+<nav class="flex flex-col gap-space-sm">
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-1">
+<span>01. Introduction &amp; Core Principles</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-2">
+<span>02. Protecting Personal Information</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-3">
+<span>03. Recognizing Dating Scams &amp; Fraud</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-4">
+<span>04. Safe First Meetings &amp; Public Places</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-5">
+<span>05. Trusted Contact Check-Ins &amp; Safety Tools</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-6">
+<span>06. Consent, Boundaries &amp; Respect</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-7">
+<span>07. Reporting Suspicious Behaviour &amp; Abuse</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-8">
+<span>08. Blocking &amp; Unmatching Protocols</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+<a class="flex items-center justify-between text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" href="#section-9">
+<span>09. Emergency Support &amp; Crisis Resources</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</nav>
+</div>
+<!-- Document Body Content -->
+<div class="flex flex-col gap-space-xl text-on-surface">
+<!-- Section 1 -->
+<section class="flex flex-col gap-space-sm" id="section-1">
+<h2 class="text-headline-md font-headline-md text-primary">01. Introduction &amp; Core Principles</h2>
+<p class="text-body-lg text-on-surface-variant">VYOM is engineered to foster high-value, authentic, and secure romantic exploration. Our philosophy rests on three foundational pillars: absolute transparency, unwavering mutual respect, and proactive digital safeguarding. Every member agrees to uphold these standards upon onboarding.</p>
+</section>
+<!-- Section 2 -->
+<section class="flex flex-col gap-space-sm" id="section-2">
+<h2 class="text-headline-md font-headline-md text-primary">02. Protecting Personal Information</h2>
+<p class="text-body-lg text-on-surface-variant">Never share sensitive personal identifiers—such as your home address, financial accounts, social security numbers, or workplace location—during initial interactions. Utilize our built-in encrypted chat features until a deep level of trust and verified identity has been established.</p>
+</section>
+<!-- Section 3 -->
+<section class="flex flex-col gap-space-sm" id="section-3">
+<h2 class="text-headline-md font-headline-md text-primary">03. Recognizing Dating Scams &amp; Fraud</h2>
+<p class="text-body-lg text-on-surface-variant">Be vigilant against malicious actors who attempt to manipulate emotional connections for financial gain. Red flags include:</p>
+<ul class="flex flex-col gap-space-xs pl-space-md text-body-lg text-on-surface-variant list-disc">
+<li>Refusing to participate in a live video call or meet in person under various pretexts.</li>
+<li>Requesting money, cryptocurrency, wire transfers, or gift cards for emergencies or travel.</li>
+<li>Rapidly professing deep affection ("love bombing") while avoiding direct personal questions.</li>
+<li>Sending suspicious links to external websites, investment platforms, or adult cam services.</li>
+</ul>
+</section>
+<!-- Section 4 -->
+<section class="flex flex-col gap-space-sm" id="section-4">
+<h2 class="text-headline-md font-headline-md text-primary">04. Safe First Meetings &amp; Public Places</h2>
+<p class="text-body-lg text-on-surface-variant">When transitioning from digital chat to real-world dates, always prioritize your physical safety. Choose crowded, well-lit public venues such as upscale cafes, hotel lobbies, or popular restaurants. Arrange your own transportation to and from the venue and keep personal belongings close at all times.</p>
+</section>
+<!-- Important Notice Callout Box -->
+<div class="bg-surface-container-high rounded-lg p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm text-primary">
+<span class="material-symbols-outlined text-[24px]">warning</span>
+<h3 class="text-headline-sm font-headline-sm">Important Notice: Offline Meeting Safety</h3>
+</div>
+<p class="text-body-md text-on-surface-variant">Always inform a trusted friend or family member of your exact plans, including where you are going, who you are meeting, and when you expect to return. Consider setting up a scheduled check-in call with your confidant during the date.</p>
+</div>
+<!-- Section 5 -->
+<section class="flex flex-col gap-space-sm" id="section-5">
+<h2 class="text-headline-md font-headline-md text-primary">05. Trusted Contact Check-Ins &amp; Safety Tools</h2>
+<p class="text-body-lg text-on-surface-variant">VYOM provides integrated safety utilities allowing you to broadcast your active date status to designated emergency contacts. Triggering our in-app panic button immediately dispatches your GPS coordinates to your designated circle and alerts our 24/7 moderation response team.</p>
+</section>
+<!-- Section 6 -->
+<section class="flex flex-col gap-space-sm" id="section-6">
+<h2 class="text-headline-md font-headline-md text-primary">06. Consent, Boundaries &amp; Respect</h2>
+<p class="text-body-lg text-on-surface-variant">Mutual consent is mandatory in all interactions, both digital and physical. Respect individual boundaries instantly. Unsolicited explicit imagery, harassing language, pressuring behavior, or disregarding a clear "no" will result in immediate permanent banishment across all network nodes.</p>
+</section>
+<!-- Section 7 -->
+<section class="flex flex-col gap-space-sm" id="section-7">
+<h2 class="text-headline-md font-headline-md text-primary">07. Reporting Suspicious Behaviour &amp; Abuse</h2>
+<p class="text-body-lg text-on-surface-variant">If someone violates our terms or makes you feel unsafe, use the prominent report button located on every profile and chat interface. Our trust &amp; safety team reviews every submission confidentially within 2 hours, taking swift punitive action against offenders.</p>
+</section>
+<!-- Section 8 -->
+<section class="flex flex-col gap-space-sm" id="section-8">
+<h2 class="text-headline-md font-headline-md text-primary">08. Blocking &amp; Unmatching Protocols</h2>
+<p class="text-body-lg text-on-surface-variant">You maintain absolute control over your network connections. Unmatching instantly severs all communication channels and removes your profile visibility to that user. Blocking ensures complete digital isolation, preventing any future interaction or profile discovery.</p>
+</section>
+<!-- Section 9 -->
+<section class="flex flex-col gap-space-sm" id="section-9">
+<h2 class="text-headline-md font-headline-md text-primary">09. Emergency Support &amp; Crisis Resources</h2>
+<p class="text-body-lg text-on-surface-variant">If you are in immediate physical danger, contact local law enforcement (911 in North America, 112 in Europe) right away. For emotional support, crisis hotlines and specialized counseling resources are available 24/7 through our dedicated support portal.</p>
+</section>
+</div>
+<!-- Interactive Feedback Section -->
+<div class="mt-space-xl bg-surface-container rounded-lg p-space-md flex flex-col items-center text-center gap-space-sm">
+<span class="text-headline-sm font-headline-sm text-on-surface">Was this policy document helpful?</span>
+<div class="flex items-center gap-space-md pt-space-xs">
+<button class="px-space-xl py-space-sm rounded-full bg-surface-container-high text-on-surface hover:bg-primary hover:text-on-primary transition-all font-medium text-label-lg flex items-center gap-space-xs" id="btn-yes" onclick="handleFeedback('yes')">
+<span class="material-symbols-outlined text-[18px]">thumb_up</span> Yes
+      </button>
+<button class="px-space-xl py-space-sm rounded-full bg-surface-container-high text-on-surface hover:bg-primary hover:text-on-primary transition-all font-medium text-label-lg flex items-center gap-space-xs" id="btn-no" onclick="handleFeedback('no')">
+<span class="material-symbols-outlined text-[18px]">thumb_down</span> No
+      </button>
+</div>
+<span class="text-label-sm text-primary hidden pt-space-xs" id="feedback-thanks">Thank you for your feedback!</span>
+</div>
+<!-- Bottom Action Button -->
+<div class="mt-space-xl flex flex-col gap-space-md">
+<button class="w-full py-space-md px-space-lg rounded-full bg-gradient-to-r from-primary-container to-secondary-container text-on-primary font-headline-sm text-center shadow-lg hover:opacity-95 transition-all" onclick="acknowledgeGuidelines()">
+      I Have Read &amp; Understood These Guidelines
+    </button>
+<!-- Related Documents Footer Links -->
+<div class="flex flex-col items-center gap-space-xs pt-space-md">
+<span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Related Documents</span>
+<div class="flex flex-wrap justify-center gap-space-md pt-space-xs">
+<a class="text-label-md text-primary hover:underline" href="#">Community Guidelines</a>
+<a class="text-label-md text-primary hover:underline" href="#">Harassment Prevention</a>
+<a class="text-label-md text-primary hover:underline" href="#">Verification Policy</a>
+</div>
+</div>
+</div>
+<script>
+    function handleFeedback(val) {
+      document.getElementById('btn-yes').style.opacity = '0.5';
+      document.getElementById('btn-no').style.opacity = '0.5';
+      document.getElementById('btn-yes').style.pointerEvents = 'none';
+      document.getElementById('btn-no').style.pointerEvents = 'none';
+      const thanks = document.getElementById('feedback-thanks');
+      thanks.classList.remove('hidden');
+    }
+
+    function acknowledgeGuidelines() {
+      const btn = event.target;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Recorded Successfully';
+      btn.style.opacity = '0.8';
+      setTimeout(() => {
+        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span> Guidelines Acknowledged';
+      }, 1000);
+    }
+  </script>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl" data-active-classes="text-primary bg-surface-container-highest"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="vyom-ai" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="text-label-sm">AI Match</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm">Profile</span></a></div></nav>
+
+</body></html>

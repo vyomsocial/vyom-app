@@ -1,0 +1,500 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#e7e1e5",
+          "inverse-on-surface": "#322f33",
+          "surface-container": "#211f22",
+          "secondary-container": "#871b3a",
+          "on-tertiary-container": "#4c1724",
+          "on-error": "#690005",
+          "surface-tint": "#ffb2b9",
+          "surface-container-highest": "#373437",
+          "on-tertiary-fixed-variant": "#713341",
+          "on-primary-container": "#5b0019",
+          "tertiary": "#ffb2bf",
+          "primary-container": "#ff5070",
+          "inverse-primary": "#b91641",
+          "on-surface-variant": "#e2bec0",
+          "surface-bright": "#3b383c",
+          "on-surface": "#e7e1e5",
+          "primary-fixed": "#ffdadc",
+          "on-secondary-fixed": "#400014",
+          "surface-container-high": "#2c292c",
+          "surface-container-low": "#1d1b1e",
+          "tertiary-fixed-dim": "#ffb2bf",
+          "on-tertiary": "#551d2b",
+          "surface-dim": "#151316",
+          "outline-variant": "#5a4042",
+          "surface": "#151316",
+          "on-primary": "#67001e",
+          "outline": "#a9898b",
+          "primary-fixed-dim": "#ffb2b9",
+          "tertiary-fixed": "#ffd9de",
+          "background": "#151316",
+          "on-primary-fixed-variant": "#91002e",
+          "on-primary-fixed": "#40000f",
+          "secondary-fixed": "#ffd9de",
+          "secondary": "#ffb2be",
+          "on-secondary": "#660025",
+          "on-tertiary-fixed": "#3a0817",
+          "on-secondary-container": "#ff97a9",
+          "surface-variant": "#373437",
+          "on-secondary-fixed-variant": "#871b3a",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#100d11",
+          "inverse-surface": "#e7e1e5",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffb2be",
+          "tertiary-container": "#c77b89",
+          "error": "#ffb4ab",
+          "primary": "#ffb2b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="VYOM Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnO-zdkUrYzg6rYK91SLWG95BNokueHIRYflCqQ-O91cqqOQbagPQdh5Clj_LoyVu5NhApWbrdRNij0WNrPVGHWwMOscrAjAhp48JbDRTRLjqz5LA7cU0wKk9ffI9Sn0l7sFChKnSCyziSph0esg4q-HV9EQ8d86B0UWvsooCjWKga6PFR4rktuSJkdmUjQKcqhQi6OyVAhbm9ps4wMTGryd_sg_Siu7YR6Z5qmGZB"><span class="text-headline-sm font-headline-sm text-primary tracking-wider">Profile</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full pb-10 space-y-space-lg">
+<!-- Top Section Title -->
+<div class="flex items-center justify-between pt-space-xs px-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h1 class="text-headline-md font-headline-md text-on-surface tracking-tight">Settings &amp; Membership</h1>
+</div>
+<p class="text-label-md font-label-md text-on-surface-variant">Account Governance &amp; VIP Controls</p>
+</div>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest transition-colors flex items-center gap-1.5 active:scale-95 duration-150">
+<span class="text-label-md font-label-md text-primary font-semibold">Done</span>
+</button>
+</div>
+<!-- Hero Card: Luxury Membership Pass -->
+<div class="relative w-full rounded-2xl p-space-lg overflow-hidden bg-gradient-to-br from-secondary-container via-surface-container-low to-surface-container shadow-2xl">
+<!-- Ambient Rose Glow Spheres -->
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-10 -left-10 w-40 h-40 bg-secondary-container/40 rounded-full blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col space-y-space-md">
+<!-- Badge & Status Row -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-label-sm font-label-sm uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            Elite Black Tier
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary text-label-sm font-label-sm">
+            № 0089 // VIP
+          </span>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container/70 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+</div>
+<!-- Tier Details -->
+<div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">VYOM Concierge Elite</h2>
+<p class="text-label-md font-label-md text-on-surface-variant mt-0.5">Renews automatically Nov 14, 2025</p>
+</div>
+<!-- Privileges Grid Chips -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-surface-container-lowest/60 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary text-[18px]">bolt</span>
+<span class="text-label-sm font-label-sm text-on-surface">Infinite Spotlight</span>
+</div>
+<div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-surface-container-lowest/60 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary text-[18px]">room_service</span>
+<span class="text-label-sm font-label-sm text-on-surface">Discreet Concierge</span>
+</div>
+<div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-surface-container-lowest/60 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary text-[18px]">psychology</span>
+<span class="text-label-sm font-label-sm text-on-surface">AI Wingman Pro</span>
+</div>
+<div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-surface-container-lowest/60 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary text-[18px]">public</span>
+<span class="text-label-sm font-label-sm text-on-surface">Global Teleport</span>
+</div>
+</div>
+<!-- Primary Action Buttons -->
+<div class="pt-2 flex flex-col sm:flex-row gap-2">
+<button class="w-full py-3 px-4 rounded-full bg-gradient-to-r from-primary-container to-secondary-container hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary-container/20">
+<span class="text-label-md font-label-md text-on-primary-fixed font-bold tracking-wide">Manage Subscription &amp; Billing</span>
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed">arrow_forward</span>
+</button>
+<button class="w-full py-2.5 px-4 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-tertiary transition-colors flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+<span class="text-label-sm font-label-sm">Upgrade to Lifetime Founder</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Account & Security Section -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">Account &amp; Biometrics</span>
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span> Shield Protected
+      </span>
+</div>
+<div class="rounded-2xl bg-surface-container-low p-2 space-y-1">
+<!-- 3D Face Scan -->
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">face</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-body-md font-body-md text-on-surface font-medium">3D Face Scan Identity</span>
+<span class="w-4 h-4 rounded-full bg-primary/20 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px]">check</span>
+</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Verified Vault Profile • Active</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+<!-- Phone Number -->
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Mobile Identity</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">+1 (555) •••-8921 (Verified)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+<!-- Connected Accounts -->
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Connected Ecosystem</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-primary">Apple ID</span>
+<span class="text-outline text-label-sm">•</span>
+<span class="text-label-sm font-label-sm text-tertiary">Spotify Synced</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+<!-- 2FA -->
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Two-Factor Authentication</span>
+<span class="text-label-sm font-label-sm text-primary">Hardware Token Active</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+<!-- Emergency SOS Contact -->
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">emergency</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Date Guardian &amp; SOS Contact</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Sarah K. (Primary Guardian)</span>
+</div>
+</div>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-highest text-label-sm font-label-sm text-tertiary">Edit</button>
+</div>
+</div>
+</div>
+<!-- Discovery & Privacy Preferences -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">Discovery &amp; Cloaking</span>
+<span class="material-symbols-outlined text-[16px] text-outline">visibility_off</span>
+</div>
+<div class="rounded-2xl bg-surface-container-low p-4 space-y-4">
+<!-- Ghost Mode Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col pr-4">
+<span class="text-body-md font-body-md text-on-surface font-medium">Incognito Ghost Mode</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Browse discreetly without appearing in the discovery card stack</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" id="ghostModeToggle" type="checkbox">
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-surface peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-background after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest/40"></div>
+<!-- Teleport Selector -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">near_me</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Global Teleport</span>
+<span class="text-label-sm font-label-sm text-tertiary">Manhattan, NY • Upper East Side</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-label-sm font-label-sm text-on-surface transition-colors">
+          Change
+        </button>
+</div>
+<div class="h-px bg-surface-container-highest/40"></div>
+<!-- Range Sliders (Interactive Aesthetic) -->
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-body-md font-body-md text-on-surface">Maximum Radius</span>
+<span class="text-label-sm font-label-sm text-primary font-semibold" id="radiusVal">25 miles</span>
+</div>
+<input class="w-full h-1.5 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary" max="100" min="5" oninput="document.getElementById('radiusVal').innerText = this.value + ' miles'" type="range" value="25">
+<div class="flex justify-between items-center pt-2">
+<span class="text-body-md font-body-md text-on-surface">Preferred Age Window</span>
+<span class="text-label-sm font-label-sm text-primary font-semibold">24 - 34</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex-1 py-1.5 px-3 rounded-xl bg-surface-container-high text-center text-label-md font-label-md text-on-surface">Min: 24</div>
+<span class="text-outline text-label-sm">to</span>
+<div class="flex-1 py-1.5 px-3 rounded-xl bg-surface-container-high text-center text-label-md font-label-md text-on-surface">Max: 34</div>
+</div>
+</div>
+<div class="h-px bg-surface-container-highest/40"></div>
+<!-- Stealth Haptics Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col pr-4">
+<span class="text-body-md font-body-md text-on-surface font-medium">Stealth Apple Watch Haptics</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Discreet pulse rhythm signals during live dinner dates</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-background after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- AI & Matchmaking Intelligence Controls -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">VYOM AI Wingman</span>
+<span class="material-symbols-outlined text-[16px] text-primary">auto_awesome</span>
+</div>
+<div class="rounded-2xl bg-surface-container-low p-4 space-y-4">
+<div>
+<span class="text-body-md font-body-md text-on-surface font-medium block">Wingman Presence Mode</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-3">Defines real-time conversational assistance style</span>
+<div class="grid grid-cols-3 gap-2">
+<button class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-center transition-all">
+<span class="material-symbols-outlined text-outline text-[18px]">flare</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-1">Subtle Sparks</span>
+</button>
+<button class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-secondary-container/60 text-secondary text-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">neurology</span>
+<span class="text-label-sm font-label-sm text-on-surface font-semibold mt-1">Pro Coach</span>
+</button>
+<button class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-center transition-all">
+<span class="material-symbols-outlined text-outline text-[18px]">verified_user</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-1">Silent Shield</span>
+</button>
+</div>
+</div>
+<div class="h-px bg-surface-container-highest/40"></div>
+<!-- Ambient Audio Whispering Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col pr-4">
+<span class="text-body-md font-body-md text-on-surface font-medium">Ambient Earpiece Audio Whispering</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Live low-latency cues via AirPods during awkward conversation pauses</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input class="sr-only peer" type="checkbox">
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-background after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+<div class="h-px bg-surface-container-highest/40"></div>
+<!-- Zero-Retention Vault -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">enhanced_encryption</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">LLM Conversation Memory</span>
+<span class="text-label-sm font-label-sm text-tertiary">Zero-Retention Private Vault Encrypted</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">verified</span>
+</div>
+</div>
+</div>
+<!-- Notifications & Rhythm Section -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">Notifications &amp; Quiet Hours</span>
+<span class="material-symbols-outlined text-[16px] text-outline">notifications_active</span>
+</div>
+<div class="rounded-2xl bg-surface-container-low p-2 space-y-1">
+<div class="flex items-center justify-between p-3 rounded-xl">
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Instant Admirer &amp; Match Alerts</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Real-time subtle crimson notification vibration</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-background after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl">
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Curated Date Itinerary Reminders</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Bespoke table reservations &amp; dress code alerts</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-background after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">VIP Quiet Hours</span>
+<span class="text-label-sm font-label-sm text-tertiary">11:30 PM – 8:00 AM (Mutes non-SOS matches)</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- App Data & Governance -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">Governance &amp; Data</span>
+<span class="material-symbols-outlined text-[16px] text-outline">tune</span>
+</div>
+<div class="rounded-2xl bg-surface-container-low p-2 space-y-1">
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors text-left">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">receipt_long</span>
+<span class="text-body-md font-body-md text-on-surface font-medium">Restore In-App Purchases</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">sync</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors text-left">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">cleaning_services</span>
+<div class="flex flex-col">
+<span class="text-body-md font-body-md text-on-surface font-medium">Clear Media &amp; Voice Cache</span>
+<span class="text-label-sm font-label-sm text-outline">142 MB cached assets</span>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-tertiary">Clear</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors text-left">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">download</span>
+<span class="text-body-md font-body-md text-on-surface font-medium">Export Personal Vault (GDPR Data)</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors text-left">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">menu_book</span>
+<span class="text-body-md font-body-md text-on-surface font-medium">VYOM Codex &amp; Safety Protocol</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">open_in_new</span>
+</button>
+<div class="h-px bg-surface-container-highest/40 my-1"></div>
+<!-- Sign Out -->
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors text-left">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">logout</span>
+<span class="text-body-md font-body-md text-on-surface font-medium">Sign Out</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<!-- Delete Account (Destructive) -->
+<button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-error-container/30 transition-colors text-left group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error text-[20px]">delete_forever</span>
+<span class="text-body-md font-body-md text-error font-medium group-hover:underline">Delete Membership &amp; Vault</span>
+</div>
+<span class="text-label-sm font-label-sm text-error">Permanent</span>
+</button>
+</div>
+</div>
+<!-- Build Info & End-to-End Badge -->
+<div class="flex flex-col items-center justify-center pt-2 pb-4 space-y-1 text-center">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-primary">lock</span>
+<span class="text-label-sm font-label-sm">End-to-End Encrypted Architecture</span>
+</div>
+<p class="text-label-sm font-label-sm text-outline">VYOM v2.4.1 (Build 412) • Handcrafted for Exclusive Connection</p>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for tactile feedback
+  document.addEventListener('DOMContentLoaded', () => {
+    const ghostToggle = document.getElementById('ghostModeToggle');
+    if (ghostToggle) {
+      ghostToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          console.log('Ghost Mode Enabled: Card hidden from discovery feed');
+        } else {
+          console.log('Ghost Mode Disabled: Live in stack');
+        }
+      });
+    }
+  });
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl" data-active-classes="text-primary bg-surface-container-highest"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="crush-ai" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="text-label-sm">AI Match</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm">Profile</span></a></div></nav>
+
+</body></html>

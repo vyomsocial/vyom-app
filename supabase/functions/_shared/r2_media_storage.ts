@@ -1,0 +1,153 @@
+import { AwsClient } from "https://esm.sh/aws4fetch@1.0.20";
+
+export interface R2MediaConfig {
+  accountId: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucketName: string;
+}
+
+export function readR2MediaConfig(
+  env: (name: string) => string | undefined,
+): R2MediaConfig | null {
+  const accountId = env("R2_ACCOUNT_ID");
+  const accessKeyId = env("R2_ACCESS_KEY_ID");
+  const secretAccessKey = env("R2_SECRET_ACCESS_KEY");
+  const bucketName = env("R2_BUCKET_NAME");
+  if (!accountId || !accessKeyId || !secretAccessKey || !bucketName) {
+    return null;
+  }
+  return { accountId, accessKeyId, secretAccessKey, bucketName };
+}
+
+function createAwsClient(config: R2MediaConfig): AwsClient {
+  return new AwsClient({
+    service: "s3",
+    region: "auto",
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+  });
+}
+
+function objectUrl(config: R2MediaConfig, key: string): URL {
+  const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+  return new URL(
+    `https://${config.accountId}.r2.cloudflarestorage.com/${
+      encodeURIComponent(config.bucketName)
+    }/${encodedKey}`,
+  );
+}
+
+export async function createPresignedR2Url(
+  config: R2MediaConfig,
+  input: {
+    key: string;
+    method: "GET" | "PUT";
+    expiresInSeconds: number;
+    contentType?: string;
+  },
+): Promise<string> {
+  const url = objectUrl(config, input.key);
+  url.searchParams.set("X-Amz-Expires", String(input.expiresInSeconds));
+  const headers = input.contentType
+    ? { "Content-Type": input.contentType }
+    : undefined;
+  const signed = await createAwsClient(config).sign(
+    new Request(url, { method: input.method, headers }),
+    { aws: { signQuery: true, allHeaders: Boolean(headers) } },
+  );
+  return signed.url.toString();
+}
+
+export async function inspectR2Object(
+  config: R2MediaConfig,
+  key: string,
+  expectedContentType: string,
+): Promise<{
+  byteSize: number;
+  contentType: string | null;
+  signatureValid: boolean;
+} | null> {
+  const signed = await createAwsClient(config).sign(
+    new Request(objectUrl(config, key), { method: "HEAD" }),
+  );
+  const response = await fetch(signed);
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`r2_head_failed_${response.status}`);
+  }
+  const rawByteSize = response.headers.get("content-length");
+  const byteSize = Number(rawByteSize);
+  if (!Number.isSafeInteger(byteSize) || byteSize <= 0) {
+    throw new Error("r2_invalid_content_length");
+  }
+  const rangeUrl = objectUrl(config, key);
+  const rangeRequest = new Request(rangeUrl, {
+    method: "GET",
+    headers: { Range: "bytes=0-15" },
+  });
+  const signedRangeRequest = await createAwsClient(config).sign(rangeRequest, {
+    aws: { allHeaders: true },
+  });
+  const rangeResponse = await fetch(signedRangeRequest);
+  if (!rangeResponse.ok) {
+    throw new Error(`r2_signature_read_failed_${rangeResponse.status}`);
+  }
+  const prefix = new Uint8Array(await rangeResponse.arrayBuffer());
+  return {
+    byteSize,
+    contentType: response.headers.get("content-type"),
+    signatureValid: matchesSignature(prefix, expectedContentType),
+  };
+}
+
+function matchesSignature(bytes: Uint8Array, contentType: string): boolean {
+  const ascii = (offset: number, value: string): boolean =>
+    bytes.length >= offset + value.length &&
+    [...value].every((character, index) =>
+      bytes[offset + index] === character.charCodeAt(0)
+    );
+  const startsWith = (prefix: number[]): boolean =>
+    bytes.length >= prefix.length &&
+    prefix.every((byte, index) => bytes[index] === byte);
+
+  switch (contentType) {
+    case "image/jpeg":
+      return startsWith([0xff, 0xd8, 0xff]);
+    case "image/png":
+      return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    case "image/webp":
+      return ascii(0, "RIFF") && ascii(8, "WEBP");
+    case "video/mp4":
+    case "video/quicktime":
+    case "video/x-m4v":
+    case "audio/mp4":
+      return ascii(4, "ftyp");
+    case "application/pdf":
+      return ascii(0, "%PDF-");
+    case "audio/aac":
+      return bytes.length >= 2 &&
+        bytes[0] === 0xff &&
+        (bytes[1] & 0xf6) === 0xf0;
+    case "audio/mpeg":
+      return ascii(0, "ID3") ||
+        (bytes.length >= 2 &&
+          bytes[0] === 0xff &&
+          (bytes[1] & 0xe0) === 0xe0);
+    default:
+      return false;
+  }
+}
+
+export async function deleteR2Object(
+  config: R2MediaConfig,
+  key: string,
+): Promise<void> {
+  const signed = await createAwsClient(config).sign(
+    new Request(objectUrl(config, key), { method: "DELETE" }),
+  );
+  const response = await fetch(signed);
+  if (!response.ok) {
+    throw new Error(`r2_delete_failed_${response.status}`);
+  }
+}

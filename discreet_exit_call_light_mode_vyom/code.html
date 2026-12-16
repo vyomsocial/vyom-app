@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary-fixed": "#40000f",
+          "surface-variant": "#e8e0e3",
+          "surface-container-highest": "#e8e0e3",
+          "primary": "#b9003b",
+          "error-container": "#ffdad6",
+          "on-surface": "#1e1b1d",
+          "surface-container-lowest": "#ffffff",
+          "tertiary-container": "#807075",
+          "surface-tint": "#bd053d",
+          "secondary-fixed": "#ffdadc",
+          "tertiary-fixed": "#f2dde2",
+          "background": "#fff7fa",
+          "surface-bright": "#fff7fa",
+          "outline": "#8f6f71",
+          "on-error": "#ffffff",
+          "surface": "#fff7fa",
+          "secondary-fixed-dim": "#ffb2b9",
+          "tertiary": "#67585c",
+          "on-primary-fixed-variant": "#91002c",
+          "inverse-surface": "#332f31",
+          "on-secondary-fixed-variant": "#91002e",
+          "primary-fixed": "#ffdadb",
+          "surface-container-low": "#faf2f4",
+          "outline-variant": "#e3bdbf",
+          "primary-container": "#dd2a51",
+          "on-primary": "#ffffff",
+          "surface-container": "#f4ecee",
+          "on-surface-variant": "#5b4042",
+          "on-primary-container": "#fffbff",
+          "surface-container-high": "#eee6e9",
+          "inverse-primary": "#ffb2b8",
+          "surface-dim": "#e0d8db",
+          "on-error-container": "#93000a",
+          "error": "#ba1a1a",
+          "on-secondary-container": "#5b0019",
+          "secondary": "#b91641",
+          "inverse-on-surface": "#f7eff1",
+          "on-tertiary-fixed-variant": "#514347",
+          "tertiary-fixed-dim": "#d5c2c6",
+          "primary-fixed-dim": "#ffb2b8",
+          "on-tertiary": "#ffffff",
+          "on-background": "#1e1b1d",
+          "on-secondary": "#ffffff",
+          "secondary-container": "#ff5070",
+          "on-tertiary-container": "#fffbff",
+          "on-primary-fixed": "#40000e",
+          "on-tertiary-fixed": "#23191c"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/30 pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white shadow-sm shadow-primary/20"><span class="material-symbols-outlined text-[18px]">favorite</span></div><span class="text-headline-sm font-headline-sm text-primary tracking-wider font-bold">VYOM Chats</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-24 bg-background flex-1"><div class="flex flex-col w-full pb-6 space-y-space-md">
+<!-- Top Guardian Live Status -->
+<div class="flex items-center justify-between bg-surface-container-lowest shadow-sm rounded-lg p-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+</span>
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Active Discreet Escort</span>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[13px] text-primary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>Date Shield™ 256-Bit</span>
+</div>
+</div>
+<!-- Active Phone Simulation Interface -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+<!-- Ambient Rose Scrim -->
+<div class="absolute -top-12 -right-12 w-36 h-36 bg-secondary-fixed opacity-40 rounded-full blur-2xl pointer-events-none"></div>
+<div class="relative mb-space-sm">
+<div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-primary to-secondary-container shadow-md">
+<img class="w-full h-full object-cover rounded-full" data-alt="Editorial portrait of Sarah Jenkins, stylish flatmate with shoulder-length soft waves, gentle neutral studio lighting, subtle smile, wearing casual silk shirt in warm terracotta tones, porcelain high aesthetic tone" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUrKTWPA3A8DGknW_EcmsXQwqyDgDwoi8dfGJfr2apmm6sYiBgACWZrZ0uN94x3xJ5Dhz8eGKvwL03qXQewzKm_KUyoRtiev3el0hUqSXCw7wB2iryWRvXV9o5KeRr0EzDf1G6Im_VkcO4n0ibI1gYeddFgC-AkVqCQJLH2TPhqzLzNReFABgDvIV0SyaUzlHnIYJCIQBTclwmTbcJUfuCRNZZV5WE1UD2grl-3wBH"/>
+</div>
+<div class="absolute bottom-0 right-0 bg-primary text-on-primary w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<h2 class="font-headline-md text-headline-md text-on-surface">Sarah Jenkins</h2>
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Flatmate • Urgent Home Notice</p>
+<!-- Waveform & Call Timer -->
+<div class="mt-space-sm inline-flex items-center gap-2 px-3 py-1 bg-surface-container-low rounded-full">
+<div class="flex items-center gap-0.5 h-3">
+<span class="w-0.5 h-2 bg-primary rounded-full animate-pulse"></span>
+<span class="w-0.5 h-3 bg-primary rounded-full animate-pulse" style="animation-delay: 150ms;"></span>
+<span class="w-0.5 h-1.5 bg-primary rounded-full animate-pulse" style="animation-delay: 300ms;"></span>
+<span class="w-0.5 h-2.5 bg-primary rounded-full animate-pulse" style="animation-delay: 75ms;"></span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface font-semibold tracking-wider" id="call-timer">00:31</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">• In Earpiece</span>
+</div>
+<!-- Realistic In-Call Controls Matrix -->
+<div class="grid grid-cols-3 gap-y-4 gap-x-5 w-full max-w-xs mt-space-lg">
+<!-- Mute -->
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-13 h-13 p-3.5 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-transform active:scale-95 flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[22px]">mic_off</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Mute</span>
+</div>
+<!-- Keypad -->
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-13 h-13 p-3.5 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-transform active:scale-95 flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[22px]">dialpad</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Keypad</span>
+</div>
+<!-- AirPods Active -->
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-13 h-13 p-3.5 rounded-full bg-primary text-on-primary shadow-sm flex items-center justify-center transition-transform active:scale-95">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">headphones</span>
+</button>
+<span class="font-body-sm text-body-sm text-primary font-semibold">AirPods Pro</span>
+</div>
+<!-- Add Call -->
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-13 h-13 p-3.5 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-transform active:scale-95 flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[22px]">add_call</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Add call</span>
+</div>
+<!-- FaceTime (Disabled) -->
+<div class="flex flex-col items-center gap-1.5 opacity-40">
+<button class="w-13 h-13 p-3.5 rounded-full bg-surface-container text-on-surface flex items-center justify-center cursor-not-allowed">
+<span class="material-symbols-outlined text-[22px]">videocam</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">FaceTime</span>
+</div>
+<!-- Contacts -->
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-13 h-13 p-3.5 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-transform active:scale-95 flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[22px]">contacts</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Contacts</span>
+</div>
+</div>
+</div>
+<!-- Whisper Teleprompter Box -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">hearing</span>
+<span class="font-label-caps text-label-caps text-primary tracking-wider uppercase">Whisper Guide • Sync Step 2 of 3</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">AI Natural Voice</span>
+</div>
+<!-- What Sarah is Saying in Earpiece -->
+<div class="bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center gap-1 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Whispering in your Ear</p>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic leading-relaxed">
+        "Hey, sorry to disturb your evening, but water is gushing through the ceiling from unit 4B. The superintendent says we need to open our door immediately..."
+      </p>
+</div>
+<!-- Suggested Out-Loud Response -->
+<div class="bg-gradient-to-r from-secondary-fixed to-surface-container-high rounded-lg p-space-sm">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[15px]">record_voice_over</span>
+<p class="font-label-caps text-label-caps text-primary font-bold uppercase tracking-wider">Say This Out Loud to Your Date</p>
+</div>
+<span class="font-label-caps text-label-caps text-primary font-bold">NATURAL FLOW</span>
+</div>
+<p class="font-title-sm text-title-sm text-on-primary-fixed leading-snug">
+        "Wait, what? The bathroom ceiling? Is the emergency maintenance crew already downstairs? Oh god, okay, grab my keys. I'll get an Uber right now."
+      </p>
+</div>
+<!-- Scenario Selectors -->
+<div class="flex items-center gap-space-xs overflow-x-auto pt-1">
+<button class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-body-sm text-body-sm whitespace-nowrap shadow-xs">
+        Pipe Leak
+      </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-body-sm text-body-sm whitespace-nowrap hover:bg-surface-container-high">
+        Sick Family Pet
+      </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-body-sm text-body-sm whitespace-nowrap hover:bg-surface-container-high">
+        Office Server Down
+      </button>
+</div>
+</div>
+<!-- Stealth Rescue Protocols -->
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+          Stealth Rescue Protocols
+        </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dispatched silently in one tap</p>
+</div>
+<span class="font-label-caps text-label-caps text-secondary-container uppercase tracking-wider bg-surface-container-highest px-2 py-0.5 rounded-full">Armed</span>
+</div>
+<!-- Uber Black Instant Summon Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface text-[24px]">local_taxi</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h4 class="font-title-sm text-title-sm text-on-surface truncate">Uber Black</h4>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-label-caps shrink-0">1 MIN AWAY</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Curbside at Velvet Stanza Lounge</p>
+</div>
+</div>
+<button class="px-4 py-2 rounded-full bg-gradient-to-r from-primary to-secondary-container text-on-primary font-label-interactive text-label-interactive shrink-0 shadow-sm transition-transform active:scale-95" id="summon-uber">
+        Summon
+      </button>
+</div>
+<!-- Secondary Split Rescue Actions -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Quiet Tab Pay -->
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col justify-between space-y-space-sm">
+<div class="flex items-start gap-2">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">receipt_long</span>
+</div>
+<div>
+<p class="font-label-interactive text-label-interactive text-on-surface leading-tight">Quiet Tab</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Closes bar bill + 20% tip</p>
+</div>
+</div>
+<button class="w-full py-2 rounded-full bg-surface-container-high text-on-surface font-label-caps text-label-caps uppercase tracking-wider hover:bg-surface-variant active:scale-95">
+          Close ($54.00)
+        </button>
+</div>
+<!-- Tracked Route GPS -->
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col justify-between space-y-space-sm">
+<div class="flex items-start gap-2">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">share_location</span>
+</div>
+<div>
+<p class="font-label-interactive text-label-interactive text-on-surface leading-tight">Tracked Route</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Streaming to Sarah &amp; Vault</p>
+</div>
+</div>
+<button class="w-full py-2 rounded-full bg-surface-container-high text-primary font-label-caps text-label-caps uppercase tracking-wider hover:bg-surface-variant active:scale-95 flex items-center justify-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+          Live GPS
+        </button>
+</div>
+</div>
+</div>
+<!-- Emergency Departure & Blanket Controls -->
+<div class="pt-space-xs space-y-space-sm">
+<div class="flex items-center gap-space-sm">
+<button class="flex-1 py-3.5 px-space-md rounded-full bg-error text-on-error font-label-interactive text-label-interactive flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">call_end</span>
+<span>End Call &amp; Depart Date</span>
+</button>
+<button class="w-12 h-12 rounded-full bg-surface-container-lowest text-on-surface-variant flex items-center justify-center shadow-sm hover:bg-surface-container active:scale-95" title="Discreet Blank Lock Screen">
+<span class="material-symbols-outlined text-[20px]">screen_lock_portrait</span>
+</button>
+</div>
+<!-- Police & Audio Escalation Note -->
+<div class="flex items-center gap-2 p-3 bg-error-container/40 rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<p class="font-body-sm text-body-sm leading-tight text-on-surface">
+<span class="font-semibold text-error">Real Threat Escalation:</span> Triple-tap the header logo anytime for silent police 911 dispatch &amp; cloud mic capture.
+      </p>
+</div>
+</div>
+</div>
+<script>
+  // Simple call timer increment micro-interaction
+  let seconds = 31;
+  const timerElem = document.getElementById('call-timer');
+  if (timerElem) {
+    setInterval(() => {
+      seconds++;
+      const mins = Math.floor(seconds / 60);
+      const remSecs = seconds % 60;
+      timerElem.textContent = `${mins.toString().padStart(2, '0')}:${remSecs.toString().padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  // Interactive Summon Pill State
+  const summonBtn = document.getElementById('summon-uber');
+  if (summonBtn) {
+    summonBtn.addEventListener('click', () => {
+      summonBtn.textContent = 'En Route • 3m';
+      summonBtn.classList.remove('from-primary', 'to-secondary-container');
+      summonBtn.classList.add('bg-tertiary-container', 'text-on-tertiary-container');
+    });
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl border-t border-outline-variant/30" data-active-classes="text-primary bg-surface-container-high"><div class="flex justify-around items-center h-20 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="text-label-sm">Discover</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full hover:text-primary transition-all text-primary bg-surface-container-high" data-path="likes-chats" href="#"><span class="material-symbols-outlined text-[24px]">chat_bubble</span><span class="text-label-sm">Chats</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="crush-ai" href="#"><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="text-label-sm">AI Match</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="community" href="#"><span class="material-symbols-outlined text-[24px]">groups</span><span class="text-label-sm">Community</span></a><a class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 rounded-full text-on-surface-variant hover:text-primary transition-all" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="text-label-sm">Profile</span></a></div></nav></body></html>

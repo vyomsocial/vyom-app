@@ -1,0 +1,400 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#e7e1e5",
+          "inverse-on-surface": "#322f33",
+          "surface-container": "#211f22",
+          "secondary-container": "#871b3a",
+          "on-tertiary-container": "#4c1724",
+          "on-error": "#690005",
+          "surface-tint": "#ffb2b9",
+          "surface-container-highest": "#373437",
+          "on-tertiary-fixed-variant": "#713341",
+          "on-primary-container": "#5b0019",
+          "tertiary": "#ffb2bf",
+          "primary-container": "#ff5070",
+          "inverse-primary": "#b91641",
+          "on-surface-variant": "#e2bec0",
+          "surface-bright": "#3b383c",
+          "on-surface": "#e7e1e5",
+          "primary-fixed": "#ffdadc",
+          "on-secondary-fixed": "#400014",
+          "surface-container-high": "#2c292c",
+          "surface-container-low": "#1d1b1e",
+          "tertiary-fixed-dim": "#ffb2bf",
+          "on-tertiary": "#551d2b",
+          "surface-dim": "#151316",
+          "outline-variant": "#5a4042",
+          "surface": "#151316",
+          "on-primary": "#67001e",
+          "outline": "#a9898b",
+          "primary-fixed-dim": "#ffb2b9",
+          "tertiary-fixed": "#ffd9de",
+          "background": "#151316",
+          "on-primary-fixed-variant": "#91002e",
+          "on-primary-fixed": "#40000f",
+          "secondary-fixed": "#ffd9de",
+          "secondary": "#ffb2be",
+          "on-secondary": "#660025",
+          "on-tertiary-fixed": "#3a0817",
+          "on-secondary-container": "#ff97a9",
+          "surface-variant": "#373437",
+          "on-secondary-fixed-variant": "#871b3a",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#100d11",
+          "inverse-surface": "#e7e1e5",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffb2be",
+          "tertiary-container": "#c77b89",
+          "error": "#ffb4ab",
+          "primary": "#ffb2b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><button aria-label="Go Back" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button><div class="flex flex-col items-center justify-center"><h1 class="text-headline-sm font-headline-sm text-on-surface leading-tight">Selfie Biometric Verification</h1></div><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container/50 border border-outline-variant/30 backdrop-blur-md"><span class="material-symbols-outlined text-primary text-[16px]">lock</span><span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">256-Bit SSL</span></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-safe bg-background flex-1"><div class="flex flex-col w-full text-on-background pb-12 overflow-x-hidden">
+<!-- Top Utility Bar (Dismiss & Restore) -->
+<div class="flex items-center justify-between w-full pt-2 pb-4">
+<button aria-label="Close VIP Sheet" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high shadow-sm">
+<span class="material-symbols-outlined text-primary text-[14px]">hotel_class</span>
+<span class="text-label-sm font-label-sm text-primary tracking-widest uppercase">CRUSH BLACK • ELITE</span>
+</div>
+<button class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors tracking-wide" type="button">
+      RESTORE
+    </button>
+</div>
+<!-- Hero Prestige Emblem & Value Prop -->
+<div class="relative w-full rounded-lg bg-surface-container-low p-6 overflow-hidden shadow-xl mb-6 flex flex-col items-center text-center">
+<!-- Ambient Rose Glow Spotlights -->
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-primary/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-10 right-4 w-40 h-40 bg-secondary-container/30 rounded-full blur-2xl pointer-events-none"></div>
+<!-- 3D Monogram Hologram Card Asset -->
+<div class="relative w-full max-w-[280px] h-44 rounded-DEFAULT bg-surface-container-highest/90 p-4 shadow-2xl flex flex-col justify-between overflow-hidden mb-5">
+<div class="absolute inset-0 bg-gradient-to-tr from-surface-container-lowest via-transparent to-primary/10 pointer-events-none"></div>
+<div class="flex items-center justify-between z-10">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="font-headline-sm text-headline-sm tracking-widest text-primary-fixed uppercase font-bold">CRUSH</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-label-sm font-label-sm tracking-wider uppercase font-semibold">
+          ELITE PASS
+        </span>
+</div>
+<div class="my-auto py-2 z-10 flex flex-col items-center">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-primary text-[26px]">all_inclusive</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant tracking-widest mt-1.5 uppercase">UNRESTRICTED ACCESS</p>
+</div>
+<div class="flex items-center justify-between z-10 text-on-surface-variant text-label-sm font-label-sm">
+<span class="tracking-widest font-mono">№ 0089 // VIP</span>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="font-label-sm tracking-wide">VERIFIED TASTEMAKER</span>
+</div>
+</div>
+</div>
+<!-- Headline & Copy -->
+<h2 class="font-headline-md text-on-surface tracking-tight mb-2 text-[22px]">
+      Date Above The Horizon
+    </h2>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-xs mb-4">
+      Curated intimacy for high-achievers. Unrestricted algorithms, discreet privacy shields, and dedicated date concierges.
+    </p>
+<!-- Social Proof Badge -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-highest text-secondary-fixed text-label-sm font-label-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+      Limited to top 3% of global profiles • By invitation
+    </div>
+</div>
+<!-- Exclusive VIP Tier Perks Mosaic -->
+<div class="w-full flex flex-col gap-3 mb-6">
+<div class="flex items-center justify-between px-1">
+<p class="text-label-md font-label-md uppercase tracking-wider text-on-surface-variant">ELITE PRIVILEGES</p>
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-1">
+        6 VIP Unlocks Included
+        <span class="material-symbols-outlined text-[14px]">lock_open</span>
+</span>
+</div>
+<!-- Perk Item 1 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-DEFAULT bg-surface-container shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="w-10 h-10 rounded-full bg-secondary-container/60 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-on-surface font-semibold truncate text-label-md">Infinite Spotlight &amp; Priority Pass</h3>
+<span class="text-label-sm font-label-sm text-primary font-bold">10x VISIBILITY</span>
+</div>
+<p class="font-body-md text-on-surface-variant mt-0.5 line-clamp-2 text-label-md">
+          Your profile is fast-tracked straight to the front of their feed with glowing rose presence.
+        </p>
+</div>
+</div>
+<!-- Perk Item 2 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-DEFAULT bg-surface-container shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-on-surface font-semibold truncate text-label-md">See Who Liked &amp; Admired You</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">INSTANT MATCH</span>
+</div>
+<p class="font-body-md text-on-surface-variant mt-0.5 line-clamp-2 text-label-md">
+          Full unblurred admirer ledger. Match and start the dialogue immediately with zero guesswork.
+        </p>
+</div>
+</div>
+<!-- Perk Item 3 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-DEFAULT bg-surface-container shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="w-10 h-10 rounded-full bg-secondary-container/60 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_bar</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-on-surface font-semibold truncate text-label-md">Discreet Concierge &amp; Secret Tables</h3>
+<span class="text-label-sm font-label-sm text-primary font-bold">VIP NIGHTS</span>
+</div>
+<p class="font-body-md text-on-surface-variant mt-0.5 line-clamp-2 text-label-md">
+          Corner booths, omakase tables, and signature aperitifs at partner speakeasies booked with one tap.
+        </p>
+</div>
+</div>
+<!-- Perk Item 4 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-DEFAULT bg-surface-container shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-on-surface font-semibold truncate text-label-md">AI Wingman &amp; Chemistry Whispers</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">REAL-TIME</span>
+</div>
+<p class="font-body-md text-on-surface-variant mt-0.5 line-clamp-2 text-label-md">
+          Uncensored date coaching, contextual opening lines tailored to their passions, and bio optimization.
+        </p>
+</div>
+</div>
+<!-- Perk Item 5 & 6 (Two Column Compact Bento) -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-DEFAULT bg-surface-container flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">security</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">STEALTH</span>
+</div>
+<div>
+<h4 class="text-label-md font-label-md font-semibold text-on-surface">Incognito Shield</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Browse invisibly &amp; fake exit calls.</p>
+</div>
+</div>
+<div class="p-3.5 rounded-DEFAULT bg-surface-container flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">PASSPORT</span>
+</div>
+<div>
+<h4 class="text-label-md font-label-md font-semibold text-on-surface">Global Teleport</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Connect in Paris, Tokyo, or Milan.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Subscription Plan Selectors -->
+<div class="w-full flex flex-col gap-3 mb-6">
+<p class="text-label-md font-label-md uppercase tracking-wider text-on-surface-variant px-1">CHOOSE YOUR MEMBERSHIP</p>
+<!-- Plan 1: 12-Month Elite (Most Popular / Best Value) -->
+<div class="relative cursor-pointer rounded-DEFAULT p-4 bg-surface-container-high shadow-lg transition-all" id="plan-12m" onclick="selectPlan('plan-12m')">
+<div class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container text-label-sm font-label-sm font-bold tracking-wide shadow-sm">
+        MOST POPULAR • SAVE 58%
+      </div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="plan-radio w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-on-surface font-bold">12 Months Elite</span>
+</div>
+<p class="text-label-sm font-label-sm text-primary font-medium mt-0.5 text-label-md">Private date concierge assigned</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-on-surface font-extrabold text-[18px]">$18.99<span class="text-label-md font-label-md text-on-surface-variant font-normal">/mo</span></div>
+<p class="text-label-sm font-label-sm text-on-surface-variant text-label-md">$227.88 billed yearly</p>
+</div>
+</div>
+</div>
+<!-- Plan 2: 3-Month Gold -->
+<div class="relative cursor-pointer rounded-DEFAULT p-4 bg-surface-container hover:bg-surface-container-high transition-all" id="plan-3m" onclick="selectPlan('plan-3m')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="plan-radio w-6 h-6 rounded-full bg-surface-container-highest text-transparent flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-on-surface">3 Months Gold</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant text-label-sm font-label-sm">QUARTERLY</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5 text-label-md">Full algorithm &amp; unblurred admirer feeds</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-on-surface font-bold text-[18px]">$29.99<span class="text-label-md font-label-md text-on-surface-variant font-normal">/mo</span></div>
+<p class="text-label-sm font-label-sm text-on-surface-variant text-label-md">$89.97 quarterly</p>
+</div>
+</div>
+</div>
+<!-- Plan 3: 1-Month Trial -->
+<div class="relative cursor-pointer rounded-DEFAULT p-4 bg-surface-container hover:bg-surface-container-high transition-all" id="plan-1m" onclick="selectPlan('plan-1m')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="plan-radio w-6 h-6 rounded-full bg-surface-container-highest text-transparent flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-on-surface">1 Month Flexible</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant text-label-sm font-label-sm">FLEXIBLE</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5 text-label-md">Pause or cancel whenever</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-on-surface font-bold text-[18px]">$44.99<span class="text-label-md font-label-md text-on-surface-variant font-normal">/mo</span></div>
+<p class="text-label-sm font-label-sm text-on-surface-variant text-label-md">Billed monthly</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Member Testimonial Quote -->
+<div class="w-full rounded-DEFAULT bg-surface-container-low p-4 flex items-center gap-3.5 mb-6 shadow-sm">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="Sophisticated handsome professional man in a tailored dark velvet dinner jacket sipping champagne in a moody high-end dimly lit jazz lounge with rich warm golden bokeh lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEgjM-p-6Kvsh-4U2y8XCP-poVXElYGX37tlk4fydnDQFBLeWqs_mpncavHOHoEMoiy4F2yJEk8l71vUD6LN4t1ayRIlS0ug69pIvXBBzt-pj8vAEpiEMWv0wut5FeV59VNVv5BzVvZ9urp3egn19ooys7rUFF_mRK7X4tN8Tp51dZ-L-36HSoDxtS2_CaMH6csfsE8-1uypti7Kb--Yf5NUW8pWy4YRfLz0o8peNA">
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1 text-primary mb-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface italic line-clamp-2">
+        “Found my partner in 2 weeks at a private jazz lounge CRUSH booked for us.”
+      </p>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">
+        Marcus K., Architect • Verified Elite Member
+      </span>
+</div>
+</div>
+<!-- Primary CTA & Action Options -->
+<div class="w-full flex flex-col gap-3">
+<!-- Main High-Impact CTA -->
+<button class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-primary-container via-secondary-container to-primary text-on-primary font-headline-sm text-headline-sm shadow-xl flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all" type="button">
+<span>Upgrade to CRUSH Elite</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<!-- Secondary Trial Button -->
+<button class="w-full py-3 px-5 rounded-full bg-surface-container text-primary font-label-lg text-label-lg hover:bg-surface-container-high transition-colors text-center" type="button">
+      Start 7-Day Complimentary VIP Trial
+    </button>
+</div>
+<!-- Trust Assurance & Legal Fine Print -->
+<div class="mt-6 flex flex-col items-center text-center gap-2">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">verified_user</span>
+<span>Cancel anytime in App Store • Instant activation • Zero commitments</span>
+</div>
+<div class="flex items-center justify-center gap-4 text-label-sm font-label-sm text-on-surface-variant mt-1">
+<a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<span>•</span>
+<a class="hover:text-primary transition-colors" href="#">Restore Purchases</a>
+</div>
+</div>
+</div>
+<script>
+  function selectPlan(planId) {
+    const plans = ['plan-12m', 'plan-3m', 'plan-1m'];
+    plans.forEach(id => {
+      const el = document.getElementById(id);
+      const radio = el.querySelector('.plan-radio');
+      if (id === planId) {
+        el.classList.add('bg-surface-container-high', 'shadow-lg');
+        el.classList.remove('bg-surface-container');
+        radio.classList.add('bg-primary', 'text-on-primary');
+        radio.classList.remove('bg-surface-container-highest', 'text-transparent');
+      } else {
+        el.classList.remove('bg-surface-container-high', 'shadow-lg');
+        el.classList.add('bg-surface-container');
+        radio.classList.remove('bg-primary', 'text-on-primary');
+        radio.classList.add('bg-surface-container-highest', 'text-transparent');
+      }
+    });
+  }
+</script></main>
+
+</body></html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#e7e1e5",
+          "inverse-on-surface": "#322f33",
+          "surface-container": "#211f22",
+          "secondary-container": "#871b3a",
+          "on-tertiary-container": "#4c1724",
+          "on-error": "#690005",
+          "surface-tint": "#ffb2b9",
+          "surface-container-highest": "#373437",
+          "on-tertiary-fixed-variant": "#713341",
+          "on-primary-container": "#5b0019",
+          "tertiary": "#ffb2bf",
+          "primary-container": "#ff5070",
+          "inverse-primary": "#b91641",
+          "on-surface-variant": "#e2bec0",
+          "surface-bright": "#3b383c",
+          "on-surface": "#e7e1e5",
+          "primary-fixed": "#ffdadc",
+          "on-secondary-fixed": "#400014",
+          "surface-container-high": "#2c292c",
+          "surface-container-low": "#1d1b1e",
+          "tertiary-fixed-dim": "#ffb2bf",
+          "on-tertiary": "#551d2b",
+          "surface-dim": "#151316",
+          "outline-variant": "#5a4042",
+          "surface": "#151316",
+          "on-primary": "#67001e",
+          "outline": "#a9898b",
+          "primary-fixed-dim": "#ffb2b9",
+          "tertiary-fixed": "#ffd9de",
+          "background": "#151316",
+          "on-primary-fixed-variant": "#91002e",
+          "on-primary-fixed": "#40000f",
+          "secondary-fixed": "#ffd9de",
+          "secondary": "#ffb2be",
+          "on-secondary": "#660025",
+          "on-tertiary-fixed": "#3a0817",
+          "on-secondary-container": "#ff97a9",
+          "surface-variant": "#373437",
+          "on-secondary-fixed-variant": "#871b3a",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#100d11",
+          "inverse-surface": "#e7e1e5",
+          "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffb2be",
+          "tertiary-container": "#c77b89",
+          "error": "#ffb4ab",
+          "primary": "#ffb2b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-xl": "2.5rem",
+          "gutter": "1rem",
+          "margin": "1.25rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "display-lg": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+          "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+          "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+</script><style>body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-on-background flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><button aria-label="Go Back" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button><div class="flex flex-col items-center justify-center"><h1 class="text-headline-sm font-headline-sm text-on-surface leading-tight">Selfie Biometric Verification</h1></div><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container/50 border border-outline-variant/30 backdrop-blur-md"><span class="material-symbols-outlined text-primary text-[16px]">lock</span><span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">256-Bit SSL</span></div></div></header><main class="flex flex-col relative w-full px-gutter pt-16 pb-safe bg-background flex-1"><div class="flex flex-col w-full pb-8">
+<!-- Step Progression & Meta Header -->
+<div class="flex flex-col gap-3 py-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-on-primary font-headline-md text-body-sm shadow-sm">
+          2
+        </span>
+<h2 class="font-headline-md text-title-sm text-on-background">3D Face Liveness Scan</h2>
+</div>
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-full">
+        Step 2 of 3
+      </span>
+</div>
+<!-- Segmented Progress Bar -->
+<div class="grid grid-cols-3 gap-2 w-full">
+<div class="flex flex-col gap-1">
+<div class="h-1.5 w-full rounded-full bg-primary"></div>
+<span class="font-label-caps text-[10px] leading-3 uppercase text-secondary font-bold truncate">Permissions</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="h-1.5 w-full rounded-full bg-primary-container shadow-sm"></div>
+<span class="font-label-caps text-[10px] leading-3 uppercase text-primary font-bold truncate">Liveness</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="h-1.5 w-full rounded-full bg-surface-container-high"></div>
+<span class="font-label-caps text-[10px] leading-3 uppercase text-on-surface-variant/70 font-semibold truncate">Badge Issue</span>
+</div>
+</div>
+</div>
+<!-- Biometric Camera Scanning Oval Viewport -->
+<div class="flex flex-col items-center justify-center my-4 relative">
+<div class="relative w-64 h-80 rounded-[4.5rem] p-1 flex items-center justify-center shadow-md bg-gradient-to-b from-primary/30 via-outline-variant/20 to-primary/40">
+<!-- Outer Track Glow & Reticle Frame -->
+<div class="absolute inset-0 rounded-[4.5rem] pointer-events-none flex items-center justify-center">
+<!-- SVG Arc Indicator Simulation -->
+<svg class="w-full h-full -rotate-90" fill="none" viewbox="0 0 256 320">
+<rect class="text-surface-container-highest" height="314" rx="69" stroke="currentColor" stroke-width="4" width="250" x="3" y="3"></rect>
+<rect class="text-primary" height="314" rx="69" stroke="currentColor" stroke-dasharray="880" stroke-dashoffset="240" stroke-linecap="round" stroke-width="4" width="250" x="3" y="3"></rect>
+</svg>
+</div>
+<!-- Live Feed Viewport -->
+<div class="relative w-full h-full rounded-[4.25rem] overflow-hidden bg-surface-container-low flex items-center justify-center">
+<!-- High Fashion Biometric Portrait with Depth Overlay -->
+<img class="w-full h-full object-cover" data-alt="Editorial haute-couture female portrait centered directly facing camera, neutral composed expression, clean porcelain lighting, soft rose highlights on skin, subtle holographic facial mesh contour overlay and laser scanning reticle depth marks, contemporary luxury aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvzk_1q46XrjelI9XLBx6QXjP_bmBE1gW0SAkf5YgdC5tgZvxhVG7YmXspOWViG2FluDLXj-JBwLvlf8s2V6D8aLRa62WOcrtbjePXzeU6EhjXqmU2LlzxSH_tmSMTd2o78X4uZkeXGZC7Fq5-cL1Iq-KujBkKodlwRt5axeRsLpFrIR_wxgCKhEBkLy6QlN-gWkc4yuJQEoupSINP-cTwWmWS9An2CBs7ldOeJROw"/>
+<!-- Biometric Scanline Motion Overlay -->
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary/10 to-transparent pointer-events-none animate-pulse"></div>
+<!-- Four Corner Biometric Target Brackets -->
+<div class="absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-primary/80 rounded-tl-lg pointer-events-none"></div>
+<div class="absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-primary/80 rounded-tr-lg pointer-events-none"></div>
+<div class="absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-primary/80 rounded-bl-lg pointer-events-none"></div>
+<div class="absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-primary/80 rounded-br-lg pointer-events-none"></div>
+<!-- Floating Interactive Prompt Pill -->
+<div class="absolute bottom-4 inset-x-4 flex items-center justify-center z-10">
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px] animate-spin" style="animation-duration: 3s;">sync</span>
+<span class="font-label-interactive text-body-sm text-on-background font-semibold">Slowly turn head right</span>
+<span class="font-headline-md text-primary text-body-sm">→</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Engine Realtime Micro-Status Pill -->
+<div class="mt-3 flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container-low">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-caps text-label-caps uppercase text-secondary font-bold tracking-wider">
+        AI Liveness Engine: Analyzing Micro-Depth
+      </span>
+</div>
+</div>
+<!-- Liveness Telemetry Checklist Grid (2x2) -->
+<div class="grid grid-cols-2 gap-2.5 my-2">
+<!-- Card 1 -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest shadow-sm flex items-start gap-2.5">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-md text-body-sm text-on-background font-semibold truncate">Lighting Quality</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Optimal balance</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest shadow-sm flex items-start gap-2.5">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-md text-body-sm text-on-background font-semibold truncate">Facial Alignment</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Centered in oval</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest shadow-sm flex items-start gap-2.5">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-md text-body-sm text-on-background font-semibold truncate">Eyes Visible</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Clear ocular gaze</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest shadow-sm flex items-start gap-2.5">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-md text-body-sm text-on-background font-semibold truncate">Obstruction Check</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">No hats / dark lenses</span>
+</div>
+</div>
+</div>
+<!-- VYOM Certified Profile Benefit Card -->
+<div class="my-2 p-3.5 rounded-2xl bg-surface-container-low shadow-sm flex flex-col gap-3">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-2xl bg-primary-fixed flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-title-sm text-on-background font-bold">VYOM Certified Profile</span>
+<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-caps text-[9px] uppercase tracking-wider font-bold">
+            Priority Feed
+          </span>
+</div>
+<p class="font-body-md text-body-sm text-on-surface-variant mt-0.5">
+          Unlocks +320% higher match interest and verified VIP status across the high-intent romance pool.
+        </p>
+</div>
+</div>
+<!-- Social Proof Strip -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center -space-x-2">
+<img class="w-6 h-6 rounded-full object-cover shadow-sm" data-alt="Chic elegant woman profile avatar portrait with warm porcelain studio light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMf_jEmXNu_yxVHpdRhAbDO18PeNSnjvxQtCpY7cBx8AVLLkZjGn3YStlleWa8ySiIHeA3NKv3_IO4bOuUO6V8qvIHZ4BbxbJapYTgZbXgeb4yIooTfvmCf3Z-FnWuS9xFN7hRygVPbc6upQ6Pr2y9U3PQE6I_qEKoCbE-rFt7SFXb6An0snME0V7RvoUc2R5u_eDUrJxbP7tD-ULnXbGf2EFLjUhFcpIDvchvPxw7"/>
+<img class="w-6 h-6 rounded-full object-cover shadow-sm" data-alt="Refined handsome male profile portrait in subtle monochrome lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCe6Eym_HD6qP3Wp1153owtVVStBQEFgMb6m_FowWYRqcgK9crksUaOdxBuFR053FfOIsjBghjglMzTO5BhHEP0r2GUSxiM8E0M9GKco29xlv4DniseJ4RbxRlfxaHVA4N9pOd-MCLcgagTgN0ahzcWUrdLhsYRAy0KLb4sCpXPokx5_rc_FB3iN3bO6SR6kNwFPpFpoUVTn3iaopmeLZRDCvSsTiZO-uDFLgYDYqUk"/>
+<img class="w-6 h-6 rounded-full object-cover shadow-sm" data-alt="Sophisticated woman editorial portrait in gentle natural sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU5Gl8v2_VKo3qLHUjDurruYajGODFx104UGy0Xel46f1REkh7HDJ6UD97pSxmvrCtGZVccnCaxDlKvs03mmCBX-Wxd1hf0cx8aE2v46dAiahjQ4Wf4XFfONp3fx03wKVUk8oGvxMY_jSNamDcTUliXGo1zhUwSfl8-tR4skYBD80kR8jn4ypfYk_zzP0LnBpK3vbFqVdTAPi6J_cwEX1KG-s29yLzLT0xyZkgtwpf"/>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface font-label-caps">
+          +4k
+        </div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">
+<strong class="text-on-background font-semibold">98.4%</strong> of top tier members verified
+      </span>
+</div>
+</div>
+<!-- Privacy & Security Assurance Box -->
+<div class="my-2 p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">gite</span>
+<span class="font-headline-md text-body-sm text-on-background font-bold">Zero Biometric Storage Protocol</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high font-label-caps text-[9px] uppercase tracking-wider text-on-surface-variant font-bold">
+        GDPR-Compliant
+      </span>
+</div>
+<p class="font-body-md text-body-sm text-on-surface-variant leading-relaxed">
+      Your facial geometry is converted into an ephemeral cryptographic hash string for verification and instantly purged. VYOM never archives raw biological templates.
+    </p>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-col gap-2.5 mt-3">
+<!-- Primary CTA Button -->
+<button class="w-full py-3.5 px-6 rounded-full bg-primary text-on-primary font-label-interactive text-label-interactive font-semibold shadow-md active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">document_scanner</span>
+<span>Verify &amp; Finalize Scan</span>
+</button>
+<!-- Secondary Twin Controls -->
+<div class="grid grid-cols-2 gap-2.5">
+<button class="w-full py-2.5 px-4 rounded-full bg-surface-container-lowest text-on-surface font-label-interactive text-body-sm font-semibold shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">refresh</span>
+<span>Realign Camera</span>
+</button>
+<button class="w-full py-2.5 px-4 rounded-full bg-surface-container-lowest text-on-surface font-label-interactive text-body-sm font-semibold shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">support_agent</span>
+<span>Manual Review</span>
+</button>
+</div>
+</div>
+</div></main></body></html>

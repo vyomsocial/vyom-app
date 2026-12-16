@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-error": "#ffffff", "primary-fixed-dim": "#ffb2b8", "on-tertiary-fixed-variant": "#514347", "on-secondary-fixed-variant": "#91002e", "on-tertiary-container": "#fffbff", "outline": "#8f6f71", "error": "#ba1a1a", "on-background": "#1e1b1d", "secondary-container": "#ff5070", "inverse-surface": "#332f31", "on-tertiary-fixed": "#23191c", "primary": "#b9003b", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#91002c", "on-secondary": "#ffffff", "surface-bright": "#fff7fa", "on-secondary-fixed": "#40000f", "surface-container-highest": "#e8e0e3", "surface-container": "#f4ecee", "on-error-container": "#93000a", "on-secondary-container": "#5b0019", "surface": "#fff7fa", "secondary": "#b91641", "surface-container-high": "#eee6e9", "primary-fixed": "#ffdadb", "tertiary-fixed-dim": "#d5c2c6", "on-primary-container": "#fffbff", "surface-container-lowest": "#ffffff", "outline-variant": "#e3bdbf", "on-primary": "#ffffff", "surface-dim": "#e0d8db", "on-surface": "#1e1b1d", "inverse-primary": "#ffb2b8", "surface-tint": "#bd053d", "surface-container-low": "#faf2f4", "inverse-on-surface": "#f7eff1", "on-primary-fixed": "#40000e", "error-container": "#ffdad6", "tertiary": "#67585c", "on-surface-variant": "#5b4042", "tertiary-container": "#807075", "primary-container": "#dd2a51", "background": "#fff7fa", "secondary-fixed": "#ffdadc", "tertiary-fixed": "#f2dde2", "surface-variant": "#e8e0e3", "secondary-fixed-dim": "#ffb2b9" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "margin": "1rem", "margin-tablet": "2rem", "space-md": "1rem", "space-xl": "2.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "margin-desktop": "3rem" }, "fontFamily": { "display-hero-mobile": ["Plus Jakarta Sans"], "label-caps": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-interactive": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "title-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"] }, "fontSize": { "display-hero-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "500" }], "label-interactive": ["15px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "display-hero": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased min-h-full flex flex-col"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-xs"><div class="flex items-center min-w-[44px]"><button aria-label="Go back" class="w-11 h-11 -ml-space-xs rounded-full flex items-center justify-center text-on-surface transition-colors hover:bg-surface-container active:scale-95" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button></div><div class="flex flex-col items-center justify-center text-center flex-1 min-w-0 px-space-xs"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-[14px]">auto_awesome</span><span class="font-label-caps text-label-caps uppercase text-primary tracking-widest">LOVE LAB AI</span></div><h1 class="font-title-sm text-title-sm text-on-surface truncate w-full leading-tight">Active Compatibility Quiz</h1></div><div class="flex items-center justify-end gap-space-xs min-w-[44px]"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-label-caps tracking-wider uppercase"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>ANALYZED</span><button aria-label="Close assessment" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container active:scale-95" onclick="window.location.href='#'"><span class="material-symbols-outlined text-[22px]">close</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-0.5 shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- Top Partner Orbit Card -->
+<section class="px-margin pt-4 pb-2">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex items-center justify-between gap-space-sm relative overflow-hidden">
+<div class="absolute -right-10 -top-10 w-28 h-28 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<img class="w-13 h-13 w-[52px] h-[52px] rounded-full object-cover shadow-sm" data-alt="High-fashion close-up editorial portrait of Elena Vance with soft warm light, porcelain radiant skin, effortless wavy dark espresso hair, wearing a sleek rose silk collar top, soft blush studio background in high aesthetic luxury style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_4CZKt9-5-WTkOAWhBtXHTo0QJ7_blqxTZyxg7gwNo3trkb84YnoVgbdQ7KIZqX1S4w_tgJgIXuYh2FNTDRY8aa4_bYZbD1S3zN4PjzMK24Hpdgb6qJJQ0xyrQ74i4X2EJsc5z7DrpxDLGHNEuRVVazhOBsmRV67nlvDtJJ5lygmKs9cjOsZbQfze4S76Xd7l1nQiyUi8Bt7jwIVj7kUQUbJ6UeuPNesveDSH6vUx"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-secondary-container flex items-center justify-center ring-2 ring-surface-container-lowest shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-secondary animate-pulse"></span>
+</div>
+<div class="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[10px] text-on-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Elena Vance</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-label-caps tracking-wider uppercase">VYOM ORBIT</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-semibold text-primary">94% SYNC</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="truncate">Live Chemistry Calibration</span>
+</div>
+</div>
+</div>
+<div class="shrink-0 flex flex-col items-end">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">neurology</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Progress Bar & Step Tracker -->
+<section class="px-margin py-2">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider truncate">Step 3 of 6 • Attachment & Intimacy Archetypes</span>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps font-bold">50% COMPLETED</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary-container via-primary to-primary-container rounded-full transition-all duration-700 ease-out" style="width: 50%;"></div>
+</div>
+</section>
+<!-- Interactive Question Card -->
+<section class="px-margin pt-3">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm space-y-4">
+<!-- Category Tag & Meta -->
+<div class="flex items-center justify-between gap-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[14px]">psychology_alt</span>
+<span class="font-label-caps text-label-caps uppercase tracking-wide">Emotional Regulation • Security</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-primary text-[14px] animate-spin" style="animation-duration: 6s;">magic_button</span>
+<span>ADAPTIVE AI</span>
+</div>
+</div>
+<!-- Question Headline -->
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-extrabold tracking-tight leading-snug">
+        When you sense a subtle shift in conversation energy, how do you instinctively respond?
+      </h2>
+<!-- Quiz Options -->
+<div class="space-y-2.5 pt-1" id="quiz-options">
+<!-- Option A (Unselected) -->
+<button class="w-full text-left p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex items-start gap-3 active:scale-[0.99] group" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 font-label-interactive text-label-interactive font-bold group-hover:bg-primary-fixed group-hover:text-primary transition-colors">
+            A
+          </div>
+<div class="flex-1 pt-1">
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">Give immediate space and wait for them to reach out first</p>
+</div>
+</button>
+<!-- Option B (Selected State) -->
+<div class="relative w-full text-left p-3.5 rounded-xl bg-primary-fixed/40 transition-all flex flex-col gap-2 shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex-1 pt-1">
+<p class="font-body-md text-body-md text-on-surface font-bold leading-snug">
+                Check in directly with playful curiosity, zero pressure
+              </p>
+</div>
+</div>
+<!-- Selected Meta Insights -->
+<div class="ml-11 flex flex-wrap items-center gap-1.5 pt-1">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-caps text-label-caps font-bold shadow-xs">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">chevron_left</span>
+              Secure-Autonomous Archetype
+            </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-primary font-label-caps text-label-caps font-bold shadow-xs">
+<span class="material-symbols-outlined text-[12px]">spark</span>
+              +8% Harmony with Elena
+            </span>
+</div>
+</div>
+<!-- Option C (Unselected) -->
+<button class="w-full text-left p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex items-start gap-3 active:scale-[0.99] group" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 font-label-interactive text-label-interactive font-bold group-hover:bg-primary-fixed group-hover:text-primary transition-colors">
+            C
+          </div>
+<div class="flex-1 pt-1">
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">Analyze past message patterns to see where things changed</p>
+</div>
+</button>
+<!-- Option D (Unselected) -->
+<button class="w-full text-left p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex items-start gap-3 active:scale-[0.99] group" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 font-label-interactive text-label-interactive font-bold group-hover:bg-primary-fixed group-hover:text-primary transition-colors">
+            D
+          </div>
+<div class="flex-1 pt-1">
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">Suggest an impromptu voice note or spontaneous late-night call</p>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- Partner Synchronicity Card -->
+<section class="px-margin pt-3">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm space-y-4">
+<!-- Elena's Choice Reveal -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<img class="w-11 h-11 rounded-full object-cover" data-alt="Chic cinematic crop of Elena laughing warmly in soft evening terrace golden hour with porcelain tones, dark elegant aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDi6ReSslAMPlGVBade-lRkswITsAA0GG8--RcGLE-JB6TIUefUZcqSculKdpus9iVO7IZla-fiGRkb-ypy03lJOZcxY78xOl_tIutddztr4zlRICt0_R3ICNXz4D25jzbPwbbD1wCNBMF0_RGfJKimHII5HhORalhcQvkP4ZP-TDJ0c2NH5HFOibDzkSbLmAY1FepUolZK4T8Sxdozr6ijQ5J-5kQmEL15vVDfRrEe"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[10px] text-on-primary">sync_alt</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-caps text-label-caps uppercase font-bold text-primary tracking-wider">ELENA'S CHOICE</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-label-caps text-[10px] uppercase font-bold">MATCH</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-semibold truncate">Answered B • Secure Communication</p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-label-caps font-bold shadow-xs">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">all_inclusive</span>
+            Perfect Mirror
+          </span>
+</div>
+</div>
+<!-- Dynamic Attachment Spectrum -->
+<div class="space-y-3 pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[16px]">stacked_bar_chart</span>
+<span class="font-label-caps text-label-caps uppercase text-on-surface font-bold tracking-wider">DYNAMIC ATTACHMENT SPECTRUM</span>
+</div>
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant font-semibold">Live Alignment Meter</span>
+</div>
+<!-- Multi-segment Ratio Bar -->
+<div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden flex p-0.5 gap-0.5">
+<div class="h-full bg-primary rounded-l-full transition-all duration-700" style="width: 78%;" title="Secure: 78%"></div>
+<div class="h-full bg-secondary-container transition-all duration-700" style="width: 14%;" title="Anxious: 14%"></div>
+<div class="h-full bg-tertiary-fixed-dim rounded-r-full transition-all duration-700" style="width: 8%;" title="Avoidant: 8%"></div>
+</div>
+<!-- 3 Metric Pills -->
+<div class="grid grid-cols-3 gap-2 pt-1">
+<div class="bg-primary-fixed/50 p-2.5 rounded-xl flex flex-col items-center text-center">
+<span class="font-label-caps text-label-caps uppercase text-primary font-bold">Secure</span>
+<span class="font-headline-md text-headline-md text-on-surface font-extrabold">78%</span>
+<span class="font-label-caps text-[10px] text-primary font-semibold">Primary Style</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl flex flex-col items-center text-center">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant font-bold">Anxious</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold">14%</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Low Triggers</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl flex flex-col items-center text-center">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant font-bold">Avoidant</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold">8%</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Minimal Barrier</span>
+</div>
+</div>
+<!-- AI Confidence Footnote -->
+<div class="pt-1 flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm bg-surface-container-low/70 px-3 py-2 rounded-lg">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="font-label-caps text-label-caps tracking-wider uppercase font-bold text-on-surface">CONFIDENCE: HIGH</span>
+</div>
+<span class="text-on-surface-variant font-body-sm text-[12px] truncate">Calibrated via 140+ shared chat exchanges</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Atmosphere Inspiration Card -->
+<section class="px-margin pt-3">
+<div class="relative rounded-2xl overflow-hidden shadow-sm h-32 bg-surface-container-lowest">
+<img class="w-full h-full object-cover" data-alt="Intimate candlelit luxury lounge table with two modern cocktail glasses, ambient soft rose and porcelain tones, subtle warm romantic haze, editorial composition" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc0g3VSqkEVqgTHn8cQkvthTPN0Q-lWOyyMIQMXwCLC1NQiyg1kqSppzu4ObYd2mgnSOhFJyfYWnXrcmNkE-RfqSFm_gz4din5R5VYcxdLObH8H26jgjuqAxAIODRZ-OW-lrKyyXOcXT8LUBeV5SwNT1cZ014Jw38v7RE8U121i0B5O3o-ZU7RhYzZJhfX8BGPr52JkMisye_kN711s5UTF7ACHXjKhU2wGb7jLOYR"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/85 via-inverse-surface/40 to-transparent flex flex-col justify-end p-3.5">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-primary-fixed-dim font-bold">VYOM SECRET LOUNGE</span>
+<h3 class="font-title-sm text-title-sm text-on-secondary font-bold leading-tight">Shared Synchronicity Unlocked</h3>
+</div>
+<span class="w-8 h-8 rounded-full bg-surface/20 backdrop-blur-md flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">lock_open</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Action Buttons -->
+<section class="px-margin pt-4 space-y-2.5">
+<button class="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-container active:scale-[0.98] transition-all duration-200 text-on-primary flex items-center justify-center gap-2.5 shadow-[0_12px_28px_-6px_rgba(185,0,59,0.32)]" type="button">
+<span class="font-label-interactive text-label-interactive font-bold tracking-wide">Next Dimension: Vulnerability</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<button class="w-full py-3 px-4 rounded-full bg-surface-container-lowest hover:bg-surface-container active:scale-[0.98] transition-all duration-200 text-on-surface-variant flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-primary text-[18px]">forum</span>
+<span class="font-body-sm text-body-sm font-semibold">Skip Question • Ask Elena Directly in Secret Lounge</span>
+</button>
+</section>
+</div>
+<script>
+  // Simple interactive radio toggle simulation for options
+  (function() {
+    const optionButtons = document.querySelectorAll('#quiz-options button');
+    optionButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Subtle micro-feedback ripple
+        btn.classList.add('bg-primary-fixed/20');
+        setTimeout(() => {
+          btn.classList.remove('bg-primary-fixed/20');
+        }, 200);
+      });
+    });
+  })();
+</script></main></body></html>
