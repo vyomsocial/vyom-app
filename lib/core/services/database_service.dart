@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../models/chat_model.dart';
 import '../../features/community/services/community_post_feed_filter.dart';
+import '../../features/notifications/models/notification_payload.dart';
 import '../../repositories/nearby_discovery_repository.dart';
 import '../../repositories/trust_safety_repository.dart';
 import '../../../models/profile_model.dart';
@@ -6261,16 +6262,11 @@ class DatabaseService {
       final rows = List<Map<String, dynamic>>.from(response as List);
       final actorIds = <String>{};
       for (final row in rows) {
-        final rawType = row['type']?.toString() ?? 'general';
-        final parts = rawType.split('|');
-        row['base_type'] = parts.isNotEmpty ? parts[0] : rawType;
-        row['target_id'] = parts.length > 1 && parts[1].isNotEmpty
-            ? parts[1]
-            : null;
-        final actorId = parts.length > 2 && parts[2].isNotEmpty
-            ? parts[2]
-            : null;
-        row['actor_id'] = actorId;
+        final notification = NotificationPayload.fromRow(row);
+        row['base_type'] = notification.eventType;
+        row['target_id'] = notification.entityId;
+        row['actor_id'] = notification.actorId;
+        final actorId = notification.actorId;
         if (actorId != null && _isValidUuid(actorId)) {
           actorIds.add(actorId);
         }

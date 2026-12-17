@@ -19,34 +19,34 @@ class SupportTicketService {
   }
 
   Future<List<SupportTicket>> loadMyTickets() async {
-    try {
-      final data = await _client
-          .from('support_tickets')
-          .select(
-            'id,ticket_number,category,account_context,age_band,subject,message,status,priority,attachment_urls,created_at,updated_at',
-          )
-          .eq('user_id', _userId)
-          .order('updated_at', ascending: false)
-          .limit(50);
-      return data
-          .map((row) => SupportTicket.fromMap(Map<String, dynamic>.from(row)))
-          .toList(growable: false);
-    } on PostgrestException catch (error) {
-      if (error.code == '42703') {
-        final data = await _client
-            .from('support_tickets')
-            .select(
-              'id,category,account_context,age_band,subject,message,status,priority,created_at,updated_at',
-            )
-            .eq('user_id', _userId)
-            .order('updated_at', ascending: false)
-            .limit(50);
-        return data
-            .map((row) => SupportTicket.fromMap(Map<String, dynamic>.from(row)))
-            .toList(growable: false);
-      }
-      rethrow;
-    }
+    final currentUserId = _userId;
+    final data = await _client
+        .from('support_tickets')
+        .select(
+          'id,ticket_number,category,account_context,age_band,subject,message,status,priority,attachment_urls,created_at,updated_at',
+        )
+        .eq('user_id', currentUserId)
+        .order('updated_at', ascending: false)
+        .limit(50);
+    return data
+        .map((row) => SupportTicket.fromMap(Map<String, dynamic>.from(row)))
+        .toList(growable: false);
+  }
+
+  Future<SupportTicket?> loadMyTicket(String ticketId) async {
+    if (ticketId.trim().isEmpty) return null;
+    final currentUserId = _userId;
+    final row = await _client
+        .from('support_tickets')
+        .select(
+          'id,ticket_number,category,account_context,age_band,subject,message,status,priority,attachment_urls,created_at,updated_at',
+        )
+        .eq('id', ticketId)
+        .eq('user_id', currentUserId)
+        .maybeSingle();
+    return row == null
+        ? null
+        : SupportTicket.fromMap(Map<String, dynamic>.from(row));
   }
 
   Future<void> createTicket(SupportTicketDraft draft) async {
