@@ -360,7 +360,22 @@ export async function POST(req: NextRequest) {
           p_request_id: randomUUID(),
         });
         if (error) throw error;
-        return privateJson({ ok: true, result: data });
+        const result = Array.isArray(data) ? data[0] : data;
+        if (
+          result === null ||
+          typeof result !== "object" ||
+          (result as Record<string, unknown>).ok !== true
+        ) {
+          const reason =
+            typeof result === "object" && result !== null
+              ? String((result as Record<string, unknown>).reason ?? "not_found")
+              : "not_found";
+          return privateJson(
+            { error: reason === "not_found" ? "Support ticket not found" : "Support reply was not saved", reason },
+            { status: reason === "not_found" ? 404 : 409 },
+          );
+        }
+        return privateJson({ ok: true, result });
       }
 
       if (action === "support_note") {
@@ -368,47 +383,42 @@ export async function POST(req: NextRequest) {
         if (message.length < 2 || message.length > 2000) {
           return privateJson({ error: "Internal note must be 2–2000 characters" }, { status: 400 });
         }
-        const { error } = await supabase.from("support_ticket_messages").insert({
-          ticket_id: ticketId,
-          sender_id: adminUserId,
-          sender_type: "admin",
-          message,
-          is_internal_note: true,
+        const { data, error } = await supabase.rpc("admin_add_support_note_v1", {
+          p_ticket_id: ticketId,
+          p_admin_user_id: adminUserId,
+          p_message: message,
         });
         if (error) throw error;
-        return privateJson({ ok: true });
+        const result = Array.isArray(data) ? data[0] : data;
+        if (
+          result === null ||
+          typeof result !== "object" ||
+          (result as Record<string, unknown>).ok !== true
+        ) {
+          return privateJson({ error: "Support ticket not found" }, { status: 404 });
+        }
+        return privateJson({ ok: true, result });
       }
 
       const status = String(body.status ?? "");
       if (!["open", "in_progress", "waiting_for_user", "resolved", "closed"].includes(status)) {
         return privateJson({ error: "Invalid support ticket status" }, { status: 400 });
       }
-      const { data: ticket, error: ticketError } = await supabase
-        .from("support_tickets")
-        .select("status")
-        .eq("id", ticketId)
-        .maybeSingle();
-      if (ticketError) throw ticketError;
-      if (!ticket) {
+      const { data, error } = await supabase.rpc("admin_update_support_ticket_status_v1", {
+        p_ticket_id: ticketId,
+        p_admin_user_id: adminUserId,
+        p_status: status,
+      });
+      if (error) throw error;
+      const result = Array.isArray(data) ? data[0] : data;
+      if (
+        result === null ||
+        typeof result !== "object" ||
+        (result as Record<string, unknown>).ok !== true
+      ) {
         return privateJson({ error: "Support ticket not found" }, { status: 404 });
       }
-      const previousStatus = String(ticket.status ?? "");
-      const { error: updateError } = await supabase
-        .from("support_tickets")
-        .update({ status, updated_at: new Date().toISOString() })
-        .eq("id", ticketId);
-      if (updateError) throw updateError;
-      const { error: eventError } = await supabase
-        .from("support_ticket_events")
-        .insert({
-          ticket_id: ticketId,
-          actor_id: adminUserId,
-          event_type: "status_changed",
-          old_value: previousStatus,
-          new_value: status,
-        });
-      if (eventError) throw eventError;
-      return privateJson({ ok: true });
+      return privateJson({ ok: true, result });
     }
 
     return privateJson({ error: "Unknown action" }, { status: 400 });

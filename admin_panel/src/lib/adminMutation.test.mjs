@@ -22,3 +22,25 @@ test("body without ok is not treated as success", () => {
     "Save failed (200)",
   );
 });
+
+test("support RPC not_found result is not treated as success", () => {
+  assert.equal(
+    validateAdminMutationResponse(
+      200,
+      { ok: false, reason: "not_found" },
+      "Support reply failed",
+    ),
+    "Support reply failed (200)",
+  );
+});
+
+test("support RPC success with ok true is confirmed", () => {
+  assert.equal(
+    validateAdminMutationResponse(
+      200,
+      { ok: true, message_id: "message-id" },
+      "Internal note failed",
+    ),
+    null,
+  );
+});
