@@ -170,8 +170,18 @@ export async function GET(req: NextRequest) {
         .limit(200);
       if (status) query = query.eq("status", status);
       if (search) {
+        if (search.length > 100 || !/^[A-Za-z0-9 _.-]+$/.test(search)) {
+          return privateJson(
+            { error: "Support search contains unsupported characters" },
+            { status: 400 },
+          );
+        }
+        const escapedSearch = search
+          .replaceAll("%", "\\%")
+          .replaceAll("_", "\\_")
+          .replaceAll(",", "\\,");
         query = query.or(
-          `ticket_number.ilike.%${search}%,subject.ilike.%${search}%,category.ilike.%${search}%`,
+          `ticket_number.ilike.%${escapedSearch}%,subject.ilike.%${escapedSearch}%,category.ilike.%${escapedSearch}%`,
         );
       }
       const { data, error } = await query;
