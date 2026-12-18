@@ -68,6 +68,14 @@ class NotificationPayload {
   final String? actorId;
   final String? userId;
 
+  static bool isValidUuid(String value) {
+    if (value.trim().isEmpty) return false;
+    return RegExp(
+      r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      caseSensitive: false,
+    ).hasMatch(value.trim());
+  }
+
   factory NotificationPayload.fromRow(Map<String, dynamic> row) {
     final legacyParts = _nonEmpty(row['type'])?.split('|') ?? const <String>[];
     final eventType = _firstNonEmpty([
@@ -151,7 +159,7 @@ class NotificationPayload {
     NotificationDestination.communityInvite => RouteNames.community,
     NotificationDestination.profile =>
       _followEventTypes.contains(eventType)
-          ? RouteNames.discover
+          ? RouteNames.explore
           : RouteNames.aiRecommended,
     NotificationDestination.supportTicket => RouteNames.helpCenter,
     NotificationDestination.virtualDate => RouteNames.virtualDateHome,

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/routes/route_names.dart';
 import '../../../core/services/database_service.dart';
@@ -26,6 +29,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   int _selectedFilter = 0; // 0: All, 1: Likes & Requests, 2: Messages, 3: Posts
   bool _isLoading = true;
   bool _isOpeningTarget = false;
+  RealtimeChannel? _notificationChannel;
+  String? _loadError;
   final List<Map<String, dynamic>> _notifications = [];
   List<ProfileModel> _incomingRequests = [];
 
@@ -33,10 +38,48 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _loadLiveNotifications();
+    _subscribeToNotifications();
+  }
+
+  void _subscribeToNotifications() {
+    final userId = DatabaseService.instance.currentUserId;
+    if (userId == null || userId.isEmpty) return;
+    try {
+      _notificationChannel = Supabase.instance.client
+          .channel('vyom_notifications_$userId')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'user_notifications',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) {
+              if (mounted) unawaited(_loadLiveNotifications());
+            },
+          )
+          .subscribe();
+    } catch (error) {
+      debugPrint(
+        'Notification realtime subscription failed (${error.runtimeType}).',
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_notificationChannel?.unsubscribe());
+    super.dispose();
   }
 
   Future<void> _loadLiveNotifications() async {
-    if (mounted) setState(() => _isLoading = true);
+    if (mounted)
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
     try {
       final results = await Future.wait([
         DatabaseService.instance.fetchNotifications(),
@@ -117,15 +160,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _incomingRequests = requests;
         _isLoading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+    } catch (error) {
+      debugPrint('Could not load notifications: $error');
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+          _loadError = 'Could not load notifications. Please retry.';
+        });
     }
   }
 
   Future<void> _openNotificationTarget(Map<String, dynamic> item) async {
     final id = item['id']?.toString() ?? '';
     if (id.isNotEmpty) {
-      DatabaseService.instance.markNotificationRead(id);
+      try {
+        await DatabaseService.instance.markNotificationRead(id);
+      } catch (error) {
+        debugPrint('Could not mark notification read: $error');
+      }
     }
     setState(() => item['isRead'] = true);
 
@@ -143,7 +195,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
       switch (destination) {
         case NotificationDestination.post:
-          if (targetId.isNotEmpty) {
+          if (NotificationPayload.isValidUuid(targetId)) {
             if (!mounted) return;
             await Navigator.push(
               context,
@@ -155,7 +207,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           break;
         case NotificationDestination.chat:
-          if (targetId.isNotEmpty) {
+          if (NotificationPayload.isValidUuid(targetId)) {
             final thread = await DatabaseService.instance
                 .fetchChatThreadByConversationId(
                   targetId,
@@ -173,7 +225,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           break;
         case NotificationDestination.profile:
-          if (actorId.isNotEmpty) {
+          if (NotificationPayload.isValidUuid(actorId)) {
             final profile = await DatabaseService.instance.fetchProfileById(
               actorId,
             );
@@ -191,7 +243,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         case NotificationDestination.community:
           break;
         case NotificationDestination.communityInvite:
-          if (targetId.isNotEmpty) {
+          if (NotificationPayload.isValidUuid(targetId)) {
             final community = NotificationCommunityDetails.fromRow(
               requestedId: targetId,
               row: await DatabaseService.instance.fetchCommunityById(targetId),
@@ -214,7 +266,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           break;
         case NotificationDestination.supportTicket:
-          if (targetId.isNotEmpty) {
+          if (NotificationPayload.isValidUuid(targetId)) {
             try {
               final ticket = await SupportTicketService.instance.loadMyTicket(
                 targetId,
@@ -358,18 +410,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (_notifications.isNotEmpty)
             TextButton(
-              onPressed: () {
-                DatabaseService.instance.markAllNotificationsRead();
-                setState(() {
-                  for (var n in _notifications) {
-                    n['isRead'] = true;
-                  }
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All notifications marked as read'),
-                  ),
-                );
+              onPressed: () async {
+                try {
+                  await DatabaseService.instance.markAllNotificationsRead();
+                  if (!mounted) return;
+                  setState(() {
+                    for (var n in _notifications) {
+                      n['isRead'] = true;
+                    }
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('All notifications marked as read'),
+                    ),
+                  );
+                } catch (error) {
+                  debugPrint('Could not mark notifications read: $error');
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Could not update notifications. Try again.',
+                      ),
+                    ),
+                  );
+                }
               },
               child: Text(
                 'Mark all read',
@@ -392,6 +457,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 _buildFilterChip(2, 'Messages'),
                 _buildFilterChip(3, 'Posts'),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.primary,
+                    size: 18,
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Some social activity alerts may be delayed until secure server notification delivery is available. This does not affect incoming requests or support updates shown here.',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Divider(height: 1, color: borderCol),
@@ -424,6 +515,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (_isLoading) {
                   return const Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                if (_loadError != null) {
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: _loadLiveNotifications,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        const SizedBox(height: 64),
+                        Center(
+                          child: Text(
+                            _loadError!,
+                            style: AppTextStyles.titleSm(color: textCol),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton(
+                          onPressed: _loadLiveNotifications,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
                   );
                 }
 

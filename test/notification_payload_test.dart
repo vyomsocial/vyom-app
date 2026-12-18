@@ -17,7 +17,7 @@ void main() {
       expect(notification.actorId, 'follower-id');
       expect(notification.userId, 'recipient-id');
       expect(notification.destination, NotificationDestination.profile);
-      expect(notification.fallbackRoute, RouteNames.discover);
+      expect(notification.fallbackRoute, RouteNames.explore);
     });
 
     test('supports legacy encoded rows and explicit legacy target_id', () {
@@ -80,7 +80,7 @@ void main() {
       }
 
       final fallbackRoutes = <String, String>{
-        'follow': RouteNames.discover,
+        'follow': RouteNames.explore,
         'profile_like': RouteNames.aiRecommended,
         'post_like': RouteNames.community,
         'community_like': RouteNames.community,
@@ -185,6 +185,11 @@ void main() {
       expect(missingEntity.fallbackRoute, RouteNames.community);
       expect(invalidEntity.entityId, 'not-a-post-id');
       expect(invalidEntity.destination, NotificationDestination.post);
+      expect(
+        NotificationPayload.isValidUuid('22222222-2222-4222-8222-222222222222'),
+        isTrue,
+      );
+      expect(NotificationPayload.isValidUuid('not-a-post-id'), isFalse);
     });
 
     test('uses generic community text when details are missing', () {
