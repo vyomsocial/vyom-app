@@ -144,6 +144,32 @@ void main() {
       },
     );
 
+    test('surfaces failed R2 deletion so metadata can be retained', () async {
+      final service = StorageMediaService.forTesting(
+        (_) async => {'success': false},
+      );
+
+      await expectLater(
+        service.deleteObject(
+          reference: 'r2://00000000-0000-0000-0000-000000000101/00000000-0000-0000-0000-000000000201',
+        ),
+        throwsA(isA<R2MediaException>()),
+      );
+    });
+
+    test('accepts successful R2 deletion', () async {
+      final service = StorageMediaService.forTesting(
+        (_) async => {'success': true},
+      );
+
+      await expectLater(
+        service.deleteObject(
+          reference: 'r2://00000000-0000-0000-0000-000000000101/00000000-0000-0000-0000-000000000201',
+        ),
+        completes,
+      );
+    });
+
     test(
       'rejects invalid conversation IDs before requesting R2 cleanup',
       () async {

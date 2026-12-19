@@ -199,10 +199,10 @@ class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
   Future<void> _skipToMainApp() async {
     if (_isSkipping || !mounted) return;
 
-    if (!AdultEligibility.isAdult(_onboardingData.dateOfBirth)) {
+    if (!AdultEligibility.isEligibleMember(_onboardingData.dateOfBirth)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Complete the 18+ age check before entering VYOM.'),
+          content: Text('Complete the 12+ age check before entering VYOM.'),
         ),
       );
       return;
@@ -236,6 +236,13 @@ class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
       final userId = ProfileService.instance.currentUserId;
       final displayName = (_onboardingData.displayName ?? '').trim();
       final profession = (_onboardingData.profession ?? '').trim();
+      await DatabaseService.instance.verifyAgeEligibility(
+        dateOfBirth: _onboardingData.dateOfBirth!,
+        parentGuardianEmail: _onboardingData.parentGuardianEmail,
+      );
+      if (AdultEligibility.isTeen(_onboardingData.dateOfBirth)) {
+        _onboardingData.datingEnabled = false;
+      }
 
       final userProfile = UserProfile(
         userId: userId,
@@ -268,14 +275,14 @@ class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
             bio: _onboardingData.bio ?? _onboardingData.shortBio ?? '',
           );
       if (!publicProfileSaved) {
-        throw StateError('Could not verify the adult profile with VYOM.');
+        throw StateError('Could not verify the profile with VYOM.');
       }
 
       final profileSubmitted = await ProfileService.instance.submitProfile(
         userId,
       );
       if (!profileSubmitted) {
-        throw StateError('Could not complete the adult profile setup.');
+        throw StateError('Could not complete the profile setup.');
       }
 
       if (!mounted) return;

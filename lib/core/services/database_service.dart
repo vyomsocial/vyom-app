@@ -94,6 +94,23 @@ class DatabaseService {
   /// Only persisted VYOM account UUIDs can be followed in `user_follows`.
   bool isFollowableUserId(String id) => _isValidUuid(id);
 
+  Future<bool> isAdultAccount() async {
+    final client = _client;
+    final userId = currentUserId;
+    if (client == null || userId == null) return false;
+    try {
+      final row = await client
+          .from('user_profiles')
+          .select('account_eligibility')
+          .eq('user_id', userId)
+          .maybeSingle();
+      return row?['account_eligibility'] == 'eligible_adult';
+    } catch (error) {
+      AppLogger.log('Adult eligibility lookup failed: $error');
+      return false;
+    }
+  }
+
   /// Remove a swipe action row, falling back to updating `action` to
   /// [inactiveAction] when the Supabase role lacks DELETE privilege on `swipes`.
   Future<bool> _removeSwipeAction({
@@ -365,108 +382,88 @@ class DatabaseService {
   }) async {
     final client = _client;
     final userId = currentUserId;
-    if (client == null || userId == null || targetId.isEmpty) return false;
-
-    final actionsToTry = action == 'connect_request'
-        ? ['connect_request', 'superlike', 'spark', 'like']
-        : action == 'connected'
-        ? ['connected', 'like']
-        : [action];
-
-    bool recorded = false;
-    for (final act in actionsToTry) {
-      // 1. Try upsert with explicit (user_id, target_id) conflict target
-      try {
-        await client.from('swipes').upsert({
-          'user_id': userId,
-          'target_id': targetId,
-          'action': act,
-        }, onConflict: 'user_id,target_id');
-        recorded = true;
-        break;
-      } catch (error) {
-        AppLogger.log(
-          'user_follows fallback upsert skipped (${error.runtimeType}).',
-        );
-      }
-
-      // 2. Try plain insert (in case no unique constraint exists)
-      try {
-        await client.from('swipes').insert({
-          'user_id': userId,
-          'target_id': targetId,
-          'action': act,
-        });
-        recorded = true;
-        break;
-      } catch (error) {
-        AppLogger.log(
-          'user_follows fallback upsert skipped (${error.runtimeType}).',
-        );
-      }
-
-      // 3. Try update existing row (in case row already exists & upsert failed)
-      try {
-        final updated = await client
-            .from('swipes')
-            .update({'action': act})
-            .eq('user_id', userId)
-            .eq('target_id', targetId)
-            .select();
-        if ((updated as List).isNotEmpty) {
-          recorded = true;
-          break;
-        }
-      } catch (error) {
-        AppLogger.log(
-          'user_follows fallback upsert skipped (${error.runtimeType}).',
-        );
-      }
-
-      // 4. Try deployed record_swipe RPC with both parameter naming conventions
-      try {
-        await client.rpc(
-          'record_swipe',
-          params: {'p_target_id': targetId, 'p_action': act},
-        );
-        recorded = true;
-        break;
-      } catch (error) {
-        AppLogger.log(
-          'user_follows fallback upsert skipped (${error.runtimeType}).',
-        );
-      }
-
-      try {
-        await client.rpc(
-          'record_swipe',
-          params: {'target_id': targetId, 'action': act},
-        );
-        recorded = true;
-        break;
-      } catch (error) {
-        AppLogger.log(
-          'user_follows fallback upsert skipped (${error.runtimeType}).',
-        );
-      }
+    if (client == null ||
+        userId == null ||
+        !_isValidUuid(targetId) ||
+        action.trim().isEmpty) {
+      return false;
     }
 
-    if (recorded &&
-        (action == 'like' || action == 'superlike') &&
-        _isValidUuid(targetId)) {
-      final myName = await _myDisplayName();
-      await _notifyUser(
-        recipientId: targetId,
-        baseType: 'profile_like',
-        title: action == 'superlike' ? 'Super Like' : 'New Profile Like',
-        body: action == 'superlike'
-            ? '$myName super-liked your profile!'
-            : '$myName liked your profile.',
-        actorId: userId,
-        targetId: userId,
+    try {
+      if (!await isAdultAccount()) {
+        AppLogger.log(
+          'record_swipe blocked: server profile is not adult-eligible',
+        );
+        return false;
+      }
+
+      await client.rpc(
+        'record_swipe',
+        params: {'p_target_id': targetId, 'p_action': action},
       );
+      if (action == 'like' || action == 'superlike') {
+        final myName = await _myDisplayName();
+        await _notifyUser(
+          recipientId: targetId,
+          baseType: 'profile_like',
+          title: action == 'superlike' ? 'Super Like' : 'New Profile Like',
+          body: action == 'superlike'
+              ? '$myName super-liked your profile!'
+              : '$myName liked your profile.',
+          actorId: userId,
+          targetId: userId,
+        );
+      }
+      return true;
+    } catch (error) {
+      AppLogger.log('record_swipe backend dependency failed: $error');
+      return false;
     }
-    return recorded;
+  }
+
+  /// Verify age using the server-authoritative DOB RPC before profile writes.
+  Future<void> verifyAgeEligibility({
+    required DateTime dateOfBirth,
+    String? parentGuardianEmail,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      throw StateError('Age eligibility service is unavailable.');
+    }
+    final result = await client.rpc(
+      'verify_my_dob_v2',
+      params: {
+        'p_dob':
+            '${dateOfBirth.year.toString().padLeft(4, '0')}-'
+            '${dateOfBirth.month.toString().padLeft(2, '0')}-'
+            '${dateOfBirth.day.toString().padLeft(2, '0')}',
+        'p_parent_email': parentGuardianEmail,
+      },
+    );
+    if (result is! Map || result['eligible'] != true) {
+      throw StateError('The backend could not verify age eligibility.');
+    }
+    if (result['age_tier'] == 'teen_12_17') {
+      var consentStatus = result['parental_consent_status']?.toString();
+      if (consentStatus == null) {
+        final userId = currentUserId;
+        if (userId == null) {
+          throw StateError('Could not verify the guardian consent status.');
+        }
+        final profile = await client
+            .from('user_profiles')
+            .select('parental_consent_status')
+            .eq('user_id', userId)
+            .maybeSingle();
+        consentStatus = profile?['parental_consent_status']?.toString();
+      }
+      if (consentStatus != 'pending_verification' &&
+          consentStatus != 'verified') {
+        throw StateError(
+          'The backend has not verified an eligible Teen Mode consent status.',
+        );
+      }
+    }
   }
 
   /// Update current user's private/public profile flag on `public.profiles`.
@@ -3055,7 +3052,7 @@ class DatabaseService {
     if (reserved.contains(clean)) return false;
 
     final client = _client;
-    if (client == null) return true;
+    if (client == null) return false;
     try {
       final res = await client.rpc(
         'check_username_available_v1',
@@ -3085,7 +3082,7 @@ class DatabaseService {
         return (bargMatches as List).isEmpty;
       } catch (e) {
         debugPrint('Username availability fallback check failed: $e');
-        return true;
+        return false;
       }
     } catch (e) {
       debugPrint('Username availability check failed: $e');
@@ -3418,27 +3415,32 @@ class DatabaseService {
               'get_community_poll_results',
               params: {'p_poll_id': poll['id']},
             );
-            if (result is Map) {
-              final resultMap = Map<String, dynamic>.from(result);
-              final resultOptions = resultMap['options'];
-              if (resultOptions is List) {
-                options = resultOptions
-                    .map(
-                      (option) => <String, dynamic>{
-                        'text': (option as Map)['label']?.toString() ?? '',
-                        'votes': (option['votes'] as num?)?.toInt() ?? 0,
-                      },
-                    )
-                    .toList();
-              }
-              final myVotes = resultMap['my_vote'];
-              row['user_voted_index'] = myVotes is List && myVotes.isNotEmpty
-                  ? (myVotes.first as num).toInt()
-                  : null;
-              row['show_poll_results'] = true;
+            if (result is! Map || result['options'] is! List) {
+              throw const FormatException(
+                'Community poll results response was invalid.',
+              );
             }
+            final resultMap = Map<String, dynamic>.from(result);
+            final resultOptions = resultMap['options'] as List;
+            options = resultOptions
+                .map(
+                  (option) => <String, dynamic>{
+                    'text': (option as Map)['label']?.toString() ?? '',
+                    'votes': (option['votes'] as num?)?.toInt() ?? 0,
+                  },
+                )
+                .toList();
+            final myVotes = resultMap['my_vote'];
+            row['user_voted_index'] = myVotes is List && myVotes.isNotEmpty
+                ? (myVotes.first as num).toInt()
+                : null;
+            row['show_poll_results'] = true;
           } catch (error) {
-            debugPrint('Could not load community poll results: $error');
+            debugPrint(
+              'get_community_poll_results backend dependency failed: $error',
+            );
+            row['poll_results_error'] =
+                'Poll results are unavailable. Please try again later.';
           }
         }
         row['poll_options'] = options;
@@ -3611,8 +3613,7 @@ class DatabaseService {
       debugPrint('Error creating community post: $e');
       final msg = e.toString().toLowerCase();
       if (msg.contains('adult') || msg.contains('age')) {
-        lastCommunityPostError =
-            'Please verify your 18+ age in Profile before posting.';
+        lastCommunityPostError = 'Please complete age eligibility verification in your Profile before posting.';
       } else if (msg.contains('community_member') ||
           msg.contains('row-level security') ||
           msg.contains('42501')) {
@@ -5271,8 +5272,8 @@ class DatabaseService {
         return total + (count is num ? count.toInt() : 0);
       });
     } catch (error) {
-      debugPrint('Error fetching unread chat count: $error');
-      return 0;
+      AppLogger.log('Unread chat count query failed: $error');
+      rethrow;
     }
   }
 
@@ -5288,8 +5289,9 @@ class DatabaseService {
           .eq('user_id', myId)
           .isFilter('read_at', null);
       return (rows as List).length;
-    } catch (_) {
-      return 0;
+    } catch (error) {
+      AppLogger.log('Unread notification count query failed: $error');
+      rethrow;
     }
   }
 
@@ -5607,60 +5609,14 @@ class DatabaseService {
       _notifyCommunityMembershipChanged();
       return (success: true, status: status, errorMessage: null);
     } on PostgrestException catch (e) {
-      if (e.code == '42703' || e.code == 'PGRST202') {
-        try {
-          final uid = currentUserId!;
-          final comm = await client
-              .from('communities')
-              .select('requires_approval')
-              .eq('id', communityId)
-              .maybeSingle();
-          if (comm == null) {
-            return (
-              success: false,
-              status: 'error',
-              errorMessage: 'Circle not found.',
-            );
-          }
-          final requiresApproval = comm['requires_approval'] == true;
-          if (requiresApproval) {
-            await client.from('community_join_requests').upsert({
-              'community_id': communityId,
-              'user_id': uid,
-              'request_type': 'application',
-              'status': 'pending',
-              'message': message.trim(),
-            }, onConflict: 'community_id,user_id,request_type');
-            _notifyCommunityMembershipChanged();
-            return (success: true, status: 'pending', errorMessage: null);
-          }
-          try {
-            await client.rpc(
-              'join_community',
-              params: {'p_community_id': communityId},
-            );
-          } on PostgrestException catch (joinErr) {
-            if (joinErr.code != '42703' && joinErr.code != 'PGRST202') rethrow;
-            await client.from('community_members').upsert({
-              'community_id': communityId,
-              'user_id': uid,
-              'role': 'member',
-              'status': 'active',
-            }, onConflict: 'community_id,user_id');
-          }
-          _notifyCommunityMembershipChanged();
-          return (success: true, status: 'active', errorMessage: null);
-        } catch (fallbackErr) {
-          debugPrint('Circle join fallback failed: $fallbackErr');
-          return (
-            success: false,
-            status: 'error',
-            errorMessage: fallbackErr.toString(),
-          );
-        }
-      }
-      debugPrint('Error applying/joining circle: $e');
-      return (success: false, status: 'error', errorMessage: e.message);
+      debugPrint('apply_to_community_v1 backend request failed: $e');
+      return (
+        success: false,
+        status: 'error',
+        errorMessage: e.code == 'PGRST202'
+            ? 'Circle joining is temporarily unavailable. Please try again later.'
+            : 'Could not join this circle. Please try again.',
+      );
     } catch (e) {
       debugPrint('Error applying/joining circle: $e');
       return (
@@ -5696,21 +5652,9 @@ class DatabaseService {
           'p_message': message.trim(),
         },
       );
-      try {
-        await client.from('user_notifications').insert({
-          'user_id': targetUserId,
-          'actor_id': currentUserId,
-          'event_type': 'community_invite',
-          'entity_id': communityId,
-          'title': 'Circle Invitation',
-          'body': 'You were invited to join a VYOM Circle.',
-          'read_at': null,
-        });
-      } catch (error) {
-        AppLogger.log(
-          'community_invite notification skipped (${error.runtimeType}).',
-        );
-      }
+      AppLogger.log(
+        'Community invite notification delivery requires an approved backend notification RPC.',
+      );
       return true;
     } catch (e) {
       debugPrint('Error inviting user to circle: $e');
@@ -5971,20 +5915,10 @@ class DatabaseService {
     }
     try {
       if (join) {
-        try {
-          await client.rpc(
-            'join_community',
-            params: {'p_community_id': communityId},
-          );
-        } on PostgrestException catch (joinErr) {
-          if (joinErr.code != '42703' && joinErr.code != 'PGRST202') rethrow;
-          await client.from('community_members').upsert({
-            'community_id': communityId,
-            'user_id': user.id,
-            'role': 'member',
-            'status': 'active',
-          }, onConflict: 'community_id,user_id');
-        }
+        await client.rpc(
+          'join_community',
+          params: {'p_community_id': communityId},
+        );
         _notifyCommunityMembershipChanged();
         return true;
       }
@@ -6051,16 +5985,10 @@ class DatabaseService {
     final user = AuthService.instance.currentUser;
     if (client == null || user == null || !_isValidUuid(postId)) return false;
     try {
-      dynamic result = await client.rpc(
+      final result = await client.rpc(
         'toggle_community_post_like',
         params: {'p_post_id': postId},
       );
-      if (result is Map && result['liked'] != like) {
-        result = await client.rpc(
-          'toggle_community_post_like',
-          params: {'p_post_id': postId},
-        );
-      }
       final likedNow = result is Map && result['liked'] == like;
       if (likedNow && like) {
         await _notifyPostAuthor(
@@ -6072,32 +6000,8 @@ class DatabaseService {
       }
       return likedNow;
     } catch (e) {
-      debugPrint('RPC toggle_community_post_like fallback: $e');
-      try {
-        if (like) {
-          await client.from('community_post_likes').upsert({
-            'post_id': postId,
-            'user_id': user.id,
-            'reaction': 'like',
-          }, onConflict: 'post_id,user_id');
-          await _notifyPostAuthor(
-            postId: postId,
-            baseType: 'post_like',
-            title: 'Post Liked',
-            actionPhrase: 'liked your post.',
-          );
-        } else {
-          await client
-              .from('community_post_likes')
-              .delete()
-              .eq('post_id', postId)
-              .eq('user_id', user.id);
-        }
-        return true;
-      } catch (fallbackErr) {
-        debugPrint('Error toggling community post like fallback: $fallbackErr');
-        return false;
-      }
+      debugPrint('toggle_community_post_like backend dependency failed: $e');
+      return false;
     }
   }
 
@@ -6119,7 +6023,9 @@ class DatabaseService {
       );
       return true;
     } catch (error) {
-      debugPrint('Error voting in community poll: $error');
+      debugPrint(
+        'submit_community_poll_vote backend dependency failed: $error',
+      );
       return false;
     }
   }
@@ -6217,29 +6123,8 @@ class DatabaseService {
       );
       return true;
     } catch (e) {
-      debugPrint('RPC create_community_comment fallback: $e');
-      try {
-        await client.from('community_post_comments').insert({
-          'post_id': postId,
-          'user_id': user.id,
-          'content': content.trim(),
-        });
-        final preview = content.trim().length > 60
-            ? '${content.trim().substring(0, 60)}...'
-            : content.trim();
-        await _notifyPostAuthor(
-          postId: postId,
-          baseType: 'post_comment',
-          title: 'New Comment',
-          actionPhrase: 'commented on your post: "$preview"',
-        );
-        return true;
-      } catch (fallbackErr) {
-        debugPrint(
-          'Error adding community post comment fallback: $fallbackErr',
-        );
-        return false;
-      }
+      debugPrint('create_community_comment backend dependency failed: $e');
+      return false;
     }
   }
 
@@ -6309,8 +6194,8 @@ class DatabaseService {
 
       return rows;
     } catch (e) {
-      debugPrint('Error fetching user_notifications: $e');
-      return [];
+      AppLogger.log('Notification query failed: $e');
+      rethrow;
     }
   }
 
@@ -6326,7 +6211,8 @@ class DatabaseService {
           .eq('id', id)
           .eq('user_id', user.id);
     } catch (e) {
-      debugPrint('Notice marking notification read: $e');
+      AppLogger.log('Mark notification read failed: $e');
+      rethrow;
     }
   }
 
@@ -6342,7 +6228,8 @@ class DatabaseService {
           .eq('user_id', user.id)
           .isFilter('read_at', null);
     } catch (e) {
-      debugPrint('Notice marking all notifications read: $e');
+      AppLogger.log('Mark all notifications read failed: $e');
+      rethrow;
     }
   }
 
@@ -6403,8 +6290,9 @@ class DatabaseService {
     }
   }
 
-  /// Best-effort notification insert into `public.user_notifications` with
-  /// structured `baseType|targetId|actorId` context so taps can deep-link.
+  /// Notification delivery is server-owned. This client intentionally does not
+  /// insert into `public.user_notifications`; use the approved backend RPC once
+  /// it is supplied and deployed.
   Future<void> _notifyUser({
     required String recipientId,
     required String baseType,
@@ -6423,39 +6311,10 @@ class DatabaseService {
         !_isValidUuid(recipientId)) {
       return;
     }
-
-    final resolvedActor = actorId ?? myId;
-    try {
-      await client.from('user_notifications').insert({
-        'user_id': recipientId,
-        'actor_id': resolvedActor,
-        'event_type': baseType,
-        'entity_id': targetId,
-        'title': title,
-        'body': body,
-        'read_at': null,
-      });
-    } on PostgrestException catch (error) {
-      if (error.code == '42703') {
-        try {
-          await client.from('user_notifications').insert({
-            'user_id': recipientId,
-            'type': '$baseType|${targetId ?? ''}|$resolvedActor',
-            'title': title,
-            'body': body,
-            'read_at': null,
-          });
-          return;
-        } catch (fallbackErr) {
-          AppLogger.log(
-            'Notification fallback skipped (${fallbackErr.runtimeType}).',
-          );
-        }
-      }
-      AppLogger.log('Notification insert skipped (${error.runtimeType}).');
-    } catch (error) {
-      AppLogger.log('Notification insert skipped (${error.runtimeType}).');
-    }
+    AppLogger.log(
+      'Notification delivery skipped; approved backend notification RPC is not configured '
+      '(event=$baseType, recipient=${recipientId.substring(0, 8)}).',
+    );
   }
 
   /// Fetch Top, Trending, or New Creators from Supabase (`fetch_top_creators_v1`

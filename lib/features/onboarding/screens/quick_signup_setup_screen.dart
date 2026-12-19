@@ -22,7 +22,7 @@ import '../../../models/user_profile_model.dart';
 import '../widgets/vyom_text_field.dart';
 
 /// Simplified 3-step Essential Profile Setup after Email or Google signup.
-/// Collects only core identity, 18+ DOB, relationship goal, and photo so users
+/// Collects core identity, age eligibility, social intent, and photo so users
 /// can enter VYOM immediately and complete personality/interests progressively.
 class QuickSignupSetupScreen extends StatefulWidget {
   final String? initialDisplayName;
@@ -108,6 +108,9 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     _gender = widget.initialGender ?? cached?.gender;
     _dob = widget.initialDob ?? cached?.dateOfBirthPrivate;
     _relationshipIntention = widget.initialRelationshipIntention;
+    if (AdultEligibility.isTeen(_dob)) {
+      _relationshipIntention = 'Friendship';
+    }
     _avatarUrl =
         widget.initialAvatarUrl ??
         user?.userMetadata?['avatar_url']?.toString();
@@ -178,10 +181,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     if (picked != null && mounted) {
       setState(() {
         _dob = picked;
-        if (AdultEligibility.isTeen(picked) &&
-            (_relationshipIntention == 'Serious Relationship' ||
-                _relationshipIntention == 'Casual Dating' ||
-                _relationshipIntention == 'Marriage')) {
+        if (AdultEligibility.isTeen(picked)) {
           _relationshipIntention = 'Friendship';
         }
       });
@@ -263,8 +263,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         _showError('That username is already taken. Please pick another.');
         return;
       }
-      if (_phoneCtrl.text.trim().isNotEmpty &&
-          !_isValidPhone(_phoneCtrl.text.trim())) {
+      if (!_isValidPhone(_phoneCtrl.text.trim())) {
         _showError(
           'Enter a valid mobile number with country code (e.g. +919876543210).',
         );
@@ -334,6 +333,16 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
       _showError('You must be at least 12 years old to create a VYOM profile.');
       return;
     }
+    if (!_isValidPhone(_phoneCtrl.text.trim())) {
+      _showError(
+        'Enter a valid mobile number with country code (e.g. +919876543210).',
+      );
+      return;
+    }
+    if (_avatarUrl?.trim().isNotEmpty != true) {
+      _showError('Please add a profile photo before continuing.');
+      return;
+    }
     final isTeen = age < AdultEligibility.adultAge;
     final parentEmail = _parentEmailCtrl.text.trim();
     if (isTeen &&
@@ -357,31 +366,15 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
           .trim()
           .replaceFirst(RegExp(r'^@+'), '')
           .toLowerCase();
-      final dobDate =
-          '${dob.year.toString().padLeft(4, '0')}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}';
-
-      try {
-        await client.rpc(
-          'verify_my_dob_v2',
-          params: {
-            'p_dob': dobDate,
-            'p_parent_email': isTeen ? parentEmail : null,
-          },
+      if (!await DatabaseService.instance.isUsernameAvailable(cleanUsername)) {
+        throw StateError(
+          'That username is taken or could not be verified. Choose another username and retry.',
         );
-      } on PostgrestException catch (e) {
-        final msg = e.message.toLowerCase();
-        if (msg.contains('date of birth is locked')) {
-          // DOB was already verified & locked during initial signup; proceed.
-        } else if (!isTeen &&
-            (e.code == 'PGRST202' || msg.contains('verify_my_dob_v2'))) {
-          await client.rpc(
-            'verify_my_adult_dob_v1',
-            params: {'p_dob': dobDate},
-          );
-        } else {
-          rethrow;
-        }
       }
+      await DatabaseService.instance.verifyAgeEligibility(
+        dateOfBirth: dob,
+        parentGuardianEmail: isTeen ? parentEmail : null,
+      );
 
       final savedUser = await ProfileService.instance.saveUserProfile(
         UserProfile(
@@ -395,12 +388,14 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         throw StateError('Could not save your basic profile.');
       }
 
-      await ProfileService.instance.saveRelationshipPreferences(
-        RelationshipPreferences(
-          userId: userId,
-          relationshipIntention: _relationshipIntention,
-        ),
-      );
+      if (!isTeen) {
+        await ProfileService.instance.saveRelationshipPreferences(
+          RelationshipPreferences(
+            userId: userId,
+            relationshipIntention: _relationshipIntention,
+          ),
+        );
+      }
 
       final savedPublic = await DatabaseService.instance.updateUserProfile(
         fullName: fullName,
@@ -438,18 +433,23 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         } catch (_) {}
       }
 
-      // Best-effort save of unverified mobile number & intention without marking verified
       final rawPhone = _phoneCtrl.text.trim();
-      try {
-        await client
-            .from('profiles')
-            .update({
-              if (rawPhone.isNotEmpty) 'mobile_number': rawPhone,
-              if (rawPhone.isNotEmpty) 'mobile_verified': false,
-              'relationship_intention': _relationshipIntention,
-            })
-            .eq('id', userId);
-      } catch (_) {}
+      final contactUpdate = <String, dynamic>{
+        'mobile_number': rawPhone,
+        'mobile_verified': false,
+      };
+      if (!isTeen) {
+        contactUpdate['relationship_intention'] = _relationshipIntention;
+      }
+      final savedContact = await client
+          .from('profiles')
+          .update(contactUpdate)
+          .eq('id', userId)
+          .select('id')
+          .maybeSingle();
+      if (savedContact == null) {
+        throw StateError('Could not save your mobile number.');
+      }
 
       final submitted = await ProfileService.instance.submitProfile(userId);
       if (!submitted) {
@@ -463,7 +463,10 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      _showError('Setup could not be completed: $e');
+      final message = e is StateError
+          ? e.message.toString()
+          : 'An unexpected error occurred. Please try again.';
+      _showError('Setup could not be completed: $message');
     }
   }
 
@@ -622,11 +625,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
   ) {
     final isTeen = AdultEligibility.isTeen(_dob);
     final availableIntentions = isTeen
-        ? _intentions
-              .where(
-                (i) => i.title == 'Friendship' || i.title == 'Still Exploring',
-              )
-              .toList()
+        ? _intentions.where((i) => i.title == 'Friendship').toList()
         : _intentions;
     final dobText = _dob == null
         ? 'Select your Date of Birth (12+)'
@@ -851,7 +850,9 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Let\'s find someone who truly matches you. After entering VYOM, you can add your interests and personality answers at your own pace to get better matches.',
+                  isTeen
+                      ? 'Your profile helps you connect with friends and communities. You can add interests and personality details later.'
+                      : 'Let\'s find someone who truly matches you. After entering VYOM, you can add your interests and personality answers at your own pace to get better matches.',
                   style: AppTextStyles.bodySm(color: textCol),
                 ),
               ),

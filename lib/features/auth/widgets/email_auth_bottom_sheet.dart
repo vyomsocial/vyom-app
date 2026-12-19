@@ -54,15 +54,17 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate:
-          _selectedDob ?? AdultEligibility.latestAdultBirthDate(asOf: now),
+          _selectedDob ?? AdultEligibility.latestEligibleBirthDate(asOf: now),
       firstDate: DateTime(now.year - 120, 1, 1),
       lastDate: DateTime(now.year, now.month, now.day),
-      helpText: 'SELECT YOUR DATE OF BIRTH (18+)',
+      helpText: 'SELECT YOUR DATE OF BIRTH (12+)',
     );
     if (picked != null && mounted) {
       setState(() {
         _selectedDob = picked;
-        _errorMessage = AdultEligibility.isAdult(picked, asOf: now) ? null : 'VYOM is strictly 18+. You must be at least 18 years old to register.';
+        _errorMessage = AdultEligibility.isEligibleMember(picked, asOf: now)
+            ? null
+            : 'You must be at least 12 years old to create a VYOM account.';
       });
     }
   }
@@ -74,14 +76,14 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
       if (_selectedDob == null) {
         setState(() {
           _errorMessage =
-              'Please select your date of birth. VYOM is strictly 18+.';
+              'Please select your date of birth to verify 12+ eligibility.';
         });
         return;
       }
-      if (!AdultEligibility.isAdult(_selectedDob)) {
+      if (!AdultEligibility.isEligibleMember(_selectedDob)) {
         setState(() {
           _errorMessage =
-              'VYOM is strictly 18+. Users under 18 cannot create an account.';
+              'You must be at least 12 years old to create a VYOM account.';
         });
         return;
       }
@@ -104,27 +106,12 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
         if (!mounted) return;
 
         if (response.user != null) {
-          if (response.session != null && _selectedDob != null) {
-            final dobDate =
-                '${_selectedDob!.year.toString().padLeft(4, '0')}-${_selectedDob!.month.toString().padLeft(2, '0')}-${_selectedDob!.day.toString().padLeft(2, '0')}';
-            try {
-              await Supabase.instance.client.rpc(
-                'verify_my_adult_dob_v1',
-                params: {'p_dob': dobDate},
-              );
-            } catch (_) {
-              // Fallback for environments where verify_my_adult_dob_v1 is pending deployment.
-              try {
-                await Supabase.instance.client.from('user_profiles').upsert({
-                  'user_id': response.user!.id,
-                  'date_of_birth_private': DateTime.utc(
-                    _selectedDob!.year,
-                    _selectedDob!.month,
-                    _selectedDob!.day,
-                  ).toIso8601String(),
-                }, onConflict: 'user_id');
-              } catch (_) {}
-            }
+          if (response.session != null &&
+              _selectedDob != null &&
+              AdultEligibility.isAdult(_selectedDob)) {
+            await DatabaseService.instance.verifyAgeEligibility(
+              dateOfBirth: _selectedDob!,
+            );
           }
           if (!mounted) return;
           if (response.session == null) {
@@ -191,6 +178,11 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
       if (!mounted) return;
       setState(() {
         _errorMessage = _friendlyAuthError(e);
+      });
+    } on StateError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e.message.toString();
       });
     } catch (_) {
       if (!mounted) return;
@@ -496,7 +488,7 @@ class _EmailAuthBottomSheetState extends State<EmailAuthBottomSheet> {
                   borderRadius: AppDimensions.roundedDefault,
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Date of Birth (18+ Required)',
+                      labelText: 'Date of Birth (12+ Required)',
                       prefixIcon: const Icon(Icons.cake_outlined, size: 20),
                       filled: true,
                       fillColor: Theme.of(context)

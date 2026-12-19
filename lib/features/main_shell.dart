@@ -358,9 +358,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshUnreadCount() async {
-    final count = await DatabaseService.instance.fetchUnreadMessagesCount();
-    if (mounted && count != _unreadChatsCount) {
-      setState(() => _unreadChatsCount = count);
+    try {
+      final count = await DatabaseService.instance.fetchUnreadMessagesCount();
+      if (mounted && count != _unreadChatsCount) {
+        setState(() => _unreadChatsCount = count);
+      }
+    } catch (error) {
+      debugPrint('Unread chat count refresh failed (${error.runtimeType}).');
     }
   }
 
@@ -510,7 +514,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     switch (index) {
       case 0:
-        return const DiscoverScreen();
+        return const AdultOnlyRouteGate(
+          requireAdultOnly: true,
+          child: DiscoverScreen(),
+        );
       case 1:
         return ExploreScreen(isTabActive: _currentIndex == 1);
       case 2:

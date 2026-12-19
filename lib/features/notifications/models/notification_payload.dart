@@ -164,7 +164,7 @@ class NotificationPayload {
     NotificationDestination.supportTicket => RouteNames.helpCenter,
     NotificationDestination.virtualDate => RouteNames.virtualDateHome,
     NotificationDestination.trustCenter => RouteNames.trustCenter,
-    NotificationDestination.discover => RouteNames.discover,
+    NotificationDestination.discover => RouteNames.explore,
   };
 
   static String? _nonEmpty(Object? value) {

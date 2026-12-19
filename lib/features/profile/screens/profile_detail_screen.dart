@@ -54,6 +54,7 @@ class ProfileDetailScreen extends StatefulWidget {
 
 class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   bool _isLiked = false;
+  bool _canUseDating = false;
   bool _isFollowing = false;
   bool _isConnected = false;
   bool _isPrivateLocked = false;
@@ -115,6 +116,12 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       _galleryPhotos = [initialImg];
     }
     _loadUserContent();
+    _loadDatingEligibility();
+  }
+
+  Future<void> _loadDatingEligibility() async {
+    final canUseDating = await DatabaseService.instance.isAdultAccount();
+    if (mounted) setState(() => _canUseDating = canUseDating);
   }
 
   @override
@@ -1217,7 +1224,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                                   ),
                                 ),
                               ),
-                            if (!_isPrivateLocked) ...[
+                            if (!_isPrivateLocked && _canUseDating) ...[
                               const SizedBox(width: 6),
                               SizedBox(
                                 height: 38,
@@ -1255,13 +1262,26 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                                         ? AppColors.primary
                                         : ThemeController.accentColor(context),
                                   ),
-                                  onPressed: () {
-                                    setState(() => _isLiked = !_isLiked);
-                                    if (_isLiked) {
-                                      DatabaseService.instance.recordSwipe(
-                                        targetId: p.id,
-                                        action: 'like',
-                                      );
+                                  onPressed: () async {
+                                    if (_isLiked) return;
+                                    final success = await DatabaseService
+                                        .instance
+                                        .recordSwipe(
+                                          targetId: p.id,
+                                          action: 'like',
+                                        );
+                                    if (!mounted) return;
+                                    if (success) {
+                                      setState(() => _isLiked = true);
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Could not send this like. Please try again.',
+                                              ),
+                                            ),
+                                          );
                                     }
                                   },
                                 ),
@@ -2007,7 +2027,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   MapEntry('Archetype', clean(p.archetype)!),
                 if (clean(personality?.energyType) != null)
                   MapEntry('Energy', clean(personality?.energyType)!),
-                if (clean(relationship?.relationshipIntention) != null)
+                if (_canUseDating &&
+                    clean(relationship?.relationshipIntention) != null)
                   MapEntry(
                     'Looking for',
                     clean(relationship?.relationshipIntention)!,

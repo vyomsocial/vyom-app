@@ -7,6 +7,7 @@ import '../../../core/constants/asset_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/adult_eligibility.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
 import '../data/onboarding_data.dart';
 import '../widgets/onboarding_scaffold.dart';
@@ -98,6 +99,7 @@ class Step16PreviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
+    final canShowDatingPreferences = AdultEligibility.isAdult(d?.dateOfBirth);
     final displayName = d?.displayName ?? 'Maya Lin';
     final age = d?.age ?? 27;
     final city = d?.city ?? 'London';
@@ -316,26 +318,35 @@ class Step16PreviewScreen extends StatelessWidget {
             ),
           ),
 
-          // Relationship Preferences
-          _buildSectionCard(
-            title: 'Relationship Intention & Filters',
-            isPublic: false,
-            onEdit: () => onEditStep?.call(8),
-            content: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Looking for: ${d?.relationshipIntention ?? "Long-term Relationship"}',
-                ),
-                Text(
-                  'Age range: ${d?.preferredAgeMin ?? 21} - ${d?.preferredAgeMax ?? 35} yrs',
-                ),
-                Text(
-                  'Distance bound: Up to ${d?.preferredDistanceKm ?? 50} km',
-                ),
-              ],
+          if (!canShowDatingPreferences)
+            _buildSectionCard(
+              title: 'Social Preferences',
+              isPublic: false,
+              onEdit: () => onEditStep?.call(9),
+              content: const Text(
+                'Teen Mode includes age-appropriate social discovery only.',
+              ),
+            )
+          else
+            _buildSectionCard(
+              title: 'Relationship Intention & Filters',
+              isPublic: false,
+              onEdit: () => onEditStep?.call(8),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Looking for: ${d?.relationshipIntention ?? "Long-term Relationship"}',
+                  ),
+                  Text(
+                    'Age range: ${d?.preferredAgeMin ?? 21} - ${d?.preferredAgeMax ?? 35} yrs',
+                  ),
+                  Text(
+                    'Distance bound: Up to ${d?.preferredDistanceKm ?? 50} km',
+                  ),
+                ],
+              ),
             ),
-          ),
 
           // Profile Prompts
           if (d?.prompts.isNotEmpty == true)

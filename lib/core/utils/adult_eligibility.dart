@@ -6,6 +6,8 @@
 /// trusted as proof.
 enum VyomAgeTier { under12, teen12To17, adult18Plus }
 
+enum GuardianConsentState { pending, verified, declined, unavailable }
+
 abstract final class AdultEligibility {
   static const int minEligibleAge = 12;
   static const int adultAge = 18;
@@ -53,6 +55,19 @@ abstract final class AdultEligibility {
   /// True only for adult accounts (18+) eligible for dating/romantic features.
   static bool isAdult(DateTime? dateOfBirth, {DateTime? asOf}) =>
       (ageOn(dateOfBirth, asOf: asOf) ?? 0) >= adultAge;
+
+  static GuardianConsentState guardianConsentState(String? status) {
+    switch (status?.trim().toLowerCase()) {
+      case 'pending_verification':
+        return GuardianConsentState.pending;
+      case 'verified':
+        return GuardianConsentState.verified;
+      case 'declined':
+        return GuardianConsentState.declined;
+      default:
+        return GuardianConsentState.unavailable;
+    }
+  }
 
   /// Latest selectable birth date that is at least 12 on [asOf].
   static DateTime latestEligibleBirthDate({DateTime? asOf}) {

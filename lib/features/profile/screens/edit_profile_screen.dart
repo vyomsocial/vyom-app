@@ -29,6 +29,7 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _isAdultEligible = false;
   CompleteUserProfile? _completeProfile;
 
   // Section keys for optional auto-scroll from initialTabIndex
@@ -193,8 +194,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _avatarUrl = (legacy['avatar_urls'] as List).first.toString();
       }
     }
+    final isAdultEligible = await DatabaseService.instance.isAdultAccount();
     if (!mounted) return;
-    setState(() => _isLoading = false);
+    setState(() {
+      _isAdultEligible = isAdultEligible;
+      _isLoading = false;
+    });
 
     // Smoothly scroll to the requested section when opened from a section Edit button
     final targetIdx = widget.initialTabIndex.clamp(0, _sectionKeys.length - 1);
@@ -338,12 +343,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final cached = ProfileService.instance.cachedProfile;
     final parsedAge =
         int.tryParse(_ageController.text.trim()) ?? cached?.userProfile?.age;
-    if (parsedAge == null || parsedAge < 18 || parsedAge > 99) {
+    if (parsedAge == null || parsedAge < 12) {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppColors.error,
-          content: Text('Enter a valid age between 18 and 99.'),
+          content: Text('A verified profile must be at least 12 years old.'),
         ),
       );
       return;
@@ -395,14 +400,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       // 4. Relationship / Dating Preferences
-      final updatedRel =
-          (cached?.relationshipPreferences ??
-                  RelationshipPreferences(userId: userId))
-              .copyWith(relationshipIntention: _relationshipIntention);
-      if (!await ProfileService.instance.saveRelationshipPreferences(
-        updatedRel,
-      )) {
-        throw StateError('Could not save your relationship preferences.');
+      if (_isAdultEligible) {
+        final updatedRel =
+            (cached?.relationshipPreferences ??
+                    RelationshipPreferences(userId: userId))
+                .copyWith(relationshipIntention: _relationshipIntention);
+        if (!await ProfileService.instance.saveRelationshipPreferences(
+          updatedRel,
+        )) {
+          throw StateError('Could not save your relationship preferences.');
+        }
       }
 
       // 5. Visibility
@@ -907,8 +914,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 14),
                       VyomTextField(
                         controller: _ageController,
-                        label: 'Age (18+)',
+                        label: 'Age (verified)',
                         keyboardType: TextInputType.number,
+                        enabled: false,
                       ),
                       const SizedBox(height: 14),
                       VyomTextField(
@@ -1086,41 +1094,42 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
 
-                // 5. DATING PREFERENCES
-                _buildVerticalSection(
-                  sectionKey: _sectionKeys[4],
-                  stepNumber: 5,
-                  title: 'Dating Preferences',
-                  subtitle: 'Relationship intention',
-                  icon: Icons.volunteer_activism_outlined,
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children:
-                        [
-                          'Long-term Relationship',
-                          'Marriage-oriented Connection',
-                          'Serious Dating',
-                          'Casual Dating',
-                          'Friendship First',
-                        ].map((intent) {
-                          final isSel = _relationshipIntention == intent;
-                          return ChoiceChip(
-                            label: Text(intent),
-                            selected: isSel,
-                            selectedColor: AppColors.primary,
-                            labelStyle: TextStyle(
-                              color: isSel
-                                  ? Colors.white
-                                  : ThemeController.textColor(context),
-                            ),
-                            onSelected: (s) => setState(
-                              () => _relationshipIntention = s ? intent : null,
-                            ),
-                          );
-                        }).toList(),
+                if (_isAdultEligible)
+                  _buildVerticalSection(
+                    sectionKey: _sectionKeys[4],
+                    stepNumber: 5,
+                    title: 'Dating Preferences',
+                    subtitle: 'Relationship intention',
+                    icon: Icons.volunteer_activism_outlined,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children:
+                          [
+                            'Long-term Relationship',
+                            'Marriage-oriented Connection',
+                            'Serious Dating',
+                            'Casual Dating',
+                            'Friendship First',
+                          ].map((intent) {
+                            final isSel = _relationshipIntention == intent;
+                            return ChoiceChip(
+                              label: Text(intent),
+                              selected: isSel,
+                              selectedColor: AppColors.primary,
+                              labelStyle: TextStyle(
+                                color: isSel
+                                    ? Colors.white
+                                    : ThemeController.textColor(context),
+                              ),
+                              onSelected: (s) => setState(
+                                () =>
+                                    _relationshipIntention = s ? intent : null,
+                              ),
+                            );
+                          }).toList(),
+                    ),
                   ),
-                ),
 
                 // 6. VISIBILITY & PRIVACY
                 _buildVerticalSection(

@@ -96,6 +96,10 @@ abstract class AppRoutes {
   @visibleForTesting
   static bool? testAdultEligibilityOverride;
 
+  @visibleForTesting
+  static bool requiresAdultOnlyRoute(String? name) =>
+      _adultOnlyDatingRoutes.contains(name);
+
   static const Set<String> _publicRoutes = {
     RouteNames.initial,
     RouteNames.splash,
@@ -109,9 +113,29 @@ abstract class AppRoutes {
   // These routes are needed to establish eligibility or reach safety/help
   // information. Every dating/social feature route is gated below.
   static const Set<String> _adultOnlyDatingRoutes = {
+    RouteNames.discover,
+    RouteNames.subscriptions,
+    RouteNames.subscriptionTiers,
+    RouteNames.chemistryQuiz,
+    RouteNames.synastryHeatmap,
+    RouteNames.callHistory,
+    RouteNames.voiceCall,
+    RouteNames.videoCall,
+    RouteNames.discreetExit,
     RouteNames.voicePersonality,
+    RouteNames.vipEvents,
+    RouteNames.dateConfirmation,
+    RouteNames.dateVault,
+    RouteNames.dateDebrief,
+    RouteNames.liveDateMode,
+    RouteNames.postDateDebrief,
+    RouteNames.aiRecommended,
+    RouteNames.matchComparison,
+    RouteNames.soulmatchPreferences,
     RouteNames.blindMatch,
     RouteNames.secretCrush,
+    RouteNames.travelMode,
+    RouteNames.travelWishlist,
     RouteNames.speedDating,
     RouteNames.doubleDate,
     RouteNames.datePlanner,
@@ -122,6 +146,12 @@ abstract class AppRoutes {
     RouteNames.questionBeforeLike,
     RouteNames.virtualDateHome,
     RouteNames.sharedDreams,
+    RouteNames.dateJournal,
+    RouteNames.loveLanguages,
+    RouteNames.concierge,
+    RouteNames.experiencesHub,
+    RouteNames.advancedMatchInsights,
+    RouteNames.privateDiscoveryMode,
   };
 
   static const Set<String> _adultGateExemptRoutes = {
@@ -610,7 +640,7 @@ abstract class AppRoutes {
         testAuthOverride ?? AuthService.instance.isAuthenticated;
     final requiresAdultEligibility =
         isAuthenticated && !_adultGateExemptRoutes.contains(settings.name);
-    final requiresAdultOnly = _adultOnlyDatingRoutes.contains(settings.name);
+    final requiresAdultOnly = requiresAdultOnlyRoute(settings.name);
     return MaterialPageRoute(
       builder: (_) => requiresAdultEligibility
           ? AdultOnlyRouteGate(

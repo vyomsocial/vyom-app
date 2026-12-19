@@ -694,7 +694,7 @@ class _CircleAdminSheetState extends State<_CircleAdminSheet>
                                           SnackBar(
                                             content: Text(
                                               ok
-                                                  ? 'Invited ${p.name}!'
+                                                  ? 'Invite created for ${p.name}. They may not receive an alert yet.'
                                                   : 'Could not invite ${p.name}.',
                                             ),
                                           ),

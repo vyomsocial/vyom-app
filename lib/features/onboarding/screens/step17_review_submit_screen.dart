@@ -49,18 +49,19 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
     final d = widget.data;
     if (d == null) return 0.5;
 
-    int total = 10;
+    final isTeen = AdultEligibility.isTeen(d.dateOfBirth);
+    final total = isTeen ? 9 : 10;
     int earned = 0;
 
     if (d.displayName?.isNotEmpty == true) earned++;
-    if (d.age != null && d.age! >= 18) earned++;
+    if (d.age != null && d.age! >= AdultEligibility.minEligibleAge) earned++;
     if (d.city?.isNotEmpty == true) earned++;
     if (d.bio?.isNotEmpty == true || d.shortBio?.isNotEmpty == true) earned++;
     if (d.energyType != null) earned++;
     if (d.interests.length >= 3) earned++;
     if (d.photos.isNotEmpty) earned++;
     if (d.prompts.length >= 2) earned++;
-    if (d.relationshipIntention != null) earned++;
+    if (!isTeen && d.relationshipIntention != null) earned++;
     if (d.consentTerms && d.consentPrivacy) earned++;
 
     return earned / total;
@@ -73,9 +74,10 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
   }
 
   Future<void> _persistProfile({required bool markComplete}) async {
-    if (!AdultEligibility.isAdult(widget.data?.dateOfBirth)) {
+    final d = widget.data;
+    if (d == null || !AdultEligibility.isEligibleMember(d.dateOfBirth)) {
       setState(() {
-        _errorMessage = 'VYOM is for adults 18 and older. Complete the age check to continue.';
+        _errorMessage = 'VYOM requires a verified age of at least 12.';
       });
       return;
     }
@@ -85,10 +87,14 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       _errorMessage = null;
     });
 
-    final d = widget.data;
     final userId = ProfileService.instance.currentUserId;
 
     try {
+      await DatabaseService.instance.verifyAgeEligibility(
+        dateOfBirth: d.dateOfBirth!,
+        parentGuardianEmail: d.parentGuardianEmail,
+      );
+      final isTeen = AdultEligibility.isTeen(d.dateOfBirth);
       // 1. UserProfile
       final userProfile = UserProfile(
         userId: userId,
@@ -175,39 +181,42 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       );
 
       // 5. Relationship Preferences
-      final relPrefs = RelationshipPreferences(
-        userId: userId,
-        relationshipIntention: d?.relationshipIntention,
-        preferredAgeMin: d?.preferredAgeMin ?? 21,
-        preferredAgeMax: d?.preferredAgeMax ?? 35,
-        preferredDistanceKm: d?.preferredDistanceKm ?? 50,
-        preferredGenders: d?.preferredGenders ?? [],
-        relationshipPace: d?.relationshipPace,
-        communicationPreference: d?.communicationPreference,
-        idealFirstDate: d?.idealFirstDate,
-        relationshipValues: d?.relationshipValues ?? [],
-        partnerQualities: d?.partnerQualities ?? [],
-        dealBreakers: d?.dealBreakers ?? [],
-        futureGoals: d?.futureGoals,
-      );
-      _requireSaved(
-        await ProfileService.instance.saveRelationshipPreferences(relPrefs),
-        'your relationship preferences',
-      );
+      if (!isTeen) {
+        final relPrefs = RelationshipPreferences(
+          userId: userId,
+          relationshipIntention: d.relationshipIntention,
+          preferredAgeMin: d.preferredAgeMin,
+          preferredAgeMax: d.preferredAgeMax,
+          preferredDistanceKm: d.preferredDistanceKm,
+          preferredGenders: d.preferredGenders,
+          relationshipPace: d.relationshipPace,
+          communicationPreference: d.communicationPreference,
+          idealFirstDate: d.idealFirstDate,
+          relationshipValues: d.relationshipValues,
+          partnerQualities: d.partnerQualities,
+          dealBreakers: d.dealBreakers,
+          futureGoals: d.futureGoals,
+        );
+        _requireSaved(
+          await ProfileService.instance.saveRelationshipPreferences(relPrefs),
+          'your relationship preferences',
+        );
+      }
 
       // 6. Social Preferences
       final socialPrefs = SocialPreferences(
         userId: userId,
         friendshipEnabled: d?.friendshipEnabled ?? false,
-        datingEnabled: d?.datingEnabled ?? false,
-        travelCompanionEnabled: d?.travelCompanionEnabled ?? false,
-        activityPartnerEnabled: d?.activityPartnerEnabled ?? false,
-        creativeCollabEnabled: d?.creativeCollabEnabled ?? false,
-        networkingEnabled: d?.networkingEnabled ?? false,
-        localCirclesEnabled: d?.localCirclesEnabled ?? false,
-        communityEnabled: d?.communityEnabled ?? false,
-        eventParticipation: d?.eventParticipation ?? false,
-        sharedInterestConnections: d?.sharedInterestConnections ?? false,
+        datingEnabled: !isTeen && (d?.datingEnabled ?? false),
+        travelCompanionEnabled: !isTeen && (d?.travelCompanionEnabled ?? false),
+        activityPartnerEnabled: !isTeen && (d?.activityPartnerEnabled ?? false),
+        creativeCollabEnabled: !isTeen && (d?.creativeCollabEnabled ?? false),
+        networkingEnabled: !isTeen && (d?.networkingEnabled ?? false),
+        localCirclesEnabled: !isTeen && (d?.localCirclesEnabled ?? false),
+        communityEnabled: isTeen || (d?.communityEnabled ?? false),
+        eventParticipation: !isTeen && (d?.eventParticipation ?? false),
+        sharedInterestConnections:
+            !isTeen && (d?.sharedInterestConnections ?? false),
       );
       _requireSaved(
         await ProfileService.instance.saveSocialPreferences(socialPrefs),
@@ -430,8 +439,9 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
   Widget build(BuildContext context) {
     final d = widget.data;
     final completion = _computeCompletion();
+    final isTeen = AdultEligibility.isTeen(d?.dateOfBirth);
     final hasAccount = d?.displayName?.isNotEmpty == true;
-    final hasAge = d?.age != null && d!.age! >= 18;
+    final hasAge = d?.age != null && d!.age! >= AdultEligibility.minEligibleAge;
     final hasBio =
         d?.bio?.isNotEmpty == true || d?.shortBio?.isNotEmpty == true;
     final hasInterests = (d?.interests.length ?? 0) >= 3;
@@ -536,7 +546,7 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
             child: Column(
               children: [
                 _buildCheckItem('Account & Display Name *', hasAccount, 1),
-                _buildCheckItem('Age Verification (18+) *', hasAge, 2),
+                _buildCheckItem('Age Verification (12+) *', hasAge, 2),
                 _buildCheckItem(
                   'Personal Details & Headline',
                   d?.headline?.isNotEmpty == true,
@@ -555,13 +565,17 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
                   7,
                 ),
                 _buildCheckItem(
-                  'Relationship Intention',
-                  d?.relationshipIntention != null,
+                  isTeen
+                      ? 'Dating preferences (adult-only)'
+                      : 'Relationship Intention',
+                  isTeen || d?.relationshipIntention != null,
                   8,
                 ),
                 _buildCheckItem(
                   'Social Discovery Modes',
-                  d?.friendshipEnabled == true || d?.datingEnabled == true,
+                  d?.friendshipEnabled == true ||
+                      d?.communityEnabled == true ||
+                      (!isTeen && d?.datingEnabled == true),
                   9,
                 ),
                 _buildCheckItem('Profile Photos & Gallery', hasPhotos, 11),

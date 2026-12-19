@@ -31,6 +31,7 @@ class _Step02AgeEligibilityScreenState
     extends State<Step02AgeEligibilityScreen> {
   DateTime? _selectedDob;
   bool _isEligible = true;
+  final TextEditingController _parentEmailController = TextEditingController();
 
   bool get _savedDobIsIneligible =>
       widget.data?.dateOfBirth != null &&
@@ -40,7 +41,14 @@ class _Step02AgeEligibilityScreenState
   void initState() {
     super.initState();
     _selectedDob = widget.data?.dateOfBirth;
+    _parentEmailController.text = widget.data?.parentGuardianEmail ?? '';
     _isEligible = AdultEligibility.isEligibleMember(_selectedDob);
+  }
+
+  @override
+  void dispose() {
+    _parentEmailController.dispose();
+    super.dispose();
   }
 
   int? get _age {
@@ -79,7 +87,24 @@ class _Step02AgeEligibilityScreenState
 
   void _onNext() {
     if (AdultEligibility.isEligibleMember(_selectedDob)) {
-      widget.data?.setStepData(2, {'dateOfBirth': _selectedDob});
+      final parentEmail = _parentEmailController.text.trim();
+      if (AdultEligibility.isTeen(_selectedDob) &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Enter a valid parent or guardian email to continue.',
+            ),
+          ),
+        );
+        return;
+      }
+      widget.data?.setStepData(2, {
+        'dateOfBirth': _selectedDob,
+        'parentGuardianEmail': AdultEligibility.isTeen(_selectedDob)
+            ? parentEmail
+            : null,
+      });
       if (widget.onNext != null) {
         widget.onNext!();
       } else {
@@ -178,6 +203,19 @@ class _Step02AgeEligibilityScreenState
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+
+          if (AdultEligibility.isTeen(_selectedDob)) ...[
+            const SizedBox(height: AppDimensions.spaceMd),
+            TextField(
+              controller: _parentEmailController,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(
+                labelText: 'Parent or guardian email',
+                helperText: 'Consent remains pending until verified by VYOM. Entering an email does not grant consent.',
               ),
             ),
           ],

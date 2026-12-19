@@ -10,7 +10,7 @@
 
 ## 1. Keystore & Signing (Play App Signing)
 
-- Your `.aab` (`app-release.aab`) is **already signed** using `android/key.properties` (`isMinifyEnabled = true`, `isShrinkResources = true` in `android/app/build.gradle.kts`).
+- Release signing is conditional: `android/app/build.gradle.kts` only applies the release keystore when `android/key.properties` contains a complete signing configuration and the referenced keystore exists. Do not claim an AAB is signed until a release bundle is built and its signature is verified.
 - **Google Play App Signing:** When uploading `.aab` for the first time on Google Play Console, enable **Play App Signing** (recommended by Google). Google manages the final app signing key, and your local `.jks` keystore acts as your **Upload Key**.
 - **Important:** Keep a secure offline backup of your `.jks` keystore file and `android/key.properties`. If you lose your upload key, you cannot upload updates without requesting an upload key reset from Google Play Support.
 - **Version Code Rule:** Every new `.aab` upload to Play Console must have a strictly higher `versionCode` in `pubspec.yaml` (`version: 1.0.3+4` -> `+5`, `+6`, etc.).
@@ -41,11 +41,12 @@ What's new in VYOM 1.0.3:
   > VYOM helps you discover meaningful connections, interest-based community circles, and authentic moments.
   >
   > **Key Features:**
-  > - **AI Personality Matching:** Discover compatible people based on shared interests, energy type, love languages, and relationship intentions.
+  > - **Age-Appropriate Social Features:** Users aged 12–17 can use safeguarded social profiles, Explore, Communities, and social chat. Dating and matchmaking are restricted to users aged 18 and older.
+  > - **AI Personality Matching:** Adults can discover compatible people based on shared interests, energy type, love languages, and relationship intentions.
   > - **Vibe Short Videos:** Share up to 1-minute HD Vibe moments and explore creators tailored to your interests.
   > - **Community Circles & Events:** Join interest circles, RSVP to curated mixers and events, and discover nearby places.
-  > - **Private Chat & Calls:** Message and connect via 1-on-1 audio/video calls with full block, mute, and report controls.
-  > - **Safety & Age Safeguards:** Dedicated Teen Mode (12–17) protections with parental consent and strict 18+ adult dating isolation.
+  > - **Private Chat:** Connect with age-appropriate social chat and block, mute, and report controls. Calling is limited to age-eligible adult experiences.
+  > - **Safety & Age Safeguards:** Users under 12 cannot create a profile. Teen Mode (12–17) is isolated from adult discovery and dating.
 
 ---
 
@@ -70,6 +71,8 @@ What's new in VYOM 1.0.3:
 - **Messages & User Content:** In-app chats, posts, comments, reports
 - **App Activity & Device IDs:** Push notification tokens (FCM) for calls and messages
 - **Security Practices:** Encrypted in transit (HTTPS/TLS); users can delete their account in-app (`Settings → Delete Account`) or via `https://www.vyomsocial.com/delete-account.html`.
+
+The list above is an implementation inventory, not a completed Google Play Data Safety declaration. Before submission, verify data collection, sharing, purpose, retention, and deletion for every enabled SDK, backend, and user flow against current production behavior; do not infer "not shared" from the manifest or this guide.
 
 ### Android Permissions Justification
 - `CAMERA`, `RECORD_AUDIO`, `FOREGROUND_SERVICE_CAMERA`, `FOREGROUND_SERVICE_MICROPHONE`: 1-on-1 audio/video calls, Vibe video recording, and selfie verification.

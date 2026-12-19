@@ -645,6 +645,17 @@ class _CommunityFeedSectionState extends State<CommunityFeedSection> {
                 style: AppTextStyles.caption(color: AppColors.secondaryText),
               ),
             ),
+          if (post.pollResultsError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                post.pollResultsError!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12,
+                ),
+              ),
+            ),
         ],
       ),
     );

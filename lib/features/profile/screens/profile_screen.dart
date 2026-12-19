@@ -43,6 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   CompleteUserProfile? _completeProfile;
   Map<String, dynamic>? _legacyProfile;
   bool _isLoading = true;
+  bool _isAdultEligible = false;
   int _followersCount = 0;
   int _followingCount = 0;
   bool _followersUnavailable = false;
@@ -142,6 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final savedPosts = results[4] as List<Map<String, dynamic>>;
       final prefs = results[5] as SharedPreferences;
       final highlights = results[6] as List<Map<String, dynamic>>;
+      final isAdultEligible = await DatabaseService.instance.isAdultAccount();
 
       String? savedCover;
       final key = 'vyom_cover_url_${myId ?? 'guest'}';
@@ -170,6 +172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _myPosts = myPosts;
           _savedPosts = savedPosts;
           _highlights = highlights;
+          _isAdultEligible = isAdultEligible;
           _isLoading = false;
         });
         // Fire AI profile quality evaluation after profile is loaded
@@ -1961,40 +1964,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
 
-                    // SECTION 6: DATING & RELATIONSHIP PREFERENCES (Private)
-                    _buildSection(
-                      title: 'Dating Preferences',
-                      icon: Icons.favorite_border_rounded,
-                      isPrivate: true,
-                      onEdit: () => _navigateToEdit(5),
-                      child: Column(
-                        children: [
-                          _buildInfoRow(
-                            'Looking for',
-                            relationship?.relationshipIntention ??
-                                'Long-term Relationship',
-                          ),
-                          _buildInfoRow(
-                            'Age Range',
-                            '${relationship?.preferredAgeMin ?? 21} – ${relationship?.preferredAgeMax ?? 35} yrs',
-                          ),
-                          _buildInfoRow(
-                            'Max Distance',
-                            '${relationship?.preferredDistanceKm ?? 50} km',
-                          ),
-                          if (relationship?.relationshipPace != null)
+                    if (_isAdultEligible)
+                      _buildSection(
+                        title: 'Dating Preferences',
+                        icon: Icons.favorite_border_rounded,
+                        isPrivate: true,
+                        onEdit: () => _navigateToEdit(5),
+                        child: Column(
+                          children: [
                             _buildInfoRow(
-                              'Pace',
-                              relationship!.relationshipPace,
+                              'Looking for',
+                              relationship?.relationshipIntention ??
+                                  'Long-term Relationship',
                             ),
-                          if (relationship?.idealFirstDate != null)
                             _buildInfoRow(
-                              'Ideal Date',
-                              relationship!.idealFirstDate,
+                              'Age Range',
+                              '${relationship?.preferredAgeMin ?? 21} – ${relationship?.preferredAgeMax ?? 35} yrs',
                             ),
-                        ],
+                            _buildInfoRow(
+                              'Max Distance',
+                              '${relationship?.preferredDistanceKm ?? 50} km',
+                            ),
+                            if (relationship?.relationshipPace != null)
+                              _buildInfoRow(
+                                'Pace',
+                                relationship!.relationshipPace,
+                              ),
+                            if (relationship?.idealFirstDate != null)
+                              _buildInfoRow(
+                                'Ideal Date',
+                                relationship!.idealFirstDate,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
 
                     // SECTION 7: SOCIAL DISCOVERY MODES
                     if (social != null)
@@ -2008,7 +2011,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             if (social.friendshipEnabled)
                               const Chip(label: Text('🤝 Friendship')),
-                            if (social.datingEnabled)
+                            if (_isAdultEligible && social.datingEnabled)
                               const Chip(label: Text('💑 Dating')),
                             if (social.travelCompanionEnabled)
                               const Chip(label: Text('✈️ Travel')),

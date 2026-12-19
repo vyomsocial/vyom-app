@@ -32,6 +32,7 @@ class CommunityFeedPostModel {
   bool isBookmarked;
   bool canVote;
   bool showPollResults;
+  final String? pollResultsError;
   final List<PollOption>? pollOptions;
   int? userVotedIndex;
 
@@ -57,6 +58,7 @@ class CommunityFeedPostModel {
     this.isBookmarked = false,
     this.canVote = true,
     this.showPollResults = false,
+    this.pollResultsError,
     this.pollOptions,
     this.userVotedIndex,
   });
@@ -103,6 +105,7 @@ class CommunityFeedPostModel {
       userVotedIndex: (row['user_voted_index'] as num?)?.toInt(),
       canVote: row['poll_id'] == null || row['can_vote'] == true,
       showPollResults: row['show_poll_results'] == true,
+      pollResultsError: row['poll_results_error']?.toString(),
       mediaUrl:
           row['media_object_key']?.toString() ?? row['media_url']?.toString(),
       mediaType: mediaType,
@@ -141,6 +144,7 @@ class CommunityFeedPostModel {
     bool? isBookmarked,
     bool? canVote,
     bool? showPollResults,
+    String? pollResultsError,
     List<PollOption>? pollOptions,
     int? userVotedIndex,
   }) {
@@ -164,6 +168,7 @@ class CommunityFeedPostModel {
       isBookmarked: isBookmarked ?? this.isBookmarked,
       canVote: canVote ?? this.canVote,
       showPollResults: showPollResults ?? this.showPollResults,
+      pollResultsError: pollResultsError ?? this.pollResultsError,
       pollOptions: pollOptions ?? this.pollOptions,
       userVotedIndex: userVotedIndex ?? this.userVotedIndex,
     );

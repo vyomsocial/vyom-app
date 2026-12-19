@@ -694,8 +694,8 @@ class _FaqAccordionSection extends StatelessWidget {
       a: 'All creator profiles, followers, and posts are unified as first-class VYOM accounts and can be claimed after identity verification.',
     ),
     (
-      q: 'Why does VYOM require 18+ age verification?',
-      a: 'VYOM includes social discovery, dating, messaging, and calling. Users under 18 are strictly restricted to protect minors.',
+      q: 'How does VYOM age eligibility work?',
+      a: 'Users under 12 cannot create a VYOM profile. Ages 12–17 can use safeguarded social features, while dating, matchmaking, and dating calls are restricted to adults aged 18 and older.',
     ),
     (
       q: 'How do I report abuse or block someone?',

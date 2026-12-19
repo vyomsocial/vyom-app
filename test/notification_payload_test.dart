@@ -176,10 +176,10 @@ void main() {
 
       expect(missingActor.actorId, isNull);
       expect(missingActor.destination, NotificationDestination.profile);
-      expect(missingActor.fallbackRoute, RouteNames.aiRecommended);
+      expect(missingActor.fallbackRoute, RouteNames.explore);
       expect(invalidActor.actorId, 'not-a-user-id');
       expect(invalidActor.destination, NotificationDestination.profile);
-      expect(invalidActor.fallbackRoute, RouteNames.aiRecommended);
+      expect(invalidActor.fallbackRoute, RouteNames.explore);
       expect(missingEntity.entityId, isNull);
       expect(missingEntity.destination, NotificationDestination.post);
       expect(missingEntity.fallbackRoute, RouteNames.community);

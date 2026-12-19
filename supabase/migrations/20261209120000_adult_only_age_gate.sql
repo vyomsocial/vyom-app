@@ -409,11 +409,11 @@ CREATE POLICY community_messages_adult_access_guard_v1
   ON public.community_messages AS RESTRICTIVE FOR ALL TO authenticated
   USING (
     private.vyom_current_user_is_adult_v1()
-    AND private.vyom_user_is_adult_v1(user_id)
+    AND private.vyom_user_is_adult_v1(sender_id)
   )
   WITH CHECK (
     private.vyom_current_user_is_adult_v1()
-    AND private.vyom_user_is_adult_v1(user_id)
+    AND private.vyom_user_is_adult_v1(sender_id)
   );
 
 DO $$
