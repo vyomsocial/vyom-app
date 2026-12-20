@@ -16,15 +16,17 @@ VALUES
    '{}'::jsonb, '{}'::jsonb, now(), now())
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.user_profiles (user_id, date_of_birth_private)
+INSERT INTO public.user_profiles (user_id, date_of_birth_private, age_verification_status)
 VALUES
   (
     '00000000-0000-0000-0000-000000000991',
-    ((CURRENT_DATE - INTERVAL '30 years')::date::timestamp AT TIME ZONE 'UTC')
+    ((CURRENT_DATE - INTERVAL '30 years')::date::timestamp AT TIME ZONE 'UTC'),
+    'age_verified'
   ),
   (
     '00000000-0000-0000-0000-000000000992',
-    ((CURRENT_DATE - INTERVAL '16 years')::date::timestamp AT TIME ZONE 'UTC')
+    ((CURRENT_DATE - INTERVAL '16 years')::date::timestamp AT TIME ZONE 'UTC'),
+    'age_restricted'
   )
 ON CONFLICT (user_id) DO NOTHING;
 

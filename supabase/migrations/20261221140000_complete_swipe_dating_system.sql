@@ -113,8 +113,8 @@ BEGIN
     RAISE EXCEPTION 'Profile is unavailable' USING ERRCODE = 'P0002';
   END IF;
 
-  v_a := pg_catalog.least(v_user_id, p_target_id);
-  v_b := pg_catalog.greatest(v_user_id, p_target_id);
+  v_a := LEAST(v_user_id, p_target_id);
+  v_b := GREATEST(v_user_id, p_target_id);
 
   -- Serialize concurrent swipes for the same pair to prevent duplicate conversations or missed mutual matches.
   PERFORM pg_catalog.pg_advisory_xact_lock(

@@ -588,6 +588,8 @@ SELECT extensions.throws_ok(
 
 RESET ROLE;
 SET LOCAL ROLE service_role;
+SELECT pg_catalog.set_config('request.jwt.claim.role', 'service_role', true);
+SELECT pg_catalog.set_config('request.jwt.claims', '{"role":"service_role"}', true);
 SELECT extensions.ok(
   public.vyom_grant_existing_adult_trials_v1(pg_catalog.now()) >= 0,
   'service_role can invoke gated existing-user trial rollout'

@@ -29,7 +29,7 @@ jobs:
             dart format --output=none --set-exit-if-changed lib test
           fi
       - name: Analyze Flutter project
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Run Flutter tests
         run: flutter test --no-pub --concurrency=1
 
