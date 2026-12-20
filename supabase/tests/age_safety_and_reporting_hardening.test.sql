@@ -34,7 +34,7 @@ VALUES
    ((CURRENT_DATE - interval '17 years')::date::timestamp AT TIME ZONE 'UTC'),
    'woman', 'age_verified', 'teen_safeguarded', 'verified', pg_catalog.now()),
   ('00000000-0000-0000-0000-000000000714', NULL,
-   NULL, NULL, 'unverified', 'pending_verification', 'not_required', NULL)
+   NULL, NULL, 'pending_age_verification', 'pending_age_verification', 'not_required', NULL)
 ON CONFLICT (user_id) DO UPDATE
 SET date_of_birth_private = EXCLUDED.date_of_birth_private,
     age_verification_status = EXCLUDED.age_verification_status,

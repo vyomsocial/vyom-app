@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
 
 CREATE TABLE IF NOT EXISTS public.user_profiles (
   user_id uuid NOT NULL,
-  display_name text NOT NULL,
+  display_name text,
   date_of_birth date,
   gender text,
   pronouns text,
@@ -1061,6 +1061,69 @@ CREATE POLICY "Users can view own profile" ON public.user_profiles FOR SELECT TO
 CREATE POLICY "user_profiles_owner_all" ON public.user_profiles FOR ALL TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
 CREATE POLICY "Users can file reports for themselves" ON public.user_reports FOR INSERT TO authenticated WITH CHECK (((( SELECT auth.uid() AS uid) = reporter_id) AND is_current_member_active()));
 CREATE POLICY "Users can read reports they filed" ON public.user_reports FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = reporter_id) AND is_current_member_active()));
+CREATE TABLE IF NOT EXISTS public.user_follows (
+  follower_id uuid NOT NULL,
+  target_id text NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.calls (
+  id uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
+  caller_id uuid NOT NULL,
+  receiver_id uuid NOT NULL,
+  status text NOT NULL DEFAULT 'ringing',
+  accepted_at timestamp with time zone,
+  ended_at timestamp with time zone,
+  ended_by uuid,
+  duration_seconds integer
+);
+
+CREATE OR REPLACE FUNCTION public.set_explore_user_control(
+  p_target_user_id uuid,
+  p_control text,
+  p_enabled boolean
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_user_id uuid := auth.uid();
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication is required' USING ERRCODE = '42501';
+  END IF;
+  IF p_target_user_id IS NULL OR p_target_user_id = v_user_id THEN
+    RAISE EXCEPTION 'A different target user is required' USING ERRCODE = '22023';
+  END IF;
+  IF p_control IS NULL OR p_control NOT IN ('block', 'mute') OR p_enabled IS NULL THEN
+    RAISE EXCEPTION 'A valid control and enabled state are required' USING ERRCODE = '22023';
+  END IF;
+  PERFORM public.vyom_lock_user_pair_v1(v_user_id, p_target_user_id);
+  IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_target_user_id) THEN
+    RAISE EXCEPTION 'Target profile does not exist' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_enabled THEN
+    INSERT INTO public.explore_user_controls (user_id, target_user_id, control)
+    VALUES (v_user_id, p_target_user_id, p_control)
+    ON CONFLICT (user_id, target_user_id, control) DO NOTHING;
+  ELSE
+    DELETE FROM public.explore_user_controls
+    WHERE user_id = v_user_id AND target_user_id = p_target_user_id AND control = p_control;
+  END IF;
+  IF p_control = 'block' AND p_enabled THEN
+    DELETE FROM public.friend_requests
+    WHERE (requester_id = v_user_id AND recipient_id = p_target_user_id)
+       OR (requester_id = p_target_user_id AND recipient_id = v_user_id);
+    DELETE FROM public.user_follows
+    WHERE (follower_id = v_user_id AND target_id = p_target_user_id::text)
+       OR (follower_id = p_target_user_id AND target_id = v_user_id::text);
+  END IF;
+  RETURN true;
+END;
+$function$;
+
 CREATE POLICY "vyom_user_locations_owner_access" ON public.vyom_user_locations FOR ALL TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid))) WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 CREATE POLICY "Members can read own swipes" ON public.swipes FOR SELECT TO authenticated USING (((( SELECT auth.uid() AS uid) = user_id) AND is_current_member_active()));
 CREATE POLICY "swipes_adult_only_guard_v1" ON public.swipes AS RESTRICTIVE FOR ALL TO authenticated USING (private.vyom_current_user_is_adult_v1()) WITH CHECK (private.vyom_current_user_is_adult_v1());

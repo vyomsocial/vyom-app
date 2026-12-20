@@ -298,9 +298,12 @@ export class GooglePlayDeveloperApi {
         exp: issuedAt + 3600,
       }),
     ].join(".");
+    const keyBytes = decodePem(this.serviceAccount.private_key);
+    const keyData = new ArrayBuffer(keyBytes.byteLength);
+    new Uint8Array(keyData).set(keyBytes);
     const privateKey = await crypto.subtle.importKey(
       "pkcs8",
-      decodePem(this.serviceAccount.private_key),
+      keyData,
       { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       false,
       ["sign"],

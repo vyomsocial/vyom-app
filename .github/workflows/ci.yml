@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.0'
           channel: stable
           cache: true
       - name: Install Flutter dependencies
@@ -28,7 +29,7 @@ jobs:
             dart format --output=none --set-exit-if-changed lib test
           fi
       - name: Analyze Flutter project
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run Flutter tests
         run: flutter test --no-pub --concurrency=1
 

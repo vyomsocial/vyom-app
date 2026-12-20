@@ -5,7 +5,7 @@ BEGIN;
 SELECT pg_catalog.set_config('vyom.age_review_bypass', 'true', true);
 
 UPDATE public.user_profiles
-SET account_eligibility = 'pending_verification',
+SET account_eligibility = 'pending_age_verification',
     age_verification_status = 'pending_age_verification',
     teen_mode_enabled = false,
     updated_at = pg_catalog.now()
@@ -81,9 +81,9 @@ BEGIN
 
     NEW.age_tier := 'unknown';
     NEW.teen_mode_enabled := false;
-    NEW.account_eligibility := 'pending_verification';
+    NEW.account_eligibility := 'pending_age_verification';
     IF NEW.age_verification_status IS NULL OR NEW.age_verification_status = 'age_verified' THEN
-      NEW.age_verification_status := 'unverified';
+      NEW.age_verification_status := 'pending_age_verification';
     END IF;
     RETURN NEW;
   END IF;
