@@ -122,9 +122,10 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.58, 0.96, curve: Curves.easeOut),
     );
     // 7. Smooth exit transition to the initial screen
-    _exitOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _exitController, curve: Curves.easeOut),
-    );
+    _exitOpacity = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _exitController, curve: Curves.easeOut));
 
     if (AuthService.instance.isAuthenticated) {
       _profileCheckPending = true;
@@ -309,8 +310,9 @@ class _SplashScreenState extends State<SplashScreen>
                                             rotationProgress:
                                                 _universeController.value,
                                             glowProgress:
-                                                (_universeController.value * 5) %
-                                                    1,
+                                                (_universeController.value *
+                                                    5) %
+                                                1,
                                             reduceMotion: _reduceMotion,
                                             centered: true,
                                             lightSurface: true,
@@ -378,10 +380,8 @@ class _SplashScreenState extends State<SplashScreen>
                               Text(
                                 'CONNECT  \u00B7  SHARE  \u00B7  BELONG',
                                 textAlign: TextAlign.center,
-                                style:
-                                    AppTextStyles.labelSm(
-                                      color: _brandBlue,
-                                    ).copyWith(
+                                style: AppTextStyles.labelSm(color: _brandBlue)
+                                    .copyWith(
                                       letterSpacing: 2.2,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -498,11 +498,7 @@ class _LogoOrbitRingPainter extends CustomPainter {
       ..strokeWidth = 0.85
       ..color = const Color(0xFF7C3AED).withValues(alpha: 0.16);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: rx * 1.84,
-        height: ry * 1.72,
-      ),
+      Rect.fromCenter(center: Offset.zero, width: rx * 1.84, height: ry * 1.72),
       secondaryPaint,
     );
     canvas.restore();
@@ -516,11 +512,7 @@ class _LogoOrbitRingPainter extends CustomPainter {
         ..color = _brandBlue.withValues(alpha: 0.24)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
     );
-    canvas.drawCircle(
-      dotPos,
-      2.6,
-      Paint()..color = _brandBlue,
-    );
+    canvas.drawCircle(dotPos, 2.6, Paint()..color = _brandBlue);
 
     // Opposite turquoise accent node
     final oppositePos = Offset(

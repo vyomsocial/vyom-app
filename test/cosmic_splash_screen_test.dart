@@ -26,10 +26,7 @@ void main() {
       find.byKey(const ValueKey('splash-galaxy-background')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('splash-orbital-ring')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('splash-orbital-ring')), findsOneWidget);
 
     final logoFinder = find.byKey(const ValueKey('splash-vyom-logo'));
     expect(logoFinder, findsOneWidget);

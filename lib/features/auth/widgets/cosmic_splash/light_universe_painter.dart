@@ -112,7 +112,8 @@ class LightUniversePainter extends CustomPainter {
       final orbitPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.85
-        ..color = const Color(0xFF326DBB).withValues(alpha: 0.11 * orbitOpacity);
+        ..color = const Color(0xFF326DBB)
+            .withValues(alpha: 0.11 * orbitOpacity);
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset.zero,
@@ -124,7 +125,8 @@ class LightUniversePainter extends CustomPainter {
       canvas.rotate(0.62);
       orbitPaint
         ..strokeWidth = 0.7
-        ..color = const Color(0xFF7C3AED).withValues(alpha: 0.08 * orbitOpacity);
+        ..color = const Color(0xFF7C3AED)
+            .withValues(alpha: 0.08 * orbitOpacity);
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset.zero,
@@ -137,12 +139,14 @@ class LightUniversePainter extends CustomPainter {
         canvas.rotate(phase);
         final nodeCenter = Offset(size.width * 0.38, 0);
         starPaint
-          ..color = const Color(0xFF06B6D4).withValues(alpha: 0.32 * orbitOpacity)
+          ..color = const Color(0xFF06B6D4)
+              .withValues(alpha: 0.32 * orbitOpacity)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
         canvas.drawCircle(nodeCenter, 3.8, starPaint);
         starPaint
           ..maskFilter = null
-          ..color = const Color(0xFF326DBB).withValues(alpha: 0.85 * orbitOpacity);
+          ..color = const Color(0xFF326DBB)
+              .withValues(alpha: 0.85 * orbitOpacity);
         canvas.drawCircle(nodeCenter, 1.6, starPaint);
       }
       canvas.restore();

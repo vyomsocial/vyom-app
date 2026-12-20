@@ -401,6 +401,7 @@ SELECT extensions.is(
   false,
   'replayed mutual likes do not create or notify a duplicate match'
 );
+RESET ROLE;
 SELECT extensions.is(
   (
     SELECT pg_catalog.count(*)::integer
@@ -413,6 +414,15 @@ SELECT extensions.is(
   'replayed mutual likes do not duplicate notification events'
 );
 
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config(
+  'request.jwt.claim.sub', '00000000-0000-0000-0000-000000000912', true
+);
+SELECT pg_catalog.set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000912","role":"authenticated"}',
+  true
+);
 SELECT extensions.is(
   (
     SELECT pg_catalog.count(*)::integer
