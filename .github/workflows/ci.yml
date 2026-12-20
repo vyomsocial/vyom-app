@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Check Dart formatting
+        run: |
+          if [ -d integration_test ]; then
+            dart format --output=none --set-exit-if-changed lib test integration_test
+          else
+            dart format --output=none --set-exit-if-changed lib test
+          fi
+      - name: Analyze Flutter project
+        run: flutter analyze
+      - name: Run Flutter tests
+        run: flutter test --no-pub --concurrency=1
+
+  admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin_panel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: admin_panel/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  edge-and-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run Edge Function Node tests
+        run: >
+          node --test
+          supabase/functions/_shared/security.test.mjs
+          supabase/functions/delete-account/account_deletion.test.mjs
+          supabase/functions/guardian-consent/guardian_consent_helpers.test.mjs
+      - name: Run Deno billing tests and Edge Function typechecks
+        run: |
+          deno test --allow-env supabase/functions/_shared/google_play_billing.test.ts
+          deno check supabase/functions/_shared/google_play_billing.ts
+      - name: Reject duplicate migration versions
+        run: |
+          node -e "const fs=require('fs');const files=fs.readdirSync('supabase/migrations').filter(x=>x.endsWith('.sql'));const versions=new Map();for(const file of files){const match=/^(\d{14})_/.exec(file);if(match){const list=versions.get(match[1])||[];list.push(file);versions.set(match[1],list)}}const duplicates=[...versions].filter(([,list])=>list.length>1);if(duplicates.length){console.error(duplicates);process.exit(1)}"
+
+  pgtap-sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local Supabase test database (without full prod history)
+        run: |
+          mv supabase/migrations /tmp/vyom_all_migrations
+          mkdir -p supabase/migrations
+          supabase start --exclude studio,realtime,storage-api,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+      - name: Load sanitized CI baseline and Swipe migration into isolated DB
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y postgresql-client
+          fi
+          PG_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          psql "$PG_URL" -v ON_ERROR_STOP=1 -f supabase/ci/000_sanitized_schema.sql
+          psql "$PG_URL" -v ON_ERROR_STOP=1 -f /tmp/vyom_all_migrations/20261221120000_vyom_swipe_dating.sql
+      - name: Run Swipe pgTAP tests against isolated database
+        run: supabase test db supabase/tests/vyom_swipe_dating.test.sql
+      - name: Stop local Supabase test database
+        if: always()
+        run: supabase stop --no-backup
