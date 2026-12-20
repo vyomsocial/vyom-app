@@ -47,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('signup-dob-picker')), findsOneWidget);
-      expect(find.text('Date of Birth (18+ Required)'), findsOneWidget);
+      expect(find.text('Date of Birth (12+ Required)'), findsOneWidget);
     });
   });
 
@@ -59,13 +59,16 @@ void main() {
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('18+ Policy & Child Safety Standards'),
+        find.text('Age-Tier Policy & Child Safety Standards'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('18+ & CHILD SAFETY STANDARDS'), findsOneWidget);
-      expect(find.text('18+ Policy & Child Safety Standards'), findsOneWidget);
+      expect(find.text('AGE-TIER & CHILD SAFETY STANDARDS'), findsOneWidget);
+      expect(
+        find.text('Age-Tier Policy & Child Safety Standards'),
+        findsOneWidget,
+      );
       expect(find.text('Report Child Safety or Minor Account'), findsOneWidget);
     });
 

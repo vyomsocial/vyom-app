@@ -247,7 +247,7 @@ void main() {
             matching: find.byType(GestureDetector),
           )
           .first;
-      expect(tester.getSize(featureCard), const Size(176, 188));
+      expect(tester.getSize(featureCard), const Size(168, 168));
       expect(tester.takeException(), isNull);
     });
 

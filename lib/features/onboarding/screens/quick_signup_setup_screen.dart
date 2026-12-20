@@ -850,7 +850,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  isTeen
+                  AdultEligibility.isTeen(_dob)
                       ? 'Your profile helps you connect with friends and communities. You can add interests and personality details later.'
                       : 'Let\'s find someone who truly matches you. After entering VYOM, you can add your interests and personality answers at your own pace to get better matches.',
                   style: AppTextStyles.bodySm(color: textCol),

@@ -80,37 +80,8 @@ class SupabaseProfileRepository implements ProfileRepository {
   @override
   Future<bool> saveUserProfile(UserProfile profile) async {
     final payload = Map<String, dynamic>.from(profile.toJsonPrivate());
-    final dob = profile.dateOfBirthPrivate;
-    if (dob != null) {
-      payload['date_of_birth_private'] = DateTime.utc(
-        dob.year,
-        dob.month,
-        dob.day,
-      ).toIso8601String();
-    } else {
-      payload.remove('date_of_birth_private');
-    }
-
-    try {
-      final existing = await _client
-          .from('user_profiles')
-          .select('date_of_birth_private')
-          .eq('user_id', profile.userId)
-          .maybeSingle();
-      // DOB is locked by vyom_guard_private_dob_v1 trigger once set;
-      // omit it on subsequent profile updates so name/gender/bio saves succeed.
-      if (existing != null && existing['date_of_birth_private'] != null) {
-        payload.remove('date_of_birth_private');
-        await _client
-            .from('user_profiles')
-            .update(payload)
-            .eq('user_id', profile.userId);
-        return true;
-      }
-    } catch (e) {
-      debugPrint('[user_profiles] pre-check error: $e');
-    }
-
+    // DOB is set and locked server-side by verify_my_dob_v2; never write it directly from the client.
+    payload.remove('date_of_birth_private');
     return _upsert('user_profiles', payload);
   }
 

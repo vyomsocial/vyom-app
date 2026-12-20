@@ -88,6 +88,8 @@ abstract class RouteNames {
   static const String chemistryRadar = '/chemistry-radar';
   static const String slowDating = '/slow-dating';
   static const String speedDating = '/speed-dating';
+  static const String vyomSwipe = '/vyom-swipe';
+  static const String vyomSwipeMatches = '/vyom-swipe-matches';
   static const String mysteryMatch = '/mystery-match';
   static const String doubleDate = '/double-date';
   static const String questionBeforeLike = '/question-before-like';

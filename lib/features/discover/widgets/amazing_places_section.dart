@@ -27,7 +27,7 @@ class AmazingPlacesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isLoading) {
       return SizedBox(
-        height: 150,
+        height: 136,
         child: Center(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -74,11 +74,11 @@ class AmazingPlacesSection extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 164,
+      height: 146,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: places.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) =>
@@ -98,10 +98,10 @@ class AmazingPlacesSection extends StatelessWidget {
     final accentColor = ThemeController.accentColor(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: ThemeController.cardColor(context),
           borderRadius: AppDimensions.roundedDefault,
@@ -149,8 +149,8 @@ class AmazingPlacesSection extends StatelessWidget {
         onTap: onPlaceTap == null ? null : () => onPlaceTap!(place),
         borderRadius: AppDimensions.roundedDefault,
         child: Container(
-          width: 258,
-          padding: const EdgeInsets.all(14),
+          width: 246,
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: AppDimensions.roundedDefault,
             border: Border.all(color: ThemeController.borderColor(context)),

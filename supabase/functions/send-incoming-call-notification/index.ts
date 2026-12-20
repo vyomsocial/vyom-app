@@ -263,7 +263,7 @@ async function sendIncomingCallNotification(
       });
     }
   } else {
-    const { data: dismissAllowed } = await serviceClient.rpc(
+    const { data: dismissAllowed, error: rateLimitError } = await serviceClient.rpc(
       "vyom_check_edge_rate_limit_v1",
       {
         p_user_id: userData.user.id,
@@ -272,8 +272,15 @@ async function sendIncomingCallNotification(
         p_max_requests: 10,
       },
     );
+    if (rateLimitError) {
+      console.error("Could not check call notification rate limit:", rateLimitError.code);
+      throw new HttpError(503, "Call notifications are temporarily unavailable.");
+    }
     if (dismissAllowed === false) {
       throw new HttpError(429, "Too many dismiss requests. Please retry shortly.");
+    }
+    if (dismissAllowed !== true) {
+      throw new HttpError(503, "Call notifications are temporarily unavailable.");
     }
   }
 

@@ -348,7 +348,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       const SizedBox(height: 2),
                       Text(
                         BillingService.isBillingEnabled
-                            ? 'Membership status unavailable'
+                            ? '${BillingService.instance.entitlement.isPremium ? 'Premium' : 'Free'} • ${BillingService.instance.entitlement.status}'
                             : 'Free Tier • Subscriptions unavailable in this release',
                         style: AppTextStyles.labelSm(color: subCol),
                       ),

@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DiscoverCustomizer } from "../components/DiscoverCustomizer";
+import AiProviderManagement from "../components/AiProviderManagement";
+import AdminModulesWorkspace from "../components/AdminModulesWorkspace";
 import {
   Activity,
   CheckCircle2,
@@ -31,6 +33,7 @@ import {
   YAxis,
 } from "recharts";
 import { getSupabaseBrowserClient } from "../lib/supabaseBrowser";
+import { validateAdminMutationResponse } from "../lib/adminMutation.mjs";
 
 const WINDOWS = [
   { id: "today", label: "Today" },
@@ -130,7 +133,7 @@ export default function VyomCommandCenter() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [windowKey, setWindowKey] = useState("7d");
-  const [tab, setTab] = useState<"analytics" | "users" | "claims" | "support" | "controls">("analytics");
+  const [tab, setTab] = useState<"analytics" | "users" | "claims" | "support" | "controls" | "ai_engine">("analytics");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<Record<string, unknown> | null>(null);
@@ -144,6 +147,9 @@ export default function VyomCommandCenter() {
   });
   const [aiApiKeyInput, setAiApiKeyInput] = useState("");
   const [savingAi, setSavingAi] = useState(false);
+  const [busyConfigKeys, setBusyConfigKeys] = useState<Set<string>>(new Set());
+  const [busyUserFlags, setBusyUserFlags] = useState<Set<string>>(new Set());
+  const [busyClaimIds, setBusyClaimIds] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [dossier, setDossier] = useState<Record<string, unknown> | null>(null);
@@ -365,51 +371,92 @@ export default function VyomCommandCenter() {
   };
 
   const toggleConfig = async (row: RemoteConfigRow, nextEnabled: boolean, nextText?: string) => {
-    setRemoteConfig((prev) =>
-      prev.map((r) =>
-        r.key === row.key
-          ? { ...r, enabled: nextEnabled, value_text: nextText ?? r.value_text }
-          : r,
-      ),
-    );
-    await adminFetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "update_config",
-        key: row.key,
-        enabled: nextEnabled,
-        value_text: nextText ?? row.value_text,
-      }),
-    });
+    if (busyConfigKeys.has(row.key)) return;
+    setBusyConfigKeys((prev) => new Set(prev).add(row.key));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_config",
+          key: row.key,
+          enabled: nextEnabled,
+          value_text: nextText ?? row.value_text,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "Remote config update failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Remote config update failed");
+    } finally {
+      setBusyConfigKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(row.key);
+        return next;
+      });
+    }
   };
 
   const toggleUserFlag = async (userId: string, field: string, value: boolean) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, [field]: value } : u)),
-    );
-    await adminFetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "update_user_flag", userId, field, value }),
-    });
+    const busyKey = `${userId}:${field}`;
+    if (busyUserFlags.has(busyKey)) return;
+    setBusyUserFlags((prev) => new Set(prev).add(busyKey));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_user_flag", userId, field, value }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "User update failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "User update failed");
+    } finally {
+      setBusyUserFlags((prev) => {
+        const next = new Set(prev);
+        next.delete(busyKey);
+        return next;
+      });
+    }
   };
 
   const reviewClaim = async (claimId: string, decision: "approved" | "rejected") => {
-    setClaims((prev) =>
-      prev.map((c) => (c.id === claimId ? { ...c, status: decision } : c)),
-    );
-    await adminFetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "review_claim", claimId, decision }),
-    });
+    if (busyClaimIds.has(claimId)) return;
+    setBusyClaimIds((prev) => new Set(prev).add(claimId));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "review_claim", claimId, decision }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "Claim review failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Claim review failed");
+    } finally {
+      setBusyClaimIds((prev) => {
+        const next = new Set(prev);
+        next.delete(claimId);
+        return next;
+      });
+    }
   };
 
   const saveAiConfig = async () => {
+    if (savingAi) return;
     setSavingAi(true);
+    setError(null);
     try {
-      await adminFetch("/api/admin", {
+      const res = await adminFetch("/api/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -420,8 +467,13 @@ export default function VyomCommandCenter() {
           api_key: aiApiKeyInput,
         }),
       });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "AI configuration save failed");
+      if (mutationError) throw new Error(mutationError);
       setAiApiKeyInput("");
       await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI configuration save failed");
     } finally {
       setSavingAi(false);
     }
@@ -528,13 +580,15 @@ export default function VyomCommandCenter() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(["analytics", "users", "claims", "support", "controls"] as const).map((t) => (
+            {(["analytics", "users", "claims", "support", "ai_engine", "controls"] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition ${
                   tab === t
-                    ? "bg-violet-600 text-white shadow-lg shadow-violet-600/30"
+                    ? t === "ai_engine"
+                      ? "bg-[#326DBB] text-white shadow-lg shadow-[#326DBB]/30"
+                      : "bg-violet-600 text-white shadow-lg shadow-violet-600/30"
                     : "bg-white/5 text-slate-300 hover:bg-white/10"
                 }`}
               >
@@ -544,7 +598,9 @@ export default function VyomCommandCenter() {
                     ? "BARG Claims"
                     : t === "support"
                       ? "Support"
-                    : t}
+                      : t === "ai_engine"
+                        ? "AI Engine"
+                        : t}
               </button>
             ))}
             <button
@@ -741,12 +797,14 @@ export default function VyomCommandCenter() {
                       </button>
                       <button
                         onClick={() => toggleUserFlag(u.id, "is_verified", !u.is_verified)}
+                        disabled={busyUserFlags.has(`${u.id}:is_verified`)}
                         className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 hover:bg-white/20"
                       >
                         {u.is_verified ? "Unverify" : "Verify"}
                       </button>
                       <button
                         onClick={() => toggleUserFlag(u.id, "is_suspended", !u.is_suspended)}
+                        disabled={busyUserFlags.has(`${u.id}:is_suspended`)}
                         className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
                       >
                         {u.is_suspended ? "Unsuspend" : "Suspend"}
@@ -794,12 +852,14 @@ export default function VyomCommandCenter() {
                     <div className="pt-2 flex gap-2">
                       <button
                         onClick={() => reviewClaim(c.id, "approved")}
+                        disabled={busyClaimIds.has(c.id)}
                         className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400"
                       >
                         Approve &amp; Grant Access
                       </button>
                       <button
                         onClick={() => reviewClaim(c.id, "rejected")}
+                        disabled={busyClaimIds.has(c.id)}
                         className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 font-bold hover:bg-rose-500/30"
                       >
                         Decline
@@ -990,60 +1050,31 @@ export default function VyomCommandCenter() {
         </motion.div>
       )}
 
+      {tab === "ai_engine" && (
+        <motion.div key="ai_engine" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <AiProviderManagement adminFetch={adminFetch} />
+        </motion.div>
+      )}
+
       {tab === "controls" && (
         <motion.div key="controls" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-          {/* VYOM AI Provider & API Key Control */}
-          <div className="rounded-2xl border border-violet-500/25 bg-slate-900/70 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-violet-400" />
-                <h3 className="text-sm font-bold text-white">VYOM AI Provider &amp; API Key (Server-Side)</h3>
+          {/* VYOM AI Engine Shortcut (No raw keys stored or displayed) */}
+          <div className="rounded-2xl border border-[#326DBB]/35 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Sparkles className="h-5 w-5 text-[#6ba4f0]" />
+              <div>
+                <h3 className="text-sm font-bold text-white">VYOM Smart Multi-Provider AI Engine</h3>
+                <p className="text-xs text-slate-400">
+                  Manage Gemini &amp; OpenAI routing, key-slot rotation, circuit breakers, and cost limits in the AI Engine tab.
+                </p>
               </div>
-              <button
-                onClick={saveAiConfig}
-                disabled={savingAi}
-                className="px-4 py-1.5 rounded-xl bg-violet-600 text-xs font-bold text-white hover:bg-violet-500 disabled:opacity-50"
-              >
-                {savingAi ? "Saving..." : "Save AI Config"}
-              </button>
             </div>
-            <div className="grid md:grid-cols-4 gap-3 text-xs">
-              <select
-                value={aiConfig.provider}
-                onChange={(e) => setAiConfig((p) => ({ ...p, provider: e.target.value }))}
-                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none"
-              >
-                <option value="gemini">Google Gemini</option>
-                <option value="openai">OpenAI</option>
-                <option value="openrouter">OpenRouter</option>
-                <option value="groq">Groq</option>
-                <option value="anthropic">Anthropic Claude</option>
-                <option value="custom_openai">Custom OpenAI-Compatible</option>
-              </select>
-              <input
-                value={aiConfig.model}
-                onChange={(e) => setAiConfig((p) => ({ ...p, model: e.target.value }))}
-                placeholder="Model (e.g. gemini-2.0-flash, gpt-4o-mini)"
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-white outline-none"
-              />
-              <input
-                value={aiConfig.base_url}
-                onChange={(e) => setAiConfig((p) => ({ ...p, base_url: e.target.value }))}
-                placeholder="Custom Base URL (optional)"
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-cyan-300 outline-none"
-              />
-              <input
-                type="password"
-                value={aiApiKeyInput}
-                onChange={(e) => setAiApiKeyInput(e.target.value)}
-                placeholder={
-                  aiConfig.has_api_key
-                    ? `Saved (${aiConfig.api_key_masked}) — enter to replace`
-                    : "Enter API Key..."
-                }
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-white outline-none"
-              />
-            </div>
+            <button
+              onClick={() => setTab("ai_engine")}
+              className="px-4 py-2 rounded-xl bg-[#326DBB] text-xs font-bold text-white hover:opacity-90"
+            >
+              Open AI Engine
+            </button>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -1065,6 +1096,7 @@ export default function VyomCommandCenter() {
                     </div>
                     <button
                       onClick={() => toggleConfig(row, !row.enabled)}
+                      disabled={busyConfigKeys.has(row.key)}
                       className={`px-3 py-1 rounded-full text-xs font-bold ${
                         row.enabled ? "bg-emerald-500 text-slate-950" : "bg-slate-700 text-slate-300"
                       }`}
@@ -1091,6 +1123,8 @@ export default function VyomCommandCenter() {
           />
         </motion.div>
       )}
+
+      {accessToken && <AdminModulesWorkspace accessToken={accessToken} />}
 
       {/* 360° User Dossier Drawer */}
       <AnimatePresence>

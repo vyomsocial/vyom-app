@@ -1,7 +1,7 @@
 # VYOM Flutter Android Audit — Phase 1
 
-**Audit date:** 2026-12-16  
-**Repository scope:** Flutter source and tests, checked-in Supabase migrations/functions/tests, Admin Panel source, and Android manifest.  
+**Audit date:** 2026-12-16
+**Repository scope:** Flutter source and tests, checked-in Supabase migrations/functions/tests, Admin Panel source, and Android manifest.
 **Method:** Read-only source review and static name searches. No app source was changed, no tests were run, no live Supabase or Cloudflare resource was queried, and no secret values were read.
 
 ## Executive summary

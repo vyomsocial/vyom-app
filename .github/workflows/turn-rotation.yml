@@ -1,0 +1,31 @@
+name: Rotate Metered TURN Credentials
+
+on:
+  schedule:
+    # Rotate every 12 hours (credentials are issued with a 48-hour lifetime)
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  rotate-turn:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke call-turn-credentials rotation endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          TURN_ROTATOR_SECRET: ${{ secrets.TURN_ROTATOR_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$TURN_ROTATOR_SECRET" ]; then
+            echo "Missing required secrets (SUPABASE_URL, SUPABASE_ANON_KEY, TURN_ROTATOR_SECRET)."
+            exit 1
+          fi
+          status=$(curl -sS -o /tmp/turn_resp.json -w "%{http_code}" \
+            -X POST "${SUPABASE_URL}/functions/v1/call-turn-credentials" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "x-turn-rotator-secret: ${TURN_ROTATOR_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"rotate"}')
+          echo "HTTP $status"
+          cat /tmp/turn_resp.json
+          test "$status" -eq 200

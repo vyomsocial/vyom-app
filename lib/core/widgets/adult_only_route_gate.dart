@@ -5,11 +5,13 @@ import '../../features/onboarding/screens/onboarding_flow_screen.dart';
 import '../routes/route_names.dart';
 import '../services/auth_service.dart';
 import '../utils/adult_eligibility.dart';
+import 'guardian_consent_screen.dart';
 
 enum _AdultGateStatus {
   allowed,
   dobRequired,
   ageRestricted,
+  guardianConsentRequired,
   guardianConsentDeclined,
   unavailable,
 }
@@ -34,11 +36,38 @@ class AdultOnlyRouteGate extends StatefulWidget {
 
 class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
   late Future<_AdultGateStatus> _statusFuture;
+  RealtimeChannel? _eligibilityChannel;
 
   @override
   void initState() {
     super.initState();
     _statusFuture = _loadStatus();
+    _subscribeEligibilityChanges();
+  }
+
+  void _subscribeEligibilityChanges() {
+    final userId = AuthService.instance.currentUser?.id;
+    if (userId == null) return;
+    _eligibilityChannel = Supabase.instance.client
+        .channel('guardian_eligibility_$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'user_profiles',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: userId,
+          ),
+          callback: (_) => _retry(),
+        )
+        .subscribe();
+  }
+
+  @override
+  void dispose() {
+    _eligibilityChannel?.unsubscribe();
+    super.dispose();
   }
 
   Future<_AdultGateStatus> _loadStatus() async {
@@ -70,10 +99,13 @@ class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
           row?['parental_consent_status']?.toString(),
         )) {
           case GuardianConsentState.pending:
+            return _AdultGateStatus.guardianConsentRequired;
           case GuardianConsentState.verified:
             return _AdultGateStatus.allowed;
           case GuardianConsentState.declined:
             return _AdultGateStatus.guardianConsentDeclined;
+          case GuardianConsentState.revoked:
+            return _AdultGateStatus.guardianConsentRequired;
           case GuardianConsentState.unavailable:
             return _AdultGateStatus.unavailable;
         }
@@ -86,6 +118,7 @@ class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
   }
 
   void _retry() {
+    if (!mounted) return;
     setState(() => _statusFuture = _loadStatus());
   }
 
@@ -122,59 +155,13 @@ class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
           case _AdultGateStatus.ageRestricted:
             return _AgeRestrictedScreen(onSignOut: () => _signOut());
           case _AdultGateStatus.guardianConsentDeclined:
-            return _GuardianConsentDeclinedScreen(onSignOut: () => _signOut());
+          case _AdultGateStatus.guardianConsentRequired:
+            return GuardianConsentScreen(onStatusChanged: _retry);
           case _AdultGateStatus.unavailable:
           case null:
             return _EligibilityUnavailableScreen(onRetry: _retry);
         }
       },
-    );
-  }
-}
-
-class _GuardianConsentDeclinedScreen extends StatelessWidget {
-  const _GuardianConsentDeclinedScreen({required this.onSignOut});
-
-  final VoidCallback onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.family_restroom_rounded, size: 44),
-                const SizedBox(height: 16),
-                Text(
-                  'Guardian consent was declined.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Access is paused. Contact Support if you believe this is incorrect.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                TextButton.icon(
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(RouteNames.helpCenter),
-                  icon: const Icon(Icons.support_agent_rounded),
-                  label: const Text('Open Support & HelpDesk'),
-                ),
-                FilledButton(
-                  onPressed: onSignOut,
-                  child: const Text('Sign out'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

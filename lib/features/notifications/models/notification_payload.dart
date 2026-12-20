@@ -135,8 +135,10 @@ class NotificationPayload {
       case 'new_follower':
       case 'connect':
       case 'connect_request':
-      case 'match':
         return NotificationDestination.profile;
+      case 'match':
+      case 'match_created':
+        return NotificationDestination.chat;
       case 'date':
       case 'date_invite':
       case 'virtual_date':
@@ -164,7 +166,7 @@ class NotificationPayload {
     NotificationDestination.supportTicket => RouteNames.helpCenter,
     NotificationDestination.virtualDate => RouteNames.virtualDateHome,
     NotificationDestination.trustCenter => RouteNames.trustCenter,
-    NotificationDestination.discover => RouteNames.explore,
+    NotificationDestination.discover => RouteNames.discover,
   };
 
   static String? _nonEmpty(Object? value) {

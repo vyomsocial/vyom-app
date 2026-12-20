@@ -7,7 +7,7 @@ bucket as public or enable its `r2.dev` URL.
 
 ## Provision and deploy
 
-1. Create a private R2 bucket, for example `vyom-media-private-prod`.
+1. Use the approved private R2 bucket `vyom`.
 2. Create an R2 API token scoped to that bucket with object read/write access.
    Keep its access key and secret out of the Flutter app and source control.
 3. Configure the Supabase Function secrets:
@@ -17,8 +17,8 @@ bucket as public or enable its `r2.dev` URL.
      R2_ACCOUNT_ID=<cloudflare-account-id> `
      R2_ACCESS_KEY_ID=<bucket-scoped-access-key> `
      R2_SECRET_ACCESS_KEY=<bucket-scoped-secret> `
-     R2_BUCKET_NAME=vyom-media-private-prod `
-     R2_MEDIA_ALLOWED_ORIGINS=https://vyom.app `
+     R2_BUCKET_NAME=vyom `
+     R2_MEDIA_ALLOWED_ORIGINS=<approved-web-origin> `
      --project-ref <approved-project-ref>
    ```
 
@@ -56,6 +56,12 @@ content type, size, and checksum, then update its database reference to
 read paths have been validated; do not make a Supabase bucket public as a
 shortcut.
 
+The supplied production CDN is `https://cdn.mygopal.in`, but the current media
+service does not use it: private reads use short-lived signed R2 URLs. Do not
+assume CDN delivery is enabled until the serving path and access controls are
+verified.
+
 The repository does not contain Cloudflare credentials or an R2 inventory, so
 the migration and deployment must be performed and verified against the
-approved staging/production accounts before release.
+approved staging/production accounts before release. Do not copy production
+objects or change production configuration as part of this source audit.

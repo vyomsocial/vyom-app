@@ -32,6 +32,8 @@ import '../../features/discover/screens/ai_recommended_matches_screen.dart';
 import '../../features/discover/screens/blind_match_screen.dart';
 import '../../features/discover/screens/secret_crush_screen.dart';
 import '../../features/discover/screens/travel_mode_screen.dart';
+import '../../features/swipe/screens/vyom_swipe_matches_screen.dart';
+import '../../features/swipe/screens/vyom_swipe_screen.dart';
 import '../../features/elite/screens/experiences_hub_screen.dart';
 import '../../features/experiences/screens/advanced_match_insights_screen.dart';
 import '../../features/experiences/screens/concierge_screen.dart';
@@ -137,6 +139,8 @@ abstract class AppRoutes {
     RouteNames.travelMode,
     RouteNames.travelWishlist,
     RouteNames.speedDating,
+    RouteNames.vyomSwipe,
+    RouteNames.vyomSwipeMatches,
     RouteNames.doubleDate,
     RouteNames.datePlanner,
     RouteNames.slowDating,
@@ -551,6 +555,12 @@ abstract class AppRoutes {
 
       case RouteNames.speedDating:
         return _buildRoute(const SpeedDatingScreen(), settings);
+
+      case RouteNames.vyomSwipe:
+        return _buildRoute(const VyomSwipeScreen(), settings);
+
+      case RouteNames.vyomSwipeMatches:
+        return _buildRoute(const VyomSwipeMatchesScreen(), settings);
 
       case RouteNames.mysteryMatch:
         return _buildRoute(const MysteryMatchScreen(), settings);

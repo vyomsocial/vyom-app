@@ -6,7 +6,7 @@
 /// trusted as proof.
 enum VyomAgeTier { under12, teen12To17, adult18Plus }
 
-enum GuardianConsentState { pending, verified, declined, unavailable }
+enum GuardianConsentState { pending, verified, declined, revoked, unavailable }
 
 abstract final class AdultEligibility {
   static const int minEligibleAge = 12;
@@ -64,6 +64,8 @@ abstract final class AdultEligibility {
         return GuardianConsentState.verified;
       case 'declined':
         return GuardianConsentState.declined;
+      case 'revoked':
+        return GuardianConsentState.revoked;
       default:
         return GuardianConsentState.unavailable;
     }

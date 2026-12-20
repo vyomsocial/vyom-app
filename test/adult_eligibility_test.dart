@@ -61,6 +61,10 @@ void main() {
         GuardianConsentState.declined,
       );
       expect(
+        AdultEligibility.guardianConsentState('revoked'),
+        GuardianConsentState.revoked,
+      );
+      expect(
         AdultEligibility.guardianConsentState('not_required'),
         GuardianConsentState.unavailable,
       );

@@ -4,7 +4,7 @@ import 'package:vyom/features/subscriptions/screens/paywall_screen.dart';
 import 'package:vyom/features/subscriptions/screens/subscription_tiers_screen.dart';
 
 void main() {
-  testWidgets('upgrade explains billing is unavailable without subscribing', (
+  testWidgets('subscription tiers shows Play products without fake prices', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -29,24 +29,16 @@ void main() {
     await tester.tap(find.text('Open membership'));
     await tester.pumpAndSettle();
 
-    final upgradeButton = find.text('Membership plans — Coming Soon');
-    await tester.ensureVisible(upgradeButton);
-    await tester.tap(upgradeButton);
-    await tester.pump();
-
-    expect(
-      find.text(
-        'Google Play billing is not available yet. No subscription was started.',
-      ),
-      findsOneWidget,
-    );
     expect(find.byType(SubscriptionTiersScreen), findsOneWidget);
+    expect(find.text('Google Play Products'), findsOneWidget);
+    expect(find.text('VYOM Premium Subscription'), findsOneWidget);
+    expect(find.text('Free account'), findsOneWidget);
     expect(find.text('Previous page'), findsNothing);
     expect(find.textContaining('Subscribed'), findsNothing);
     expect(find.textContaining('\$49.99'), findsNothing);
   });
 
-  testWidgets('paywall does not promise a purchase or recurring charge', (
+  testWidgets('paywall does not promise a purchase or fabricated price', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: PaywallScreen()));
@@ -54,19 +46,11 @@ void main() {
 
     expect(
       find.textContaining(
-        'Google Play Billing checkout requires Play Console product IDs & service account configuration.',
+        'Prices and availability come directly from Google Play. Purchases activate only after server verification.',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('Auto-renews'), findsNothing);
     expect(find.textContaining('£29.99'), findsNothing);
-
-    await tester.tap(find.text('Refresh Entitlement Status'));
-    await tester.pump();
-
-    expect(
-      find.textContaining('No active Play Store entitlement found.'),
-      findsOneWidget,
-    );
   });
 }

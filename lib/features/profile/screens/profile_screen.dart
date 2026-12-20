@@ -1031,7 +1031,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bool isOfficial = _legacyProfile?['is_official'] == true;
     final bool isPremium = _legacyProfile?['is_premium'] == true;
     final bool hasGold = isOfficial || isPremium;
-    final bool isVerified = hasGold || _legacyProfile?['is_verified'] == true;
+    final bool isVerified = _legacyProfile?['is_verified'] == true;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

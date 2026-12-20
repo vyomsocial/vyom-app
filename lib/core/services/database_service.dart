@@ -23,6 +23,64 @@ typedef ProfileAccessStatus = ({
 });
 typedef OutgoingConnectStates = ({Set<String> pending, Set<String> connected});
 
+class SwipeRecordResult {
+  const SwipeRecordResult({
+    required this.success,
+    this.matched = false,
+    this.conversationId,
+    this.duplicate = false,
+    this.action,
+    this.errorMessage,
+  });
+
+  final bool success;
+  final bool matched;
+  final String? conversationId;
+  final bool duplicate;
+  final String? action;
+  final String? errorMessage;
+
+  factory SwipeRecordResult.fromRpc(
+    dynamic response, {
+    required String requestedAction,
+  }) {
+    if (response is! Map) {
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Unexpected swipe response from server.',
+      );
+    }
+    final map = Map<String, dynamic>.from(response);
+    final rawMatched = map['matched'];
+    if (rawMatched is! bool) {
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Invalid match status in swipe response.',
+      );
+    }
+    final conversationId = map['conversation_id']?.toString().trim();
+    if (rawMatched && (conversationId == null || conversationId.isEmpty)) {
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Match was recorded without a valid conversation.',
+      );
+    }
+    if (!rawMatched && conversationId != null && conversationId.isNotEmpty) {
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Unexpected conversation returned for non-match swipe.',
+      );
+    }
+    return SwipeRecordResult(
+      success: true,
+      matched: rawMatched,
+      conversationId: rawMatched ? conversationId : null,
+      duplicate: map['duplicate'] == true,
+      action: map['action']?.toString() ?? requestedAction,
+    );
+  }
+}
+
 /// Database Service connecting to live Supabase PostgreSQL backend
 class DatabaseService {
   DatabaseService._();
@@ -32,6 +90,7 @@ class DatabaseService {
   final ValueNotifier<int> _userControlsRevision = ValueNotifier<int>(0);
   final ValueNotifier<int> _connectStateRevision = ValueNotifier<int>(0);
   final ValueNotifier<int> _communityMembershipRevision = ValueNotifier<int>(0);
+  final Set<String> _inFlightSwipes = <String>{};
   RealtimeChannel? _followStatsRealtimeChannel;
 
   void ensureFollowStatsRealtimeSubscribed() {
@@ -108,42 +167,6 @@ class DatabaseService {
     } catch (error) {
       AppLogger.log('Adult eligibility lookup failed: $error');
       return false;
-    }
-  }
-
-  /// Remove a swipe action row, falling back to updating `action` to
-  /// [inactiveAction] when the Supabase role lacks DELETE privilege on `swipes`.
-  Future<bool> _removeSwipeAction({
-    required String targetId,
-    required String currentAction,
-    required String inactiveAction,
-  }) async {
-    final client = _client;
-    final myId = currentUserId;
-    if (client == null || myId == null || targetId.isEmpty) return false;
-    try {
-      await client
-          .from('swipes')
-          .delete()
-          .eq('user_id', myId)
-          .eq('target_id', targetId)
-          .eq('action', currentAction);
-      return true;
-    } catch (_) {
-      try {
-        await client
-            .from('swipes')
-            .update({'action': inactiveAction})
-            .eq('user_id', myId)
-            .eq('target_id', targetId)
-            .eq('action', currentAction);
-        return true;
-      } catch (e) {
-        debugPrint(
-          'Error removing swipe ($currentAction -> $inactiveAction): $e',
-        );
-        return false;
-      }
     }
   }
 
@@ -349,10 +372,7 @@ class DatabaseService {
               0.621371,
       hasKnownDistance:
           map['distance_miles'] is num || map['distance_km'] is num,
-      isVerified:
-          map['is_verified'] == true ||
-          map['is_official'] == true ||
-          map['is_premium'] == true,
+      isVerified: map['is_verified'] == true || map['is_official'] == true,
       isOfficial: map['is_official'] == true,
       isPremium: map['is_premium'] == true,
       whyYouMatch: map['why_you_match']?.toString().trim() ?? '',
@@ -375,53 +395,100 @@ class DatabaseService {
     );
   }
 
-  /// Record user swipe action (like, pass, spark, superlike, connect_request, connected)
-  Future<bool> recordSwipe({
-    required String targetId,
-    required String action,
-  }) async {
-    final client = _client;
-    final userId = currentUserId;
-    if (client == null ||
-        userId == null ||
-        !_isValidUuid(targetId) ||
-        action.trim().isEmpty) {
-      return false;
-    }
-
-    try {
-      if (!await isAdultAccount()) {
-        AppLogger.log(
-          'record_swipe blocked: server profile is not adult-eligible',
-        );
-        return false;
-      }
-
-      await client.rpc(
-        'record_swipe',
-        params: {'p_target_id': targetId, 'p_action': action},
-      );
-      if (action == 'like' || action == 'superlike') {
-        final myName = await _myDisplayName();
-        await _notifyUser(
-          recipientId: targetId,
-          baseType: 'profile_like',
-          title: action == 'superlike' ? 'Super Like' : 'New Profile Like',
-          body: action == 'superlike'
-              ? '$myName super-liked your profile!'
-              : '$myName liked your profile.',
-          actorId: userId,
-          targetId: userId,
-        );
-      }
-      return true;
-    } catch (error) {
-      AppLogger.log('record_swipe backend dependency failed: $error');
-      return false;
+  static String? normalizeSwipeAction(String action) {
+    switch (action.trim().toLowerCase()) {
+      case 'like':
+        return 'like';
+      case 'pass':
+        return 'pass';
+      case 'super_like':
+      case 'superlike':
+        return 'super_like';
+      default:
+        return null;
     }
   }
 
-  /// Verify age using the server-authoritative DOB RPC before profile writes.
+  /// Record user swipe action ('like', 'pass', 'super_like') via `record_swipe` RPC.
+  /// Notifications and mutual-match conversation creation are enforced server-side.
+  Future<SwipeRecordResult> recordSwipe({
+    required String targetId,
+    required String action,
+  }) {
+    final client = _client;
+    return executeRecordSwipe(
+      targetId: targetId,
+      action: action,
+      actorId: currentUserId,
+      rpcCaller: client == null
+          ? null
+          : (rpcName, params) => client.rpc(rpcName, params: params),
+    );
+  }
+
+  @visibleForTesting
+  Future<SwipeRecordResult> executeRecordSwipe({
+    required String targetId,
+    required String action,
+    required String? actorId,
+    required Future<dynamic> Function(
+      String rpcName,
+      Map<String, dynamic> params,
+    )?
+    rpcCaller,
+  }) async {
+    final normalizedAction = normalizeSwipeAction(action);
+    if (rpcCaller == null ||
+        actorId == null ||
+        !_isValidUuid(targetId) ||
+        targetId == actorId ||
+        normalizedAction == null) {
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Invalid swipe request.',
+      );
+    }
+
+    if (!_inFlightSwipes.add(targetId)) {
+      return const SwipeRecordResult(
+        success: false,
+        duplicate: true,
+        errorMessage: 'Swipe request already in progress.',
+      );
+    }
+
+    try {
+      final response = await rpcCaller('record_swipe', {
+        'p_target_id': targetId,
+        'p_action': normalizedAction,
+      });
+      return SwipeRecordResult.fromRpc(
+        response,
+        requestedAction: normalizedAction,
+      );
+    } on PostgrestException catch (error) {
+      AppLogger.log(
+        'record_swipe RPC rejected (${error.code}): ${error.message}',
+      );
+      return SwipeRecordResult(
+        success: false,
+        errorMessage: error.message.isNotEmpty
+            ? error.message
+            : 'Could not record swipe.',
+      );
+    } catch (error) {
+      AppLogger.log('record_swipe backend dependency failed: $error');
+      return const SwipeRecordResult(
+        success: false,
+        errorMessage: 'Network error while recording swipe.',
+      );
+    } finally {
+      _inFlightSwipes.remove(targetId);
+    }
+  }
+
+  /// Verify DOB before profile writes. Pending teen consent keeps the account
+  /// restricted; route and backend gates control social access until approval.
   Future<void> verifyAgeEligibility({
     required DateTime dateOfBirth,
     String? parentGuardianEmail,
@@ -442,27 +509,6 @@ class DatabaseService {
     );
     if (result is! Map || result['eligible'] != true) {
       throw StateError('The backend could not verify age eligibility.');
-    }
-    if (result['age_tier'] == 'teen_12_17') {
-      var consentStatus = result['parental_consent_status']?.toString();
-      if (consentStatus == null) {
-        final userId = currentUserId;
-        if (userId == null) {
-          throw StateError('Could not verify the guardian consent status.');
-        }
-        final profile = await client
-            .from('user_profiles')
-            .select('parental_consent_status')
-            .eq('user_id', userId)
-            .maybeSingle();
-        consentStatus = profile?['parental_consent_status']?.toString();
-      }
-      if (consentStatus != 'pending_verification' &&
-          consentStatus != 'verified') {
-        throw StateError(
-          'The backend has not verified an eligible Teen Mode consent status.',
-        );
-      }
     }
   }
 
@@ -5020,9 +5066,7 @@ class DatabaseService {
           c['barg_is_verified'] == true ||
           c['barg_is_verified']?.toString().toLowerCase() == 'true' ||
           c['is_official'] == true ||
-          c['is_premium'] == true ||
-          c['barg_is_official'] == true ||
-          c['barg_is_premium'] == true,
+          c['barg_is_official'] == true,
       isOfficial: c['is_official'] == true,
       isPremium: c['is_premium'] == true,
       tags: _parseTags(c['tags']).isNotEmpty

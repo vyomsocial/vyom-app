@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep space native launch background matching CosmicSplashScreen -->
+<!-- Pure white native launch background matching VYOM SplashScreen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <color android:color="#030713" />
+        <color android:color="#FFFFFF" />
     </item>
 </layer-list>

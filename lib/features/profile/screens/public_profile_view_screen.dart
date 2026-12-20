@@ -336,7 +336,7 @@ class _PublicProfileViewScreenState extends State<PublicProfileViewScreen> {
                   final bool isPremium = _legacyProfile?['is_premium'] == true;
                   final bool hasGold = isOfficial || isPremium;
                   final bool isVerified =
-                      hasGold || _legacyProfile?['is_verified'] == true;
+                      _legacyProfile?['is_verified'] == true;
                   return Container(
                     width: double.infinity,
                     color: hasGold && !isDark

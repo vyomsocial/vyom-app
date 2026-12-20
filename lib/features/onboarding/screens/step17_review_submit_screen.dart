@@ -98,31 +98,31 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 1. UserProfile
       final userProfile = UserProfile(
         userId: userId,
-        displayName: d?.displayName,
-        dateOfBirthPrivate: d?.dateOfBirth,
-        gender: d?.gender,
-        pronouns: d?.pronouns,
-        city: d?.city,
-        state: d?.state,
-        country: d?.country,
-        hometown: d?.hometown,
-        languages: d?.languages ?? [],
-        education: d?.education,
-        profession: d?.profession,
-        industry: d?.industry,
-        jobTitle: d?.jobTitle,
-        workMode: d?.workMode,
-        instagramId: d?.instagramId,
-        headline: d?.headline,
-        bio: d?.bio ?? d?.shortBio,
-        shortBio: d?.shortBio,
-        personalIntro: d?.personalIntro,
-        aboutMe: d?.aboutMe,
-        thingsIEnjoy: d?.thingsIEnjoy,
-        personalStrengths: d?.personalStrengths,
-        whatMakesHappy: d?.whatMakesHappy,
-        idealWeekend: d?.idealWeekend,
-        whatPeopleKnow: d?.whatPeopleKnow,
+        displayName: d.displayName,
+        dateOfBirthPrivate: d.dateOfBirth,
+        gender: d.gender,
+        pronouns: d.pronouns,
+        city: d.city,
+        state: d.state,
+        country: d.country,
+        hometown: d.hometown,
+        languages: d.languages,
+        education: d.education,
+        profession: d.profession,
+        industry: d.industry,
+        jobTitle: d.jobTitle,
+        workMode: d.workMode,
+        instagramId: d.instagramId,
+        headline: d.headline,
+        bio: d.bio ?? d.shortBio,
+        shortBio: d.shortBio,
+        personalIntro: d.personalIntro,
+        aboutMe: d.aboutMe,
+        thingsIEnjoy: d.thingsIEnjoy,
+        personalStrengths: d.personalStrengths,
+        whatMakesHappy: d.whatMakesHappy,
+        idealWeekend: d.idealWeekend,
+        whatPeopleKnow: d.whatPeopleKnow,
       );
       _requireSaved(
         await ProfileService.instance.saveUserProfile(userProfile),
@@ -132,17 +132,17 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 2. Personality
       final personality = PersonalityProfile(
         userId: userId,
-        energyType: d?.energyType,
-        calmVsEnergetic: d?.calmVsEnergetic.round() ?? 3,
-        spontaneousVsPlanner: d?.spontaneousVsPlanner.round() ?? 3,
-        socialVsPrivate: d?.socialVsPrivate.round() ?? 3,
-        creativeVsAnalytical: d?.creativeVsAnalytical.round() ?? 3,
-        emotionalVsPractical: d?.emotionalVsPractical.round() ?? 3,
-        communicationStyle: d?.communicationStyle,
-        conflictStyle: d?.conflictStyle,
-        socialEnergy: d?.socialEnergy,
-        loveLanguages: d?.loveLanguages ?? [],
-        personalValues: d?.personalValues ?? [],
+        energyType: d.energyType,
+        calmVsEnergetic: d.calmVsEnergetic.round(),
+        spontaneousVsPlanner: d.spontaneousVsPlanner.round(),
+        socialVsPrivate: d.socialVsPrivate.round(),
+        creativeVsAnalytical: d.creativeVsAnalytical.round(),
+        emotionalVsPractical: d.emotionalVsPractical.round(),
+        communicationStyle: d.communicationStyle,
+        conflictStyle: d.conflictStyle,
+        socialEnergy: d.socialEnergy,
+        loveLanguages: d.loveLanguages,
+        personalValues: d.personalValues,
       );
       _requireSaved(
         await ProfileService.instance.savePersonalityProfile(personality),
@@ -152,9 +152,9 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 3. Interests
       final interests = InterestProfile(
         userId: userId,
-        interests: d?.interests ?? [],
-        favouriteInterests: d?.favouriteInterests ?? [],
-        customInterests: d?.customInterests ?? [],
+        interests: d.interests,
+        favouriteInterests: d.favouriteInterests,
+        customInterests: d.customInterests,
       );
       _requireSaved(
         await ProfileService.instance.saveInterestProfile(interests),
@@ -164,16 +164,16 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 4. Lifestyle
       final lifestyle = LifestyleProfile(
         userId: userId,
-        routineType: d?.routineType,
-        fitnessFrequency: d?.fitnessFrequency,
-        foodPreferences: d?.foodPreferences ?? [],
-        petPreference: d?.petPreference,
-        travelFrequency: d?.travelFrequency,
-        socializingFrequency: d?.socializingFrequency,
-        weekendLifestyle: d?.weekendLifestyle,
-        smokingPreference: d?.smokingPreference,
-        alcoholPreference: d?.alcoholPreference,
-        workLifeBalance: d?.workLifeBalance,
+        routineType: d.routineType,
+        fitnessFrequency: d.fitnessFrequency,
+        foodPreferences: d.foodPreferences,
+        petPreference: d.petPreference,
+        travelFrequency: d.travelFrequency,
+        socializingFrequency: d.socializingFrequency,
+        weekendLifestyle: d.weekendLifestyle,
+        smokingPreference: d.smokingPreference,
+        alcoholPreference: d.alcoholPreference,
+        workLifeBalance: d.workLifeBalance,
       );
       _requireSaved(
         await ProfileService.instance.saveLifestyleProfile(lifestyle),
@@ -206,17 +206,16 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 6. Social Preferences
       final socialPrefs = SocialPreferences(
         userId: userId,
-        friendshipEnabled: d?.friendshipEnabled ?? false,
-        datingEnabled: !isTeen && (d?.datingEnabled ?? false),
-        travelCompanionEnabled: !isTeen && (d?.travelCompanionEnabled ?? false),
-        activityPartnerEnabled: !isTeen && (d?.activityPartnerEnabled ?? false),
-        creativeCollabEnabled: !isTeen && (d?.creativeCollabEnabled ?? false),
-        networkingEnabled: !isTeen && (d?.networkingEnabled ?? false),
-        localCirclesEnabled: !isTeen && (d?.localCirclesEnabled ?? false),
-        communityEnabled: isTeen || (d?.communityEnabled ?? false),
-        eventParticipation: !isTeen && (d?.eventParticipation ?? false),
-        sharedInterestConnections:
-            !isTeen && (d?.sharedInterestConnections ?? false),
+        friendshipEnabled: d.friendshipEnabled,
+        datingEnabled: !isTeen && d.datingEnabled,
+        travelCompanionEnabled: !isTeen && d.travelCompanionEnabled,
+        activityPartnerEnabled: !isTeen && d.activityPartnerEnabled,
+        creativeCollabEnabled: !isTeen && d.creativeCollabEnabled,
+        networkingEnabled: !isTeen && d.networkingEnabled,
+        localCirclesEnabled: !isTeen && d.localCirclesEnabled,
+        communityEnabled: isTeen || d.communityEnabled,
+        eventParticipation: !isTeen && d.eventParticipation,
+        sharedInterestConnections: !isTeen && d.sharedInterestConnections,
       );
       _requireSaved(
         await ProfileService.instance.saveSocialPreferences(socialPrefs),
@@ -226,12 +225,12 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       // 7. Physical
       final physical = PhysicalProfile(
         userId: userId,
-        heightCm: d?.heightCm,
-        hairColor: d?.hairColor,
-        eyeColor: d?.eyeColor,
-        fashionStyles: d?.fashionStyles ?? [],
-        fitnessInterests: d?.fitnessInterests ?? [],
-        appearanceTags: d?.appearanceTags ?? [],
+        heightCm: d.heightCm,
+        hairColor: d.hairColor,
+        eyeColor: d.eyeColor,
+        fashionStyles: d.fashionStyles,
+        fitnessInterests: d.fitnessInterests,
+        appearanceTags: d.appearanceTags,
       );
       _requireSaved(
         await ProfileService.instance.savePhysicalProfile(physical),
@@ -241,63 +240,54 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
       const uuid = Uuid();
 
       // 8. Media
-      if (d?.photos != null) {
-        for (int i = 0; i < d!.photos.length; i++) {
-          final caption = i < d.photoCaptions.length
-              ? d.photoCaptions[i]
-              : null;
-          _requireSaved(
-            await ProfileService.instance.saveProfileMedia(
-              ProfileMedia(
-                id: uuid.v5(Namespace.url.value, 'media_${userId}_$i'),
-                userId: userId,
-                mediaType: 'photo',
-                storageReference: d.photos[i],
-                caption: caption,
-                sortOrder: i,
-                isPrimary: i == (d.primaryPhotoIndex),
-              ),
+      for (int i = 0; i < d.photos.length; i++) {
+        final caption = i < d.photoCaptions.length ? d.photoCaptions[i] : null;
+        _requireSaved(
+          await ProfileService.instance.saveProfileMedia(
+            ProfileMedia(
+              id: uuid.v5(Namespace.url.value, 'media_${userId}_$i'),
+              userId: userId,
+              mediaType: 'photo',
+              storageReference: d.photos[i],
+              caption: caption,
+              sortOrder: i,
+              isPrimary: i == (d.primaryPhotoIndex),
             ),
-            'your photos',
-          );
-        }
+          ),
+          'your photos',
+        );
       }
 
       // 9. Prompts
-      if (d?.prompts != null) {
-        for (final entry in d!.prompts.entries) {
-          _requireSaved(
-            await ProfileService.instance.saveProfilePrompt(
-              ProfilePrompt(
-                id: uuid.v5(
-                  Namespace.url.value,
-                  'prompt_${userId}_${entry.key}',
-                ),
-                userId: userId,
-                promptId: entry.key,
-                promptText: 'Prompt #${entry.key + 1}',
-                answer: entry.value,
-              ),
+      for (final entry in d.prompts.entries) {
+        _requireSaved(
+          await ProfileService.instance.saveProfilePrompt(
+            ProfilePrompt(
+              id: uuid.v5(Namespace.url.value, 'prompt_${userId}_${entry.key}'),
+              userId: userId,
+              promptId: entry.key,
+              promptText: 'Prompt #${entry.key + 1}',
+              answer: entry.value,
             ),
-            'your profile prompts',
-          );
-        }
+          ),
+          'your profile prompts',
+        );
       }
 
       // 10. Visibility
       final visibility = ProfileVisibility(
         userId: userId,
-        profileVisibility: d?.profileVisibility ?? 'connections',
-        photoVisibility: d?.photoVisibility ?? 'connections',
-        ageVisible: d?.ageVisible ?? true,
-        genderVisible: d?.genderVisible ?? 'visible',
-        pronounsVisible: d?.pronounsVisible ?? 'connections',
-        interestsVisible: d?.interestsVisible ?? 'visible',
-        lifestyleVisible: d?.lifestyleVisible ?? 'connections',
-        onlineStatus: d?.onlineStatus ?? true,
-        approximateDistance: d?.approximateDistance ?? true,
-        discoverability: d?.discoverability ?? 'discoverable',
-        messagePermissions: d?.messagePermissions ?? 'connections',
+        profileVisibility: d.profileVisibility ?? 'connections',
+        photoVisibility: d.photoVisibility ?? 'connections',
+        ageVisible: d.ageVisible ?? true,
+        genderVisible: d.genderVisible ?? 'visible',
+        pronounsVisible: d.pronounsVisible ?? 'connections',
+        interestsVisible: d.interestsVisible ?? 'visible',
+        lifestyleVisible: d.lifestyleVisible ?? 'connections',
+        onlineStatus: d.onlineStatus ?? true,
+        approximateDistance: d.approximateDistance ?? true,
+        discoverability: d.discoverability ?? 'discoverable',
+        messagePermissions: d.messagePermissions ?? 'connections',
       );
       if (visibility.profileVisibility == 'private') {
         _requireSaved(
@@ -327,14 +317,14 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
 
       if (markComplete) {
         // Sync to public.profiles so discoverable_profiles_v2 shows the new user
-        final primaryPhoto = (d?.photos.isNotEmpty == true)
-            ? d!.photos[d.primaryPhotoIndex.clamp(0, d.photos.length - 1)]
+        final primaryPhoto = d.photos.isNotEmpty
+            ? d.photos[d.primaryPhotoIndex.clamp(0, d.photos.length - 1)]
             : null;
         _requireSaved(
           await DatabaseService.instance.updateUserProfile(
             fullName: userProfile.displayName ?? '',
-            username: d?.username,
-            age: d!.age!,
+            username: d.username,
+            age: d.age!,
             profession: userProfile.profession ?? 'Member',
             location: userProfile.city ?? '',
             bio: userProfile.bio ?? '',

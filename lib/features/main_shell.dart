@@ -13,6 +13,7 @@ import '../core/services/remote_config_service.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/feedback/offline_banner.dart';
 import '../core/widgets/images/vyom_network_image.dart';
+import '../core/widgets/adult_only_route_gate.dart';
 import '../core/widgets/navigation/custom_bottom_nav_bar.dart';
 import 'call/services/call_signaling_service.dart';
 import 'chat/screens/chats_screen.dart';
@@ -514,7 +515,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     switch (index) {
       case 0:
-        return const AdultOnlyRouteGate(
+        return AdultOnlyRouteGate(
           requireAdultOnly: true,
           child: DiscoverScreen(),
         );

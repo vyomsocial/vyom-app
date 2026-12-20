@@ -8,15 +8,21 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../routes/route_names.dart';
+
 const _incomingCallChannelId = 'vyom_incoming_calls';
+const _datingMatchChannelId = 'vyom_dating_matches';
 
 @pragma('vm:entry-point')
 Future<void> handleCallPushBackgroundMessage(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
+  final messageType = message.data['type'];
   final callId = message.data['callId']?.toString();
-  if (callId == null || callId.isEmpty) return;
+  if (messageType != 'dating_match' && (callId == null || callId.isEmpty)) {
+    return;
+  }
 
   final notifications = FlutterLocalNotificationsPlugin();
   await notifications.initialize(
@@ -39,11 +45,46 @@ Future<void> handleCallPushBackgroundMessage(RemoteMessage message) async {
     ),
   );
 
+  await androidNotifications?.createNotificationChannel(
+    const AndroidNotificationChannel(
+      _datingMatchChannelId,
+      'Dating matches',
+      description: 'Private notifications about mutual VYOM matches.',
+      importance: Importance.defaultImportance,
+      playSound: true,
+    ),
+  );
+
+  if (messageType == 'dating_match') {
+    final matchId = message.data['matchId']?.toString();
+    if (matchId == null || matchId.isEmpty) return;
+    await notifications.show(
+      _matchNotificationId(matchId),
+      'New match',
+      'You have a new mutual match on VYOM.',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _datingMatchChannelId,
+          'Dating matches',
+          channelDescription:
+              'Private notifications about mutual VYOM matches.',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          autoCancel: true,
+          onlyAlertOnce: true,
+        ),
+      ),
+      payload: 'swipe-match:$matchId',
+    );
+    return;
+  }
   if (message.data['type'] == 'incoming_call_cancelled') {
+    if (callId == null || callId.isEmpty) return;
     await notifications.cancel(_notificationId(callId));
     return;
   }
   if (message.data['type'] != 'incoming_call') return;
+  if (callId == null || callId.isEmpty) return;
 
   final isVideo = message.data['callType'] == 'video';
   final callerName = message.data['callerName']?.toString().trim();
@@ -75,6 +116,13 @@ int _notificationId(String callId) {
   final prefixLength = prefix.length < 8 ? prefix.length : 8;
   return int.tryParse(prefix.substring(0, prefixLength), radix: 16) ??
       callId.hashCode & 0x7fffffff;
+}
+
+int _matchNotificationId(String matchId) {
+  final normalizedId = matchId.replaceAll('-', '');
+  final prefixLength = normalizedId.length < 8 ? normalizedId.length : 8;
+  return int.tryParse(normalizedId.substring(0, prefixLength), radix: 16) ??
+      matchId.hashCode & 0x7fffffff;
 }
 
 class CallPushNotificationService {
@@ -127,6 +175,15 @@ class CallPushNotificationService {
           enableVibration: true,
         ),
       );
+      await androidNotifications?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _datingMatchChannelId,
+          'Dating matches',
+          description: 'Private notifications about mutual VYOM matches.',
+          importance: Importance.defaultImportance,
+          playSound: true,
+        ),
+      );
 
       _foregroundSubscription = FirebaseMessaging.onMessage.listen(
         _handleForegroundMessage,
@@ -163,7 +220,11 @@ class CallPushNotificationService {
       if (launchDetails?.didNotificationLaunchApp == true &&
           launchCallId != null &&
           launchCallId.isNotEmpty) {
-        _handleCallTap(launchCallId);
+        if (launchCallId.startsWith('swipe-match:')) {
+          _openSwipeMatches();
+        } else {
+          _handleCallTap(launchCallId);
+        }
       }
 
       final initialMessage = await FirebaseMessaging.instance
@@ -192,6 +253,13 @@ class CallPushNotificationService {
 
   void _handleForegroundMessage(RemoteMessage message) {
     final type = message.data['type'];
+    if (type == 'dating_match') {
+      final matchId = message.data['matchId']?.toString();
+      if (matchId != null && matchId.isNotEmpty) {
+        unawaited(_showDatingMatchNotification(matchId));
+      }
+      return;
+    }
     final callId = message.data['callId']?.toString();
     if (callId == null || callId.isEmpty) return;
     if (type == 'incoming_call_cancelled') {
@@ -202,6 +270,10 @@ class CallPushNotificationService {
   }
 
   void _handleMessageTap(RemoteMessage message) {
+    if (message.data['type'] == 'dating_match') {
+      _openSwipeMatches();
+      return;
+    }
     if (message.data['type'] != 'incoming_call') return;
     final callId = message.data['callId']?.toString();
     if (callId == null || callId.isEmpty) return;
@@ -209,7 +281,12 @@ class CallPushNotificationService {
   }
 
   void _handleNotificationResponse(NotificationResponse response) {
-    final callId = response.payload?.trim();
+    final payload = response.payload?.trim();
+    if (payload?.startsWith('swipe-match:') == true) {
+      _openSwipeMatches();
+      return;
+    }
+    final callId = payload;
     if (callId == null || callId.isEmpty) return;
     _handleCallTap(callId);
   }
@@ -221,6 +298,40 @@ class CallPushNotificationService {
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
     navigator.popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _showDatingMatchNotification(String matchId) async {
+    await FlutterLocalNotificationsPlugin().show(
+      _matchNotificationId(matchId),
+      'New match',
+      'You have a new mutual match on VYOM.',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _datingMatchChannelId,
+          'Dating matches',
+          channelDescription:
+              'Private notifications about mutual VYOM matches.',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          autoCancel: true,
+          onlyAlertOnce: true,
+        ),
+      ),
+      payload: 'swipe-match:$matchId',
+    );
+  }
+
+  void _openSwipeMatches() {
+    if (Supabase.instance.client.auth.currentUser == null) return;
+    final navigator = navigatorKey.currentState;
+    if (navigator != null) {
+      navigator.pushNamed(RouteNames.vyomSwipeMatches);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Supabase.instance.client.auth.currentUser == null) return;
+      navigatorKey.currentState?.pushNamed(RouteNames.vyomSwipeMatches);
+    });
   }
 
   void _queueIncomingCall(String callId) {
