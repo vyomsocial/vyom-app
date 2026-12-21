@@ -93,23 +93,25 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
   }
 
   Future<void> _loadCircleAndPosts() async {
-    setState(() => _isLoading = true);
+    if (_community == null && _posts.isEmpty) {
+      setState(() => _isLoading = true);
+    }
     try {
-      Map<String, dynamic>? community;
-      if (widget.communityId != null && widget.communityId!.isNotEmpty) {
-        community = await DatabaseService.instance.fetchCommunityById(
-          widget.communityId!,
-        );
-      }
+      final hasCommunityId =
+          widget.communityId != null && widget.communityId!.isNotEmpty;
       final results = await Future.wait([
+        hasCommunityId
+            ? DatabaseService.instance.fetchCommunityById(widget.communityId!)
+            : Future<Map<String, dynamic>?>.value(null),
         DatabaseService.instance.fetchCommunityPosts(
           circleName: widget.circleName,
           communityId: widget.communityId,
         ),
         DatabaseService.instance.fetchBlockedAndMutedIds(),
       ]);
-      final livePosts = results[0] as List<Map<String, dynamic>>;
-      final hiddenUserIds = results[1] as Set<String>;
+      final community = results[0] as Map<String, dynamic>?;
+      final livePosts = results[1] as List<Map<String, dynamic>>;
+      final hiddenUserIds = results[2] as Set<String>;
       final posts = livePosts
           .where(
             (post) =>

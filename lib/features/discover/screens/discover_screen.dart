@@ -85,6 +85,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   final Set<String> _rsvpEventIds = {};
   final Set<String> _pendingEventRsvps = {};
   final Set<String> _joinedCommunityIds = {};
+  final Set<String> _pendingCommunityIds = {};
   final Set<String> _joinedChallengeIds = {};
 
   static const List<
@@ -490,6 +491,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     DatabaseService.instance.userControlsChanges.addListener(
       _onUserControlsChanged,
     );
+    DatabaseService.instance.communityMembershipChanges.addListener(
+      _onCommunityMembershipChanged,
+    );
+    _syncJoinedCommunitiesFromCache();
     _loadProfiles();
     _loadNearbyPlaces();
     _loadUnreadNotifications();
@@ -537,6 +542,24 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     } catch (_) {}
   }
 
+  void _syncJoinedCommunitiesFromCache() {
+    final cached = DatabaseService.instance.cachedCommunities;
+    if (cached.isEmpty) return;
+    _joinedCommunityIds
+      ..clear()
+      ..addAll(
+        cached
+            .where((c) => c['is_joined'] == true)
+            .map((c) => c['id']?.toString() ?? '')
+            .where((id) => id.isNotEmpty),
+      );
+  }
+
+  void _onCommunityMembershipChanged() {
+    if (!mounted) return;
+    setState(_syncJoinedCommunitiesFromCache);
+  }
+
   void _onUserControlsChanged() {
     if (mounted) _loadProfiles(forceRefresh: true);
   }
@@ -569,6 +592,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     );
     DatabaseService.instance.userControlsChanges.removeListener(
       _onUserControlsChanged,
+    );
+    DatabaseService.instance.communityMembershipChanges.removeListener(
+      _onCommunityMembershipChanged,
     );
     _bargRefreshDebounce?.cancel();
     _bargProfilesChannel?.unsubscribe();
@@ -700,7 +726,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final requestId = ++_profileLoadRequestId;
     var hiddenUserIds = <String>{};
     final bargUserIdsByUsername = <String, String>{};
-    if (mounted) setState(() => _isLoadingProfiles = true);
+    if (mounted && _profiles.isEmpty) {
+      setState(() => _isLoadingProfiles = true);
+    }
 
     // 1. Load Recommended for You profiles independently so other sections never block it
     try {
@@ -2861,16 +2889,24 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Future<void> _toggleTrendingCommunityMembership(Map<String, String> c) async {
     final id = c['id'] ?? '';
-    if (id.isEmpty) return;
+    if (id.isEmpty || _pendingCommunityIds.contains(id)) return;
+    HapticFeedback.lightImpact();
     final wasJoined = _joinedCommunityIds.contains(id);
     if (wasJoined) {
+      setState(() {
+        _pendingCommunityIds.add(id);
+        _joinedCommunityIds.remove(id);
+      });
       final ok = await DatabaseService.instance.toggleCommunityMembership(
         id,
         false,
       );
       if (!mounted) return;
+      setState(() {
+        _pendingCommunityIds.remove(id);
+        if (!ok) _joinedCommunityIds.add(id);
+      });
       if (ok) {
-        setState(() => _joinedCommunityIds.remove(id));
         _showSnack('Left ${c['title']}');
       } else {
         _showSnack('Could not leave ${c['title']}.');
@@ -2878,18 +2914,30 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       return;
     }
 
+    final requiresApproval = c['requiresApproval'] == 'true';
+    setState(() {
+      _pendingCommunityIds.add(id);
+      if (!requiresApproval) {
+        _joinedCommunityIds.add(id);
+      }
+    });
     final res = await DatabaseService.instance.applyOrJoinCommunity(
       communityId: id,
     );
     if (!mounted) return;
+    setState(() => _pendingCommunityIds.remove(id));
     if (res.success) {
       if (res.status == 'pending') {
+        setState(() => _joinedCommunityIds.remove(id));
         _showSnack('Request sent to ${c['title']}');
       } else {
         setState(() => _joinedCommunityIds.add(id));
         _showSnack('Joined ${c['title']}!');
       }
     } else {
+      if (!requiresApproval) {
+        setState(() => _joinedCommunityIds.remove(id));
+      }
       _showSnack(res.errorMessage ?? 'Could not join ${c['title']}.');
     }
   }

@@ -113,7 +113,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadAllProfileData() async {
-    setState(() => _isLoading = true);
+    if (_completeProfile == null && _legacyProfile == null) {
+      setState(() => _isLoading = true);
+    }
     try {
       final myId = DatabaseService.instance.currentUserId;
       final results = await Future.wait([
@@ -136,6 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         myId != null
             ? DatabaseService.instance.fetchProfileHighlights(myId)
             : Future<List<Map<String, dynamic>>>.value(const []),
+        DatabaseService.instance.isAdultAccount(),
       ]);
 
       final liveComplete = ProfileService.instance.cachedProfile;
@@ -145,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final savedPosts = results[4] as List<Map<String, dynamic>>;
       final prefs = results[5] as SharedPreferences;
       final highlights = results[6] as List<Map<String, dynamic>>;
-      final isAdultEligible = await DatabaseService.instance.isAdultAccount();
+      final isAdultEligible = results[7] as bool;
 
       String? savedCover;
       final key = 'vyom_cover_url_${myId ?? 'guest'}';
