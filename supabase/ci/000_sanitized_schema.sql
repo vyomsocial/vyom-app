@@ -1162,4 +1162,16 @@ CREATE TABLE IF NOT EXISTS public.community_posts (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.media_assets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  bucket_name text NOT NULL DEFAULT 'vyom',
+  object_key text,
+  purpose text,
+  content_type text,
+  byte_size bigint,
+  status text NOT NULL DEFAULT 'pending',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 COMMIT;
