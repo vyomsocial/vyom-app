@@ -42,7 +42,11 @@ class AiService {
 
     final message = result.status == AiCapabilityStatus.consentRequired
         ? 'AI consent is required. Review your AI consent in Settings and try again.'
-        : 'VYOM AI is unavailable right now. Please try again later.';
+        : (result.errorMessage != null &&
+                  result.errorMessage!.trim().isNotEmpty &&
+                  !result.errorMessage!.contains('Supabase')
+              ? result.errorMessage!.trim()
+              : 'VYOM AI is unavailable right now. Please try again later.');
     throw AiServiceException(message);
   }
 
@@ -55,7 +59,11 @@ class AiService {
     }
     final message = result.status == AiCapabilityStatus.consentRequired
         ? 'AI consent is required. Review your AI consent in Settings and try again.'
-        : 'AI bio suggestions are unavailable right now. Please try again later.';
+        : (result.errorMessage != null &&
+                  result.errorMessage!.trim().isNotEmpty &&
+                  !result.errorMessage!.contains('Supabase')
+              ? result.errorMessage!.trim()
+              : 'AI bio suggestions are unavailable right now. Please try again later.');
     throw AiServiceException(message);
   }
 }

@@ -7,6 +7,7 @@ class ProfileMediaItem {
     this.imageUrl = '',
     this.videoUrl = '',
     this.thumbnailUrl = '',
+    this.createdAt = '',
   });
 
   final String id;
@@ -16,6 +17,8 @@ class ProfileMediaItem {
   final String imageUrl;
   final String videoUrl;
   final String thumbnailUrl;
+  final String createdAt;
 
   bool get isVideo => videoUrl.isNotEmpty;
+  bool get hasMedia => isVideo || imageUrl.trim().isNotEmpty;
 }

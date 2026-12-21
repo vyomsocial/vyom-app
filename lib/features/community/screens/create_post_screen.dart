@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../core/routes/route_names.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/services/storage_media_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -45,6 +47,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   MediaUploadStage _uploadStage = MediaUploadStage.idle;
   Uint8List? _selectedMediaBytes;
   String? _selectedMediaPathOrExt;
+  String? _selectedMediaIdempotencyKey;
   MediaKind _selectedMediaKind = MediaKind.image;
   final ImagePicker _picker = ImagePicker();
 
@@ -124,6 +127,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       setState(() {
         _selectedMediaBytes = bytes;
         _selectedMediaPathOrExt = validation.normalizedExtension;
+        _selectedMediaIdempotencyKey = const Uuid().v4();
         _selectedMediaKind = MediaKind.image;
       });
     } catch (_) {
@@ -165,6 +169,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       setState(() {
         _selectedMediaBytes = bytes;
         _selectedMediaPathOrExt = validation.normalizedExtension;
+        _selectedMediaIdempotencyKey = const Uuid().v4();
         _selectedMediaKind = MediaKind.video;
       });
     } catch (_) {
@@ -233,6 +238,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             bytes: _selectedMediaBytes!,
             rawPathOrExt: _selectedMediaPathOrExt ?? 'jpg',
             fallbackKind: _selectedMediaKind,
+            idempotencyKey: _selectedMediaIdempotencyKey,
           );
       mediaUrl = uploadResult.url;
       mediaType = uploadResult.mediaType;
@@ -310,6 +316,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               : (DatabaseService.instance.lastCommunityPostError ??
                     'Could not publish post. Please sign in and try again.'),
         ),
+        action:
+            !ok &&
+                (DatabaseService.instance.lastCommunityPostError
+                        ?.toLowerCase()
+                        .contains('onboarding') ==
+                    true)
+            ? SnackBarAction(
+                label: 'Verify Age',
+                textColor: Colors.white,
+                onPressed: () {
+                  Navigator.pushNamed(context, RouteNames.onboardingFlow);
+                },
+              )
+            : null,
       ),
     );
     if (ok) Navigator.pop(context, true);

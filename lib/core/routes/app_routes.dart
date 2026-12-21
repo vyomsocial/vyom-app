@@ -78,6 +78,7 @@ import '../../features/soulmatch/screens/soulmatch_preferences_screen.dart';
 import '../../features/subscriptions/screens/paywall_screen.dart';
 import '../../features/subscriptions/screens/subscription_tiers_screen.dart';
 import '../../features/trust/screens/safety_companion_screen.dart';
+import '../../features/trust/screens/verified_profile_screen.dart';
 import '../../features/trust/screens/video_verification_screen.dart';
 import '../../features/virtual_date/screens/shared_dreams_screen.dart';
 import '../../features/virtual_date/screens/virtual_date_home_screen.dart';
@@ -588,6 +589,9 @@ abstract class AppRoutes {
 
       case RouteNames.videoVerification:
         return _buildRoute(const VideoVerificationScreen(), settings);
+
+      case RouteNames.verifiedProfile:
+        return _buildRoute(const VerifiedProfileScreen(), settings);
 
       case RouteNames.safetyCompanion:
         return _buildRoute(const SafetyCompanionScreen(), settings);

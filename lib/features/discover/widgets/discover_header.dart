@@ -33,7 +33,7 @@ class DiscoverHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 5, 14, 0),
+          padding: const EdgeInsets.fromLTRB(10, 6, 12, 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

@@ -19,6 +19,25 @@ export type PurchaseStatus =
   | "expired"
   | "revoked";
 
+export type VyomPlusTier = "free" | "essential" | "pro" | "elite" | "premium";
+export type VyomPlusBasePlanId =
+  | "essential-149"
+  | "pro-499"
+  | "elite-799";
+
+export const VYOM_PLUS_BASE_PLAN_TIERS: Record<string, VyomPlusTier> = {
+  "essential-149": "essential",
+  "pro-499": "pro",
+  "elite-799": "elite",
+};
+
+export function resolveTierFromBasePlan(
+  basePlanId: string | null | undefined,
+): VyomPlusTier {
+  if (!basePlanId) return "premium";
+  return VYOM_PLUS_BASE_PLAN_TIERS[basePlanId] ?? "premium";
+}
+
 export interface VerifiedPlayPurchase {
   productId: PlayProductId;
   type: "subscription" | "consumable";
@@ -29,6 +48,11 @@ export interface VerifiedPlayPurchase {
   quantity: number;
   acknowledgementState: string;
   consumptionState: string | null;
+  basePlanId: string | null;
+  offerId: string | null;
+  isTrial: boolean;
+  trialStartedAt: string | null;
+  trialEndsAt: string | null;
 }
 
 interface GoogleServiceAccount {
@@ -131,6 +155,23 @@ export function mapSubscriptionPurchase(
   }
 
   const autoRenewingPlan = asRecord(item.autoRenewingPlan);
+  const offerDetails = asRecord(item.offerDetails);
+  const basePlanId = typeof offerDetails.basePlanId === "string" &&
+      offerDetails.basePlanId.trim().length > 0
+    ? offerDetails.basePlanId.trim()
+    : null;
+  const offerId = typeof offerDetails.offerId === "string" &&
+      offerDetails.offerId.trim().length > 0
+    ? offerDetails.offerId.trim()
+    : null;
+  const offerTags = Array.isArray(offerDetails.offerTags)
+    ? offerDetails.offerTags.map((tag) => String(tag).toLowerCase())
+    : [];
+  const startTime = parseExpiry(purchase.startTime);
+  const isTrialOffer = offerId !== null &&
+      (offerId.toLowerCase().includes("trial") ||
+        offerTags.some((t) => t.includes("trial"))) &&
+    (status === "active" || status === "cancelled" || status === "grace_period");
   return {
     productId,
     type: "subscription",
@@ -146,6 +187,11 @@ export function mapSubscriptionPurchase(
       purchase.acknowledgementState ?? "ACKNOWLEDGEMENT_STATE_UNSPECIFIED",
     ),
     consumptionState: null,
+    basePlanId,
+    offerId,
+    isTrial: isTrialOffer,
+    trialStartedAt: isTrialOffer ? startTime : null,
+    trialEndsAt: isTrialOffer ? expiresAt : null,
   };
 }
 
@@ -186,6 +232,11 @@ export function mapOneTimePurchase(
       purchase.acknowledgementState ?? "ACKNOWLEDGEMENT_STATE_UNSPECIFIED",
     ),
     consumptionState: String(purchase.consumptionState ?? "0"),
+    basePlanId: null,
+    offerId: null,
+    isTrial: false,
+    trialStartedAt: null,
+    trialEndsAt: null,
   };
 }
 

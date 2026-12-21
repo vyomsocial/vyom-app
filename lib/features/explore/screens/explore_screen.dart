@@ -15,6 +15,7 @@ import '../../../core/services/storage_media_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/count_formatter.dart';
+import '../../../core/utils/post_timestamp_formatter.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
 import '../../../core/widgets/navigation/custom_app_bar.dart';
 import '../../../core/widgets/states/vyom_skeleton.dart';
@@ -31,6 +32,7 @@ class _ExplorePost {
   final String avatarUrl;
   final bool isVerified;
   final String timeAgo;
+  final DateTime? createdAt;
   final String location;
   final String text;
   final String? mediaUrl;
@@ -48,6 +50,7 @@ class _ExplorePost {
     required this.avatarUrl,
     this.isVerified = false,
     required this.timeAgo,
+    this.createdAt,
     this.location = '',
     required this.text,
     this.mediaUrl,
@@ -75,6 +78,13 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen>
     with WidgetsBindingObserver {
   String _selectedFilter = 'All';
+  static bool _hasValidPostMedia(String? url) {
+    final trimmed = url?.trim() ?? '';
+    if (trimmed.isEmpty) return false;
+    return VyomNetworkImage.isNetworkReference(trimmed) ||
+        trimmed.startsWith('assets/');
+  }
+
   String? _selectedTag;
   bool _isLoading = false;
   bool _isLoadingMore = false;
@@ -302,7 +312,7 @@ class _ExploreScreenState extends State<ExploreScreen>
         final content = c['content']?.toString().trim() ?? '';
         final combined = [title, content].where((s) => s.isNotEmpty).join('\n');
         final mediaUrl = communityPostMediaReference(c);
-        final hasMedia = mediaUrl.isNotEmpty;
+        final hasMedia = _hasValidPostMedia(mediaUrl);
         final mediaType = c['media_type']?.toString().toLowerCase();
         final isVideo =
             hasMedia &&
@@ -340,6 +350,9 @@ class _ExploreScreenState extends State<ExploreScreen>
               emotionalResonance: 90.0,
             );
 
+        final createdAt = PostTimestampFormatter.parseUtcTimestamp(
+          c['created_at'],
+        );
         addCandidate(
           ownerKey,
           _ExplorePost(
@@ -348,7 +361,8 @@ class _ExploreScreenState extends State<ExploreScreen>
             handle: c['circle_name']?.toString() ?? '@vyom',
             avatarUrl: authorAvatar,
             isVerified: resolvedProfile.isVerified,
-            timeAgo: 'Live',
+            timeAgo: PostTimestampFormatter.formatRelative(createdAt),
+            createdAt: createdAt,
             text: combined.isNotEmpty ? combined : 'Community update',
             mediaUrl: hasMedia ? mediaUrl : null,
             videoUrl: isVideo ? mediaUrl : null,
@@ -367,9 +381,10 @@ class _ExploreScreenState extends State<ExploreScreen>
       for (final r in vyomReels) {
         final id = 'reel_${r['id']?.toString() ?? grouped.length}';
         final thumb = r['thumbnail_url']?.toString().trim() ?? '';
-        final videoUrl = r['video_url']?.toString().trim() ?? '';
+        final videoUrl =
+            (r['object_key'] ?? r['video_url'])?.toString().trim() ?? '';
         final displayMedia = thumb.isNotEmpty ? thumb : videoUrl;
-        if (displayMedia.isEmpty) continue;
+        if (!_hasValidPostMedia(displayMedia)) continue;
         final authorName =
             r['author_name']?.toString().trim().isNotEmpty == true
             ? r['author_name'].toString().trim()
@@ -405,6 +420,9 @@ class _ExploreScreenState extends State<ExploreScreen>
               emotionalResonance: 92.0,
             );
 
+        final reelCreatedAt = PostTimestampFormatter.parseUtcTimestamp(
+          r['created_at'],
+        );
         addCandidate(
           ownerKey,
           _ExplorePost(
@@ -413,7 +431,8 @@ class _ExploreScreenState extends State<ExploreScreen>
             handle: '@${authorName.toLowerCase().replaceAll(' ', '.')}',
             avatarUrl: authorAvatar,
             isVerified: true,
-            timeAgo: 'Reel',
+            timeAgo: PostTimestampFormatter.formatRelative(reelCreatedAt),
+            createdAt: reelCreatedAt,
             text: caption.isNotEmpty ? caption : 'Shared a Vibe Reel',
             mediaUrl: displayMedia,
             videoUrl: videoUrl.isNotEmpty ? videoUrl : displayMedia,
@@ -481,6 +500,9 @@ class _ExploreScreenState extends State<ExploreScreen>
                   .followingCount,
             );
 
+        final bargCreatedAt = PostTimestampFormatter.parseUtcTimestamp(
+          b['barg_timestamp'] ?? b['created_at'],
+        );
         addCandidate(
           username,
           _ExplorePost(
@@ -489,11 +511,14 @@ class _ExploreScreenState extends State<ExploreScreen>
             handle: '@$username',
             avatarUrl: creatorAvatar,
             isVerified: resolvedBargProfile.isVerified,
-            timeAgo: 'Recent',
+            timeAgo: PostTimestampFormatter.formatRelative(bargCreatedAt),
+            createdAt: bargCreatedAt,
             location: postLocation,
             text: caption.isNotEmpty ? caption : 'Shared a moment on VYOM ✨',
-            mediaUrl: displayMedia,
-            videoUrl: media.videoUrl,
+            mediaUrl: _hasValidPostMedia(displayMedia) ? displayMedia : null,
+            videoUrl: _hasValidPostMedia(media.videoUrl)
+                ? media.videoUrl
+                : null,
             kind: kind,
             tags: tags,
             likes: (b['barg_likes_count'] as int?) ?? 0,
@@ -1686,14 +1711,47 @@ class _ExploreScreenState extends State<ExploreScreen>
                                   ],
                                 ],
                               ),
-                              Text(
-                                '${post.handle} • ${post.timeAgo}${post.location.isNotEmpty ? ' • ${post.location}' : ''}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF8C7D84),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              Builder(
+                                builder: (context) {
+                                  final timestamp = post.createdAt != null
+                                      ? PostTimestampFormatter.formatRelative(
+                                          post.createdAt,
+                                        )
+                                      : post.timeAgo;
+                                  final fullTimestamp =
+                                      PostTimestampFormatter.formatFullLocal(
+                                        post.createdAt,
+                                      );
+                                  final subtitle = [
+                                    post.handle,
+                                    if (timestamp.isNotEmpty) timestamp,
+                                    if (post.location.isNotEmpty) post.location,
+                                  ].join(' • ');
+                                  return GestureDetector(
+                                    onLongPress: fullTimestamp.isEmpty
+                                        ? null
+                                        : () => ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Published $fullTimestamp',
+                                                  ),
+                                                  duration: const Duration(
+                                                    seconds: 2,
+                                                  ),
+                                                ),
+                                              ),
+                                    child: Text(
+                                      subtitle,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF8C7D84),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -1847,16 +1905,17 @@ class _ExploreScreenState extends State<ExploreScreen>
               ),
             ),
 
-          // Media Image / Inline Video Player
+          // Media Image / Inline Video Player (never reserve blank space for text-only posts)
           if (post.kind == ExplorePostKind.video &&
-              post.videoUrl != null &&
-              post.videoUrl!.isNotEmpty)
+              _hasValidPostMedia(post.videoUrl))
             Stack(
               alignment: Alignment.center,
               children: [
                 _ExploreInlineVideoPlayer(
                   videoUrl: post.videoUrl!,
-                  thumbnailUrl: post.mediaUrl,
+                  thumbnailUrl: _hasValidPostMedia(post.mediaUrl)
+                      ? post.mediaUrl
+                      : null,
                   onDoubleTap: () => _triggerDoubleTapLike(post.id),
                   onOpenFull: () =>
                       Navigator.pushNamed(context, RouteNames.vibe),
@@ -1871,7 +1930,7 @@ class _ExploreScreenState extends State<ExploreScreen>
                   ),
               ],
             )
-          else if (post.mediaUrl != null)
+          else if (_hasValidPostMedia(post.mediaUrl))
             GestureDetector(
               onDoubleTap: () => _triggerDoubleTapLike(post.id),
               onTap: post.kind == ExplorePostKind.video

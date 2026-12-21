@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../core/services/app_permission_service.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/services/storage_media_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -22,6 +24,8 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
   final ImagePicker _picker = ImagePicker();
   XFile? _selectedVideo;
   int? _selectedVideoBytesLength;
+  String? _selectedVideoExt;
+  String? _uploadIdempotencyKey;
   String _selectedPrompt = 'My Sunday morning ritual ☕';
   String _selectedSound = 'Acoustic Soul — Velvet Chill';
   bool _verifiedOnly = false;
@@ -53,6 +57,12 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
   Future<void> _pickVideo(ImageSource source) async {
     if (_isUploading) return;
     try {
+      final hasPermission = source == ImageSource.camera
+          ? await AppPermissionService.instance.ensureCameraPermission(context)
+          : await AppPermissionService.instance.ensureGalleryPermission(
+              context,
+            );
+      if (!hasPermission || !mounted) return;
       final XFile? video = await _picker.pickVideo(
         source: source,
         maxDuration: const Duration(seconds: 60),
@@ -60,10 +70,11 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
       if (video == null || !mounted) return;
       final bytes = await video.readAsBytes();
       if (!mounted) return;
+      final rawExt = video.name.isNotEmpty ? video.name : video.path;
       final validation = StorageMediaService.validateMedia(
         bytes: bytes,
         bucket: 'vibe-videos',
-        rawPathOrExt: video.path,
+        rawPathOrExt: rawExt,
         fallbackKind: MediaKind.video,
       );
       if (!validation.isValid) {
@@ -80,6 +91,8 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
       setState(() {
         _selectedVideo = video;
         _selectedVideoBytesLength = bytes.length;
+        _selectedVideoExt = validation.normalizedExtension;
+        _uploadIdempotencyKey = const Uuid().v4();
         _uploadStage = MediaUploadStage.idle;
       });
     } catch (_) {
@@ -108,10 +121,15 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
     try {
       final bytes = await _selectedVideo!.readAsBytes();
       if (!mounted) return;
+      final rawExt =
+          _selectedVideoExt ??
+          (_selectedVideo!.name.isNotEmpty
+              ? _selectedVideo!.name
+              : _selectedVideo!.path);
       final validation = StorageMediaService.validateMedia(
         bytes: bytes,
         bucket: 'vibe-videos',
-        rawPathOrExt: _selectedVideo!.path,
+        rawPathOrExt: rawExt,
         fallbackKind: MediaKind.video,
       );
       if (!validation.isValid) {
@@ -142,6 +160,14 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
         prompt: _selectedPrompt,
         audioTrack: _selectedSound,
         caption: _captionController.text,
+        idempotencyKey: _uploadIdempotencyKey,
+        onProgress: (progress, stage) {
+          if (!mounted) return;
+          setState(() {
+            _uploadProgress = progress;
+            _uploadStage = stage;
+          });
+        },
       );
 
       if (!mounted) return;
@@ -165,8 +191,9 @@ class _VideoUploadScreenState extends State<VideoUploadScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Upload failed. Please sign in and check your network.',
+            content: Text(
+              DatabaseService.instance.lastVibeUploadError ??
+                  'Upload failed. Please sign in and check your network.',
             ),
             backgroundColor: context.vyomColors.error,
           ),

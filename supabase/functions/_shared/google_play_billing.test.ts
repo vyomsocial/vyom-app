@@ -3,6 +3,7 @@ import {
   mapSubscriptionPurchase,
   PLAY_PRODUCTS,
   playAccountIdHash,
+  resolveTierFromBasePlan,
 } from "./google_play_billing.ts";
 
 Deno.test("Play catalog separates the subscription from one-time consumables", () => {
@@ -172,5 +173,47 @@ Deno.test("purchase verification rejects mismatched products and invalid quantit
   );
   if (mismatched !== null || invalidQuantity !== null) {
     throw new Error("A mismatched or invalid purchase was accepted.");
+  }
+});
+
+Deno.test("VYOM Plus basePlanId maps cleanly to Essential, Pro, and Elite tiers", () => {
+  if (
+    resolveTierFromBasePlan("essential-149") !== "essential" ||
+    resolveTierFromBasePlan("pro-499") !== "pro" ||
+    resolveTierFromBasePlan("elite-799") !== "elite" ||
+    resolveTierFromBasePlan(null) !== "premium"
+  ) {
+    throw new Error("VYOM Plus base plan tier mapping failed.");
+  }
+});
+
+Deno.test("Subscriptions V2 extracts basePlanId, offerId, and 7-day trial state", () => {
+  const trialPurchase = mapSubscriptionPurchase(
+    {
+      subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+      acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+      startTime: "2026-12-21T00:00:00Z",
+      latestOrderId: "GPA.trial-1",
+      lineItems: [{
+        productId: "vyom_premium",
+        expiryTime: "2026-12-28T00:00:00Z",
+        autoRenewingPlan: { autoRenewEnabled: true },
+        offerDetails: {
+          basePlanId: "pro-499",
+          offerId: "free-trial-7d",
+          offerTags: ["free-trial"],
+        },
+      }],
+    },
+    "vyom_premium",
+    new Date("2026-12-21T12:00:00Z"),
+  );
+  if (
+    trialPurchase?.basePlanId !== "pro-499" ||
+    trialPurchase.offerId !== "free-trial-7d" ||
+    !trialPurchase.isTrial ||
+    trialPurchase.trialEndsAt !== "2026-12-28T00:00:00.000Z"
+  ) {
+    throw new Error("Expected Subscriptions V2 trial offer details to be extracted.");
   }
 });

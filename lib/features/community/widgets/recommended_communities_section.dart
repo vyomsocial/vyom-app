@@ -56,33 +56,61 @@ class _RecommendedCommunitiesSectionState
   @override
   void initState() {
     super.initState();
+    DatabaseService.instance.communityMembershipChanges.addListener(
+      _onMembershipChanged,
+    );
+    final cached = DatabaseService.instance.cachedCommunities;
+    if (cached.isNotEmpty) {
+      _applyRows(cached);
+      _isLoading = false;
+    }
     _loadLiveCommunities();
+  }
+
+  @override
+  void dispose() {
+    DatabaseService.instance.communityMembershipChanges.removeListener(
+      _onMembershipChanged,
+    );
+    super.dispose();
+  }
+
+  void _onMembershipChanged() {
+    if (!mounted) return;
+    final cached = DatabaseService.instance.cachedCommunities;
+    if (cached.isNotEmpty) {
+      setState(() => _applyRows(cached));
+    }
+    _loadLiveCommunities();
+  }
+
+  void _applyRows(List<Map<String, dynamic>> rows) {
+    _circles
+      ..clear()
+      ..addAll(
+        rows.map((community) {
+          final role = (community['membership_role']?.toString() ?? '')
+              .toLowerCase();
+          return CommunityCardData(
+            id: community['id']?.toString() ?? '',
+            name: community['name']?.toString() ?? 'Community',
+            category: (community['category']?.toString() ?? '').toLowerCase(),
+            description: community['description']?.toString() ?? '',
+            isJoined: community['is_joined'] == true,
+            isOwner: role == 'owner' || role == 'admin',
+            requiresApproval: community['requires_approval'] == true,
+            hasPendingApplication:
+                community['pending_request_type']?.toString() == 'application',
+          );
+        }),
+      );
   }
 
   Future<void> _loadLiveCommunities() async {
     final rows = await DatabaseService.instance.fetchCommunities(limit: 20);
     if (!mounted) return;
     setState(() {
-      _circles
-        ..clear()
-        ..addAll(
-          rows.map((community) {
-            final role = (community['membership_role']?.toString() ?? '')
-                .toLowerCase();
-            return CommunityCardData(
-              id: community['id']?.toString() ?? '',
-              name: community['name']?.toString() ?? 'Community',
-              category: (community['category']?.toString() ?? '').toLowerCase(),
-              description: community['description']?.toString() ?? '',
-              isJoined: community['is_joined'] == true,
-              isOwner: role == 'owner' || role == 'admin',
-              requiresApproval: community['requires_approval'] == true,
-              hasPendingApplication:
-                  community['pending_request_type']?.toString() ==
-                  'application',
-            );
-          }),
-        );
+      _applyRows(rows);
       _isLoading = false;
     });
   }
@@ -206,6 +234,8 @@ class _RecommendedCommunitiesSectionState
                   circleName: item.name,
                   category: item.category.toUpperCase(),
                   description: item.description,
+                  initialIsJoined: item.isJoined,
+                  initialRole: item.isOwner ? 'admin' : null,
                 ),
               ),
             );

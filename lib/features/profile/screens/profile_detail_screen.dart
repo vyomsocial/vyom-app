@@ -12,6 +12,7 @@ import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/count_formatter.dart';
+import '../../../core/utils/post_timestamp_formatter.dart';
 import '../../../core/widgets/brand/vyom_verification_badge.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
 import '../../../models/chat_model.dart';
@@ -22,6 +23,8 @@ import '../widgets/follow_list_sheet.dart';
 import '../widgets/vyom_username_pill.dart';
 import '../../swipe/models/swipe_profile.dart';
 import '../../swipe/screens/swipe_match_celebration_screen.dart';
+import '../../vibe/screens/vibe_screen.dart';
+import 'profile_media_detail_screen.dart';
 
 typedef FollowStatusLoader = Future<bool?> Function(String targetId);
 typedef ProfileAccessStatusLoader = Future<ProfileAccessStatus?> Function(
@@ -83,6 +86,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   List<Map<String, String>> _vibes = [];
   List<Map<String, dynamic>> _highlights = [];
   CompleteUserProfile? _completeProfile;
+  final Set<String> _likedPostIds = {};
+  final Set<String> _savedPostIds = {};
+  final Set<String> _pendingLikePostIds = {};
 
   static const ProfileModel _fallbackProfile = ProfileModel(
     id: '',
@@ -449,11 +455,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                       ? cp['thumbnail_url']?.toString() ?? ''
                       : mediaUrl,
                   'videoUrl': videoUrl,
-                  'title':
-                      cp['title']?.toString() ??
-                      cp['content']?.toString() ??
-                      'Post',
+                  'title': cp['content']?.toString().trim().isNotEmpty == true
+                      ? cp['content'].toString().trim()
+                      : (cp['title']?.toString() ?? 'Post'),
                   'isVideo': videoUrl.isNotEmpty ? '1' : '0',
+                  'createdAt': cp['created_at']?.toString() ?? '',
                 };
                 loadedPosts.add(postItem);
                 if (videoUrl.isNotEmpty) loadedVibes.add(postItem);
@@ -465,12 +471,14 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 loadedVibes.add({
                   'id': r['id']?.toString() ?? '',
                   'image': r['thumbnail_url']?.toString() ?? '',
-                  'videoUrl': r['video_url']?.toString() ?? '',
+                  'videoUrl':
+                      (r['object_key'] ?? r['video_url'])?.toString() ?? '',
                   'title':
                       r['caption']?.toString() ??
                       r['prompt']?.toString() ??
                       'Vibe',
                   'isVideo': '1',
+                  'createdAt': r['created_at']?.toString() ?? '',
                 });
               }
             }
@@ -505,9 +513,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 ? cp['thumbnail_url']?.toString() ?? ''
                 : mediaUrl,
             'videoUrl': videoUrl,
-            'title':
-                cp['title']?.toString() ?? cp['content']?.toString() ?? 'Post',
+            'title': cp['content']?.toString().trim().isNotEmpty == true
+                ? cp['content'].toString().trim()
+                : (cp['title']?.toString() ?? 'Post'),
             'isVideo': videoUrl.isNotEmpty ? '1' : '0',
+            'createdAt': cp['created_at']?.toString() ?? '',
           };
           if (id.isEmpty || seenPostIds.add(id)) {
             loadedPosts.add(postItem);
@@ -522,10 +532,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
           loadedVibes.add({
             'id': id,
             'image': r['thumbnail_url']?.toString() ?? '',
-            'videoUrl': r['video_url']?.toString() ?? '',
+            'videoUrl': (r['object_key'] ?? r['video_url'])?.toString() ?? '',
             'title':
                 r['caption']?.toString() ?? r['prompt']?.toString() ?? 'Vibe',
             'isVideo': '1',
+            'createdAt': r['created_at']?.toString() ?? '',
           });
         }
         loadedHighlights = List<Map<String, dynamic>>.from(results[2]);
@@ -538,6 +549,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             'videoUrl': media.videoUrl ?? '',
             'title': bp['barg_caption']?.toString() ?? 'Post',
             'isVideo': media.videoUrl?.isNotEmpty == true ? '1' : '0',
+            'createdAt':
+                (bp['barg_timestamp'] ?? bp['created_at'])?.toString() ?? '',
           };
           if (id.isEmpty || seenPostIds.add(id)) {
             loadedPosts.add(item);
@@ -1501,8 +1514,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                         children: [
                           _buildTabChip(
                             0,
-                            Icons.grid_on_rounded,
-                            'Posts (${_posts.length})',
+                            Icons.notes_rounded,
+                            'Posts (${_textOnlyPosts.length})',
                           ),
                           const SizedBox(width: 6),
                           _buildTabChip(
@@ -1933,6 +1946,15 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     );
   }
 
+  List<Map<String, String>> get _textOnlyPosts {
+    return _posts.where((item) {
+      final img = (item['image'] ?? '').trim();
+      final video = (item['videoUrl'] ?? '').trim();
+      final isVideo = item['isVideo'] == '1' && video.isNotEmpty;
+      return img.isEmpty && !isVideo;
+    }).toList();
+  }
+
   List<Map<String, String>> get _photoItems {
     final seen = <String>{};
     final result = <Map<String, String>>[];
@@ -2233,7 +2255,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     }
 
     final items = switch (_selectedTab) {
-      0 => _posts,
+      0 => _textOnlyPosts,
       1 => _vibes,
       _ => _photoItems,
     };
@@ -2249,7 +2271,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
         child: Center(
           child: Text(
             switch (_selectedTab) {
-              0 => 'No posts yet',
+              0 => 'No text posts yet',
               1 => 'No Vibes yet',
               _ => 'No photos yet',
             },
@@ -2261,91 +2283,585 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 6,
-        mainAxisSpacing: 6,
-        childAspectRatio: 0.85,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        final img = item['image'] ?? '';
-        final isVideo = item['isVideo'] == '1';
-        final videoUrl = item['videoUrl'] ?? '';
-        final hasPlayableVideo = isVideo && videoUrl.isNotEmpty;
-        return GestureDetector(
-          onTap: () => Navigator.pushNamed(
-            context,
-            RouteNames.profileMediaDetail,
-            arguments: ProfileMediaItem(
-              id: item['id'] ?? '',
-              ownerId: effectiveProfile.id,
-              ownerName: effectiveProfile.name,
-              caption: item['title'] ?? '',
-              imageUrl: hasPlayableVideo ? '' : img,
-              videoUrl: hasPlayableVideo ? videoUrl : '',
-              thumbnailUrl: hasPlayableVideo ? img : '',
+    if (_selectedTab == 0) {
+      final mediaFeedItems = _toProfileMediaItems(
+        items,
+        effectiveProfile: effectiveProfile,
+        isPhotos: false,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var idx = 0; idx < items.length; idx++)
+            _buildTwitterPostCard(
+              context,
+              item: items[idx],
+              index: idx,
+              feedItems: mediaFeedItems,
+              effectiveProfile: effectiveProfile,
+            ),
+        ],
+      );
+    }
+
+    final mediaItems = items;
+    final feedItems = _toProfileMediaItems(
+      mediaItems,
+      effectiveProfile: effectiveProfile,
+      isPhotos: _selectedTab == 2,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            crossAxisSpacing: 6,
+            mainAxisSpacing: 6,
+            childAspectRatio: 0.85,
+          ),
+          itemCount: mediaItems.length,
+          itemBuilder: (context, index) {
+            final item = mediaItems[index];
+            final img = item['image'] ?? '';
+            final isVideo = item['isVideo'] == '1';
+            final relTime = PostTimestampFormatter.formatRelative(
+              item['createdAt'],
+            );
+            return GestureDetector(
+              onTap: () {
+                if (_selectedTab == 1) {
+                  _openUserVibesFeed(
+                    initialIndex: index,
+                    effectiveProfile: effectiveProfile,
+                  );
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => ProfileMediaDetailScreen(
+                        item: feedItems[index],
+                        items: feedItems,
+                        initialIndex: index,
+                        ownerAvatarUrl: _galleryPhotos.isNotEmpty
+                            ? _galleryPhotos.first
+                            : effectiveProfile.imageUrl,
+                        ownerUsername: effectiveProfile.username,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: ThemeController.cardColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: ThemeController.borderColor(context),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (img.isNotEmpty)
+                      VyomNetworkImage(
+                        imageUrl: img,
+                        fit: BoxFit.cover,
+                        memCacheWidth: 280,
+                      ),
+                    if (isVideo)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    if (relTime.isNotEmpty)
+                      Positioned(
+                        bottom: 6,
+                        left: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            relTime,
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  List<ProfileMediaItem> _toProfileMediaItems(
+    List<Map<String, String>> rawItems, {
+    required ProfileModel effectiveProfile,
+    required bool isPhotos,
+  }) {
+    return rawItems.map((item) {
+      final img = (item['image'] ?? '').trim();
+      final video = (item['videoUrl'] ?? '').trim();
+      final hasVideo = item['isVideo'] == '1' && video.isNotEmpty;
+      return ProfileMediaItem(
+        id: item['id'] ?? '',
+        ownerId: effectiveProfile.id,
+        ownerName: effectiveProfile.name,
+        caption: item['title'] ?? '',
+        imageUrl: isPhotos ? img : (hasVideo ? '' : img),
+        videoUrl: hasVideo ? video : '',
+        thumbnailUrl: hasVideo ? img : '',
+        createdAt: item['createdAt'] ?? '',
+      );
+    }).toList();
+  }
+
+  Widget _buildTwitterPostCard(
+    BuildContext context, {
+    required Map<String, String> item,
+    required int index,
+    required List<ProfileMediaItem> feedItems,
+    required ProfileModel effectiveProfile,
+  }) {
+    final postId = item['id'] ?? '';
+    final relTime = PostTimestampFormatter.formatRelative(item['createdAt']);
+    final isLiked = _likedPostIds.contains(postId);
+    final isSaved = _savedPostIds.contains(postId);
+    final avatarUrl = _galleryPhotos.isNotEmpty
+        ? _galleryPhotos.first
+        : effectiveProfile.imageUrl;
+    final textCol = ThemeController.textColor(context);
+    final subCol = ThemeController.subtextColor(context);
+    final username = (effectiveProfile.username ?? '').trim();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => ProfileMediaDetailScreen(
+              item: feedItems[index],
+              items: feedItems,
+              initialIndex: index,
+              ownerAvatarUrl: avatarUrl,
+              ownerUsername: username.isNotEmpty ? username : null,
             ),
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.outlineVariant),
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: ThemeController.cardColor(context),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: ThemeController.borderColor(context)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipOval(
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: avatarUrl.trim().isNotEmpty
+                          ? VyomNetworkImage(
+                              imageUrl: avatarUrl,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 96,
+                            )
+                          : Container(
+                              color: AppColors.primary.withValues(alpha: 0.14),
+                              alignment: Alignment.center,
+                              child: Text(
+                                effectiveProfile.name.isNotEmpty
+                                    ? effectiveProfile.name[0].toUpperCase()
+                                    : 'V',
+                                style: AppTextStyles.titleSm(
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                effectiveProfile.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.titleSm(color: textCol),
+                              ),
+                            ),
+                            if (effectiveProfile.hasVerifiedBadge ||
+                                effectiveProfile.isPremium) ...[
+                              const SizedBox(width: 4),
+                              VyomVerificationBadge(
+                                isVerified: effectiveProfile.hasVerifiedBadge,
+                                isOfficial: effectiveProfile.isOfficial,
+                                isPremium: effectiveProfile.isPremium,
+                                size: 14,
+                              ),
+                            ],
+                          ],
+                        ),
+                        if (username.isNotEmpty || relTime.isNotEmpty)
+                          Text(
+                            [
+                              if (username.isNotEmpty) '@$username',
+                              if (relTime.isNotEmpty) relTime,
+                            ].join(' · '),
+                            style: TextStyle(fontSize: 11.5, color: subCol),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                item['title'] ?? '',
+                style: TextStyle(fontSize: 14.5, height: 1.45, color: textCol),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _toggleProfilePostLike(postId),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isLiked ? Icons.favorite : Icons.favorite_border,
+                            size: 18,
+                            color: isLiked ? AppColors.error : subCol,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isLiked ? 'Liked' : 'Like',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isLiked ? AppColors.error : subCol,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _openProfilePostComments(postId),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 17,
+                            color: subCol,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Comment',
+                            style: TextStyle(fontSize: 12, color: subCol),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _toggleProfilePostSave(postId),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: Icon(
+                        isSaved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 19,
+                        color: isSaved ? AppColors.primary : subCol,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleProfilePostLike(String postId) async {
+    if (postId.isEmpty || _pendingLikePostIds.contains(postId)) return;
+    final wasLiked = _likedPostIds.contains(postId);
+    setState(() {
+      _pendingLikePostIds.add(postId);
+      if (wasLiked) {
+        _likedPostIds.remove(postId);
+      } else {
+        _likedPostIds.add(postId);
+      }
+    });
+    try {
+      final ok = await DatabaseService.instance.toggleExplorePostLike(
+        postId,
+        !wasLiked,
+      );
+      if (!ok && mounted) {
+        setState(() {
+          if (wasLiked) {
+            _likedPostIds.add(postId);
+          } else {
+            _likedPostIds.remove(postId);
+          }
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _pendingLikePostIds.remove(postId));
+    }
+  }
+
+  Future<void> _toggleProfilePostSave(String postId) async {
+    if (postId.isEmpty) return;
+    final wasSaved = _savedPostIds.contains(postId);
+    setState(() {
+      if (wasSaved) {
+        _savedPostIds.remove(postId);
+      } else {
+        _savedPostIds.add(postId);
+      }
+    });
+    final ok = await DatabaseService.instance.togglePostBookmark(
+      postId,
+      !wasSaved,
+    );
+    if (!ok && mounted) {
+      setState(() {
+        if (wasSaved) {
+          _savedPostIds.add(postId);
+        } else {
+          _savedPostIds.remove(postId);
+        }
+      });
+    }
+  }
+
+  Future<void> _openProfilePostComments(String postId) async {
+    if (postId.isEmpty) return;
+    final commentCtrl = TextEditingController();
+    var comments = await DatabaseService.instance.fetchExploreComments(postId);
+    if (!mounted) {
+      commentCtrl.dispose();
+      return;
+    }
+    var submitting = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ThemeController.cardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          return Padding(
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (img.isNotEmpty)
-                  VyomNetworkImage(
-                    imageUrl: img,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 280,
-                  )
-                else
-                  Container(
-                    color: AppColors.softRose,
-                    padding: const EdgeInsets.all(6),
-                    child: Center(
-                      child: Text(
-                        item['title'] ?? 'Post',
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                Text(
+                  'Comments (${comments.length})',
+                  style: AppTextStyles.titleSm(
+                    color: ThemeController.textColor(ctx),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  child: comments.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Text(
+                            'No comments yet. Be the first to reply!',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.bodySm(
+                              color: ThemeController.subtextColor(ctx),
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: comments.length,
+                          separatorBuilder: (_, _) => const Divider(height: 12),
+                          itemBuilder: (_, idx) {
+                            final c = comments[idx];
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  c['author_name']?.toString() ?? 'Member',
+                                  style: AppTextStyles.labelSm(
+                                    color: ThemeController.textColor(ctx),
+                                  ).copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  c['content']?.toString() ?? '',
+                                  style: AppTextStyles.bodySm(
+                                    color: ThemeController.textColor(ctx),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: commentCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'Write a reply...',
+                          border: OutlineInputBorder(),
+                          isDense: true,
                         ),
                       ),
                     ),
-                  ),
-                if (isVideo)
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        shape: BoxShape.circle,
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: AppColors.primary,
                       ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        size: 13,
-                        color: Colors.white,
-                      ),
+                      onPressed: submitting
+                          ? null
+                          : () async {
+                              final text = commentCtrl.text.trim();
+                              if (text.isEmpty) return;
+                              submitting = true;
+                              final ok = await DatabaseService.instance
+                                  .addExploreComment(postId, text);
+                              if (ok) {
+                                commentCtrl.clear();
+                                comments = await DatabaseService.instance
+                                    .fetchExploreComments(postId);
+                                if (ctx.mounted) setSheetState(() {});
+                              }
+                              submitting = false;
+                            },
                     ),
-                  ),
+                  ],
+                ),
               ],
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
+    );
+    commentCtrl.dispose();
+  }
+
+  void _openUserVibesFeed({
+    required int initialIndex,
+    required ProfileModel effectiveProfile,
+  }) {
+    final avatar = _galleryPhotos.isNotEmpty
+        ? _galleryPhotos.first
+        : effectiveProfile.imageUrl;
+    final userVibes = _vibes.map((v) {
+      return VibeItem(
+        id: v['id'] ?? '',
+        userName: effectiveProfile.name,
+        age: effectiveProfile.age,
+        creatorId: effectiveProfile.id,
+        profession: effectiveProfile.profession,
+        location: effectiveProfile.location,
+        compatibility: effectiveProfile.compatibilityMatch.round(),
+        prompt: v['title'] ?? '',
+        audioTrack: 'Original Audio',
+        avatarUrl: avatar,
+        thumbnailUrl: (v['image'] ?? '').trim().isNotEmpty ? v['image'] : null,
+        videoUrl: (v['videoUrl'] ?? '').trim().isNotEmpty
+            ? v['videoUrl']
+            : null,
+        interestTags: effectiveProfile.tags,
+        likes: 0,
+        comments: 0,
+        fallbackColor: AppColors.primary,
+        authorProfile: effectiveProfile,
+      );
+    }).toList();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => VibeScreen(
+          isTabActive: true,
+          initialUserVibes: userVibes,
+          initialIndex: initialIndex,
+          scopedUserName: effectiveProfile.name,
+        ),
+      ),
     );
   }
 

@@ -6,6 +6,7 @@ import { validateAdminMutationResponse } from "../lib/adminMutation.mjs";
 type SectionKey =
   | "teen_safety"
   | "guardian_consent"
+  | "identity_verifications"
   | "reports"
   | "r2_media"
   | "subscriptions"
@@ -54,6 +55,10 @@ export default function AdminModulesWorkspace({ accessToken }: Props) {
           break;
         case "guardian_consent":
           action = "guardian_consents";
+          if (filter) params.set("status", filter);
+          break;
+        case "identity_verifications":
+          action = "identity_verifications_queue";
           if (filter) params.set("status", filter);
           break;
         case "reports":
@@ -142,6 +147,7 @@ export default function AdminModulesWorkspace({ accessToken }: Props) {
   const tabs: Array<{ id: SectionKey; label: string }> = [
     { id: "teen_safety", label: "Teen Safety & Age" },
     { id: "guardian_consent", label: "Guardian Consent" },
+    { id: "identity_verifications", label: "Verified Badges" },
     { id: "reports", label: "Reports Queue" },
     { id: "r2_media", label: "R2 Media" },
     { id: "subscriptions", label: "Subscriptions & Play" },
@@ -286,6 +292,15 @@ export default function AdminModulesWorkspace({ accessToken }: Props) {
                   <th className="py-2 pr-3">Status</th>
                   <th className="py-2 pr-3">Delivery</th>
                   <th className="py-2">Expires</th>
+                </tr>
+              )}
+              {section === "identity_verifications" && (
+                <tr>
+                  <th className="py-2 pr-3">Applicant</th>
+                  <th className="py-2 pr-3">Document</th>
+                  <th className="py-2 pr-3">Tier</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2">Actions</th>
                 </tr>
               )}
               {section === "reports" && (
@@ -467,6 +482,94 @@ export default function AdminModulesWorkspace({ accessToken }: Props) {
                       <td className="py-2 pr-3">{String(row.result ?? "")}</td>
                       <td className="py-2 pr-3 max-w-xs truncate">{String(row.reason ?? "")}</td>
                       <td className="py-2">{String(row.created_at ?? "")}</td>
+                    </>
+                  )}
+                  {section === "identity_verifications" && (
+                    <>
+                      <td className="py-2 pr-3">
+                        <div className="font-semibold text-white">{String(row.full_legal_name ?? "—")}</div>
+                        <div className="font-mono text-[10px] text-slate-400">{String(row.user_id ?? "")}</div>
+                      </td>
+                      <td className="py-2 pr-3">
+                        <div>{String(row.document_type ?? "")} ({String(row.document_country ?? "—")})</div>
+                        <div className="mt-1 flex gap-2">
+                          {Boolean(row.selfie_media_id) && (
+                            <button
+                              type="button"
+                              onClick={() => void previewR2Media(String(row.selfie_media_id))}
+                              className="text-violet-300 underline"
+                            >
+                              Selfie
+                            </button>
+                          )}
+                          {Boolean(row.id_document_media_id) && (
+                            <button
+                              type="button"
+                              onClick={() => void previewR2Media(String(row.id_document_media_id))}
+                              className="text-violet-300 underline"
+                            >
+                              Gov ID
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-2 pr-3">{String(row.membership_tier_at_submission ?? "—")}</td>
+                      <td className="py-2 pr-3">{String(row.status ?? "")}</td>
+                      <td className="py-2">
+                        <div className="flex flex-wrap gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void runPostAction(
+                                {
+                                  action: "review_identity_verification",
+                                  applicationId: row.id,
+                                  decision: "approved",
+                                  reviewerNotes: reasonInput || "Approved after selfie & ID review",
+                                },
+                                "Identity verification approved",
+                              )
+                            }
+                            className="rounded bg-emerald-600/80 px-2 py-1 text-[11px] text-white"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void runPostAction(
+                                {
+                                  action: "review_identity_verification",
+                                  applicationId: row.id,
+                                  decision: "additional_information_required",
+                                  reason: reasonInput || "Please upload a clearer selfie and government ID",
+                                },
+                                "Requested additional verification info",
+                              )
+                            }
+                            className="rounded bg-amber-600/80 px-2 py-1 text-[11px] text-white"
+                          >
+                            Request Info
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void runPostAction(
+                                {
+                                  action: "review_identity_verification",
+                                  applicationId: row.id,
+                                  decision: "rejected",
+                                  reason: reasonInput || "Submitted document could not be verified",
+                                },
+                                "Identity verification rejected",
+                              )
+                            }
+                            className="rounded bg-rose-600/80 px-2 py-1 text-[11px] text-white"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </td>
                     </>
                   )}
                 </tr>

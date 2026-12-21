@@ -37,9 +37,45 @@ void main() {
     expect(profiles, hasLength(1));
     expect(profiles.single.id, 'only');
   });
+
+  test(
+    'prioritizes recent signups (newest first) ahead of rotated older profiles',
+    () {
+      final now = DateTime.utc(2026, 12, 21, 12, 0);
+      final older1 = _profile(
+        'old-1',
+        createdAt: now.subtract(const Duration(days: 10)),
+      );
+      final older2 = _profile(
+        'old-2',
+        createdAt: now.subtract(const Duration(days: 12)),
+      );
+      final newUser = _profile(
+        'new-user',
+        createdAt: now.subtract(const Duration(minutes: 5)),
+      );
+      final newerUser = _profile(
+        'newer-user',
+        createdAt: now.subtract(const Duration(minutes: 1)),
+      );
+
+      final prepared = DiscoveryProfileRotation.prepare(
+        [older1, newUser, older2, newerUser],
+        previousFirstId: 'newer-user',
+        random: Random(2),
+        now: now,
+      );
+
+      expect(prepared.take(2).map((p) => p.id).toList(), [
+        'newer-user',
+        'new-user',
+      ]);
+      expect(prepared.skip(2).map((p) => p.id).toSet(), {'old-1', 'old-2'});
+    },
+  );
 }
 
-ProfileModel _profile(String id) {
+ProfileModel _profile(String id, {DateTime? createdAt}) {
   return ProfileModel(
     id: id,
     name: id,
@@ -55,5 +91,6 @@ ProfileModel _profile(String id) {
     bio: '',
     zodiac: '',
     emotionalResonance: 0,
+    createdAt: createdAt,
   );
 }

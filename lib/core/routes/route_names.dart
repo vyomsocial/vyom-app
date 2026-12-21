@@ -99,6 +99,7 @@ abstract class RouteNames {
   static const String loveLanguages = '/love-languages';
   static const String concierge = '/concierge';
   static const String videoVerification = '/video-verification';
+  static const String verifiedProfile = '/verified-profile';
   static const String safetyCompanion = '/safety-companion';
   static const String experiencesHub = '/experiences-hub';
   static const String createProfileWizard = '/create-profile-wizard';

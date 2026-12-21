@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/routes/route_names.dart';
 import '../../../core/services/billing_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
@@ -33,7 +34,7 @@ class _SubscriptionTiersScreenState extends State<SubscriptionTiersScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Google Play Products',
+          'VYOM Plus & Credits',
           style: AppTextStyles.titleSm(color: AppColors.onSurface),
         ),
         centerTitle: true,
@@ -57,8 +58,16 @@ class _SubscriptionTiersScreenState extends State<SubscriptionTiersScreen> {
             const SizedBox(height: 20),
             const BillingProductTile(
               productId: BillingService.premiumProductId,
-              title: 'VYOM Premium Subscription',
-              description: 'Recurring subscription. Manage renewal or cancellation in Google Play.',
+              title: 'VYOM Plus Membership (Essential, Pro, Elite)',
+              description: 'Monthly auto-renewing Google Play subscription with 7-day trial for eligible new subscribers.',
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OutlinedButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, RouteNames.subscriptions),
+                child: const Text('Compare Essential / Pro / Elite Plans'),
+              ),
             ),
             const BillingProductTile(
               productId: BillingService.profileBoostProductId,

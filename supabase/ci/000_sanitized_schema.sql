@@ -171,6 +171,7 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   parental_consent_verified_at timestamp with time zone,
   marital_status text,
   income_bracket text,
+  onboarding_completed boolean DEFAULT false NOT NULL,
   CONSTRAINT user_profiles_pkey PRIMARY KEY (user_id),
   CONSTRAINT user_profiles_account_eligibility_chk CHECK (account_eligibility = ANY (ARRAY['pending_age_verification'::text, 'eligible_adult'::text, 'teen_safeguarded'::text, 'restricted_minor'::text, 'suspended'::text])),
   CONSTRAINT user_profiles_age_tier_check CHECK (age_tier = ANY (ARRAY['unknown'::text, 'under_12_restricted'::text, 'teen_12_17'::text, 'adult_18_plus'::text])),
@@ -1129,5 +1130,102 @@ CREATE POLICY "Members can read own swipes" ON public.swipes FOR SELECT TO authe
 CREATE POLICY "swipes_adult_only_guard_v1" ON public.swipes AS RESTRICTIVE FOR ALL TO authenticated USING (private.vyom_current_user_is_adult_v1()) WITH CHECK (private.vyom_current_user_is_adult_v1());
 CREATE POLICY "user_notifications_read_self" ON public.user_notifications FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active()));
 CREATE POLICY "user_notifications_mark_read_self" ON public.user_notifications FOR UPDATE TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active())) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active()));
+
+CREATE TABLE IF NOT EXISTS public.communities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  description text,
+  category text,
+  created_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.community_members (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  community_id uuid NOT NULL REFERENCES public.communities(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'member',
+  status text NOT NULL DEFAULT 'active',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (community_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS public.community_posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  community_id uuid REFERENCES public.communities(id) ON DELETE CASCADE,
+  user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  author_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  circle_name text,
+  title text,
+  content text,
+  visibility text DEFAULT 'public',
+  moderation_status text DEFAULT 'published',
+  post_type text DEFAULT 'conversation',
+  media_url text,
+  media_object_key text,
+  media_type text,
+  is_deleted boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.media_assets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  bucket_name text NOT NULL DEFAULT 'vyom',
+  object_key text,
+  purpose text,
+  content_type text,
+  byte_size bigint,
+  idempotency_key text,
+  status text NOT NULL DEFAULT 'pending',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.vyom_reels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  object_key text,
+  caption text,
+  status text NOT NULL DEFAULT 'published',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.explore_hidden_posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  post_id uuid NOT NULL REFERENCES public.community_posts(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, post_id)
+);
+
+CREATE OR REPLACE FUNCTION public.is_community_member(p_community_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM public.community_members cm
+    WHERE cm.community_id = p_community_id
+      AND cm.user_id = (SELECT auth.uid())
+      AND cm.status = 'active'
+  );
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.is_explore_post_visible(p_post_id uuid, p_viewer_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $fn$
+ SELECT p_viewer_id IS NOT NULL AND p_viewer_id=(SELECT auth.uid())
+ AND public.is_current_member_active()
+ AND EXISTS(SELECT 1 FROM public.community_posts p
+ WHERE p.id=p_post_id AND p.moderation_status='published'
+ AND private.vyom_users_same_social_bracket_v1(p.user_id,p_viewer_id)
+ AND ((p.visibility='public' AND p.community_id IS NULL)
+ OR (p.visibility IN ('circle','community') AND p.community_id IS NOT NULL AND public.is_community_member(p.community_id)))
+ AND NOT EXISTS(SELECT 1 FROM public.explore_user_controls c WHERE c.user_id=p_viewer_id AND c.target_user_id=p.user_id AND c.control IN ('block','mute'))
+ AND NOT EXISTS(SELECT 1 FROM public.explore_hidden_posts h WHERE h.user_id=p_viewer_id AND h.post_id=p.id)
+ AND NOT EXISTS(SELECT 1 FROM public.explore_user_controls c WHERE c.user_id=p.user_id AND c.target_user_id=p_viewer_id AND c.control='block'));
+$fn$;
+
+GRANT EXECUTE ON FUNCTION public.is_community_member(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_explore_post_visible(uuid, uuid) TO authenticated, service_role;
 
 COMMIT;

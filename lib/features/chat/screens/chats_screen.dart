@@ -29,6 +29,7 @@ class ChatsScreen extends StatefulWidget {
 }
 
 class _ChatsScreenState extends State<ChatsScreen> {
+  static List<ChatThreadModel> _cachedThreads = [];
   int _selectedFilter = 0; // 0: All, 1: AI Matches, 2: Unread
   bool _isLoading = true;
   bool _isFetching = false;
@@ -45,6 +46,10 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   void initState() {
     super.initState();
+    if (_cachedThreads.isNotEmpty) {
+      _liveThreads = List<ChatThreadModel>.from(_cachedThreads);
+      _isLoading = false;
+    }
     _loadLiveConversations();
     _chatsChannel = DatabaseService.instance.subscribeToChatsLive(
       () {
@@ -79,12 +84,19 @@ class _ChatsScreenState extends State<ChatsScreen> {
     }
     _isFetching = true;
     try {
-      final rows = await DatabaseService.instance.fetchConversations();
+      final results = await Future.wait([
+        DatabaseService.instance.fetchConversations(),
+        DatabaseService.instance.fetchDiscoverProfiles(limit: 50),
+      ]);
+      final rows = results[0] as List<Map<String, dynamic>>;
       final discoverableProfiles = rows.isEmpty
           ? const <ProfileModel>[]
-          : await DatabaseService.instance.fetchDiscoverProfiles(limit: 50);
-      final rankedProfiles = await CompatibilityMatchService.instance
-          .rankProfiles(discoverableProfiles);
+          : results[1] as List<ProfileModel>;
+      final rankedProfiles = discoverableProfiles.isEmpty
+          ? const <ProfileModel>[]
+          : await CompatibilityMatchService.instance.rankProfiles(
+              discoverableProfiles,
+            );
       final profilesById = {
         for (final profile in rankedProfiles) profile.id: profile,
       };
@@ -135,6 +147,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
           lastSeenAt: lastSeenAt,
         );
       }).toList();
+      _cachedThreads = List<ChatThreadModel>.from(mapped);
       setState(() {
         _liveThreads = mapped;
         _loadError = null;

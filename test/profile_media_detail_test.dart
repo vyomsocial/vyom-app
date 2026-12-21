@@ -46,6 +46,6 @@ void main() {
     expect(find.text('Asha'), findsOneWidget);
     await tester.ensureVisible(find.text('The exact post I selected'));
     expect(find.text('The exact post I selected'), findsOneWidget);
-    expect(find.text('This post has no attached image.'), findsOneWidget);
+    expect(find.text('This post has no attached image.'), findsNothing);
   });
 }

@@ -5,10 +5,13 @@ import '../../../models/profile_model.dart';
 class DiscoveryProfileRotation {
   const DiscoveryProfileRotation._();
 
+  static const Duration _recentSignupWindow = Duration(hours: 72);
+
   static List<ProfileModel> prepare(
     Iterable<ProfileModel> profiles, {
     String? previousFirstId,
     Random? random,
+    DateTime? now,
   }) {
     final uniqueProfiles = <ProfileModel>[];
     final seenProfiles = <String>{};
@@ -22,20 +25,38 @@ class DiscoveryProfileRotation {
       uniqueProfiles.add(profile);
     }
 
-    uniqueProfiles.shuffle(random ?? Random());
-    if (uniqueProfiles.length > 1 &&
-        uniqueProfiles.first.id == previousFirstId) {
-      final nextDifferentProfile = uniqueProfiles.indexWhere(
+    final cutoff = (now ?? DateTime.now()).toUtc().subtract(
+      _recentSignupWindow,
+    );
+    final recentSignups = <ProfileModel>[];
+    final olderProfiles = <ProfileModel>[];
+
+    for (final profile in uniqueProfiles) {
+      final created = profile.createdAt?.toUtc();
+      if (created != null && created.isAfter(cutoff)) {
+        recentSignups.add(profile);
+      } else {
+        olderProfiles.add(profile);
+      }
+    }
+
+    recentSignups.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
+    olderProfiles.shuffle(random ?? Random());
+    if (recentSignups.isEmpty &&
+        olderProfiles.length > 1 &&
+        olderProfiles.first.id == previousFirstId) {
+      final nextDifferentProfile = olderProfiles.indexWhere(
         (profile) => profile.id != previousFirstId,
         1,
       );
       if (nextDifferentProfile > 0) {
-        final firstBatch = uniqueProfiles.sublist(0, nextDifferentProfile);
-        uniqueProfiles
+        final firstBatch = olderProfiles.sublist(0, nextDifferentProfile);
+        olderProfiles
           ..removeRange(0, nextDifferentProfile)
           ..addAll(firstBatch);
       }
     }
-    return uniqueProfiles;
+    return <ProfileModel>[...recentSignups, ...olderProfiles];
   }
 }

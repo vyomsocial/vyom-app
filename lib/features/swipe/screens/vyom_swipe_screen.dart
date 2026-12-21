@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/routes/route_names.dart';
 import '../../../core/theme/theme_controller.dart';
@@ -66,6 +67,16 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
     super.dispose();
   }
 
+  String _friendlySwipeError(Object error, {required String fallback}) {
+    if (error is PostgrestException && error.message.trim().isNotEmpty) {
+      return error.message.trim();
+    }
+    if (error is StateError && error.message.trim().isNotEmpty) {
+      return error.message.trim();
+    }
+    return fallback;
+  }
+
   Future<void> _loadFirstPage() async {
     final epoch = ++_loadEpoch;
     setState(() {
@@ -92,7 +103,10 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
       debugPrint('VYOM Swipe discovery failed: $error');
       if (mounted && epoch == _loadEpoch) {
         setState(() {
-          _error = 'We could not load Swipe right now. Check your connection and retry.';
+          _error = _friendlySwipeError(
+            error,
+            fallback: 'We could not load Swipe right now. Check your connection and retry.',
+          );
           _isLoading = false;
         });
       }
@@ -225,16 +239,23 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
     } catch (error) {
       debugPrint('VYOM Swipe action failed: $error');
       if (!mounted) return;
+      final friendly = _friendlySwipeError(
+        error,
+        fallback: 'Your swipe could not be saved. Please retry.',
+      );
+      final snackMessage = _friendlySwipeError(
+        error,
+        fallback: 'Swipe was not saved. Please try again.',
+      );
       setState(() {
         _dragOffset = Offset.zero;
         _offsetAnimation = null;
         _isSubmitting = false;
-        _error = 'Your swipe could not be saved. Please retry.';
+        _error = friendly;
       });
       _animationController.reset();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Swipe was not saved. Please try again.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(snackMessage)));
     }
   }
 
@@ -279,9 +300,12 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
       debugPrint('Dating discovery preference update failed: $error');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Could not change discovery. Check your profile privacy settings and retry.',
+              _friendlySwipeError(
+                error,
+                fallback: 'Could not change discovery. Check your profile privacy settings and retry.',
+              ),
             ),
           ),
         );

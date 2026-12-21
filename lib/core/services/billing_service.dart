@@ -18,16 +18,47 @@ enum BillingPurchaseState {
   failed,
 }
 
+enum VyomPlusTier { free, essential, pro, elite }
+
+class VyomPlusOffer {
+  const VyomPlusOffer({
+    required this.tier,
+    required this.basePlanId,
+    required this.offerToken,
+    required this.formattedPrice,
+    required this.productDetails,
+    this.offerId,
+    this.hasFreeTrial = false,
+    this.trialDays = 0,
+  });
+
+  final VyomPlusTier tier;
+  final String basePlanId;
+  final String? offerId;
+  final String offerToken;
+  final String formattedPrice;
+  final bool hasFreeTrial;
+  final int trialDays;
+  final ProductDetails productDetails;
+}
+
 class VyomEntitlement {
   const VyomEntitlement({
     required this.tier,
     required this.status,
     required this.isActive,
     this.productId,
+    this.basePlanId,
+    this.offerId,
     this.expiresAt,
     this.autoRenewing = false,
+    this.isTrial = false,
+    this.trialStartedAt,
+    this.trialEndsAt,
+    this.hasUsedTrial = false,
     this.profileBoostCredits = 0,
     this.callCredits = 0,
+    this.canApplyForVerifiedBadgeOverride,
   });
 
   factory VyomEntitlement.free() =>
@@ -49,10 +80,22 @@ class VyomEntitlement {
       status: status,
       isActive: row['is_active'] == true && hasNotExpired && statusAllowsAccess,
       productId: row['product_id']?.toString(),
+      basePlanId: row['base_plan_id']?.toString(),
+      offerId: row['offer_id']?.toString(),
       expiresAt: expiry,
       autoRenewing: row['auto_renewing'] == true,
+      isTrial: row['is_trial'] == true,
+      trialStartedAt: DateTime.tryParse(
+        row['trial_started_at']?.toString() ?? '',
+      ),
+      trialEndsAt: DateTime.tryParse(row['trial_ends_at']?.toString() ?? ''),
+      hasUsedTrial: row['has_used_trial'] == true,
       profileBoostCredits: _nonNegativeInt(row['profile_boost_credits']),
       callCredits: _nonNegativeInt(row['call_credits']),
+      canApplyForVerifiedBadgeOverride:
+          row['can_apply_for_verified_badge'] is bool
+          ? row['can_apply_for_verified_badge'] as bool
+          : null,
     );
   }
 
@@ -60,12 +103,57 @@ class VyomEntitlement {
   final String status;
   final bool isActive;
   final String? productId;
+  final String? basePlanId;
+  final String? offerId;
   final DateTime? expiresAt;
   final bool autoRenewing;
+  final bool isTrial;
+  final DateTime? trialStartedAt;
+  final DateTime? trialEndsAt;
+  final bool hasUsedTrial;
   final int profileBoostCredits;
   final int callCredits;
+  final bool? canApplyForVerifiedBadgeOverride;
 
-  bool get isPremium => tier == 'premium' && isActive;
+  VyomPlusTier get plusTier {
+    if (!isActive) return VyomPlusTier.free;
+    switch (tier) {
+      case 'essential':
+        return VyomPlusTier.essential;
+      case 'pro':
+      case 'premium':
+      case 'gold':
+      case 'silver':
+        return VyomPlusTier.pro;
+      case 'elite':
+      case 'velvet_black':
+        return VyomPlusTier.elite;
+      default:
+        return VyomPlusTier.free;
+    }
+  }
+
+  bool get isEssential => plusTier == VyomPlusTier.essential;
+  bool get isPro => plusTier == VyomPlusTier.pro;
+  bool get isElite => plusTier == VyomPlusTier.elite;
+  bool get isPlusActive => plusTier != VyomPlusTier.free;
+  bool get isPremium => isPlusActive;
+  bool get canApplyForVerifiedBadge =>
+      canApplyForVerifiedBadgeOverride ??
+      (isActive && const {'pro', 'elite', 'velvet_black'}.contains(tier));
+
+  String get tierDisplayName {
+    switch (plusTier) {
+      case VyomPlusTier.essential:
+        return 'VYOM Plus Essential';
+      case VyomPlusTier.pro:
+        return 'VYOM Plus Pro';
+      case VyomPlusTier.elite:
+        return 'VYOM Plus Elite';
+      case VyomPlusTier.free:
+        return 'Free';
+    }
+  }
 
   static int _nonNegativeInt(Object? value) {
     final parsed = value is int ? value : int.tryParse(value?.toString() ?? '');
@@ -82,8 +170,13 @@ class BillingService extends ChangeNotifier {
 
   static const bool isBillingEnabled = true;
   static const String premiumProductId = 'vyom_premium';
+  static const String essentialBasePlanId = 'essential-149';
+  static const String proBasePlanId = 'pro-499';
+  static const String eliteBasePlanId = 'elite-799';
   static const String profileBoostProductId = 'vyom_profile_boost';
   static const String callCreditsProductId = 'vyom_call_credits';
+
+  final List<ProductDetails> _allProductDetails = [];
 
   static const Set<String> productIds = {
     premiumProductId,
@@ -202,6 +295,9 @@ class BillingService extends ChangeNotifier {
       );
     }
     _products.clear();
+    _allProductDetails
+      ..clear()
+      ..addAll(response.productDetails);
     for (final product in response.productDetails) {
       _products.putIfAbsent(product.id, () => product);
     }
@@ -233,16 +329,20 @@ class BillingService extends ChangeNotifier {
     _isRefreshing = true;
     notifyListeners();
     try {
-      final rows = await client.rpc('vyom_get_my_entitlement_v1');
+      final raw = await client.rpc('vyom_get_my_entitlement_v1');
       if (epoch != _sessionEpoch || client.auth.currentUser == null) {
         return _entitlement;
       }
-      if (rows is! List || rows.isEmpty || rows.first is! Map) {
+      Map<String, dynamic>? rowMap;
+      if (raw is Map) {
+        rowMap = Map<String, dynamic>.from(raw);
+      } else if (raw is List && raw.isNotEmpty && raw.first is Map) {
+        rowMap = Map<String, dynamic>.from(raw.first as Map);
+      }
+      if (rowMap == null) {
         throw StateError('Entitlement response was empty or malformed.');
       }
-      _entitlement = VyomEntitlement.fromRow(
-        Map<String, dynamic>.from(rows.first as Map),
-      );
+      _entitlement = VyomEntitlement.fromRow(rowMap);
       _lastError = null;
       return _entitlement;
     } catch (error, stackTrace) {
@@ -261,7 +361,87 @@ class BillingService extends ChangeNotifier {
     }
   }
 
-  Future<void> purchaseProduct(String productId) async {
+  static VyomPlusTier tierForBasePlanId(String basePlanId) {
+    switch (basePlanId) {
+      case essentialBasePlanId:
+        return VyomPlusTier.essential;
+      case proBasePlanId:
+        return VyomPlusTier.pro;
+      case eliteBasePlanId:
+        return VyomPlusTier.elite;
+      default:
+        return VyomPlusTier.free;
+    }
+  }
+
+  /// Returns Google Play subscription offers for [basePlanId] from queried
+  /// [GooglePlayProductDetails], preferring a 7-day free trial offer only when
+  /// Google Play returns one and the user's account has not consumed a trial.
+  VyomPlusOffer? offerForBasePlan(
+    String basePlanId, {
+    bool preferTrial = true,
+  }) {
+    final allowTrial = preferTrial && !_entitlement.hasUsedTrial;
+    VyomPlusOffer? paidFallback;
+    for (final details in _allProductDetails) {
+      if (details.id != premiumProductId) continue;
+      if (details is! GooglePlayProductDetails) continue;
+      final subIndex = details.subscriptionIndex;
+      final offers = details.productDetails.subscriptionOfferDetails;
+      if (subIndex == null || offers == null || subIndex >= offers.length) {
+        continue;
+      }
+      final offer = offers[subIndex];
+      if (offer.basePlanId != basePlanId) continue;
+      final phases = offer.pricingPhases;
+      final hasFreePhase = phases.any((p) => p.priceAmountMicros == 0);
+      final renewalPhase = phases.lastWhere(
+        (p) => p.priceAmountMicros > 0,
+        orElse: () => phases.first,
+      );
+      final parsedOffer = VyomPlusOffer(
+        tier: tierForBasePlanId(basePlanId),
+        basePlanId: basePlanId,
+        offerId: offer.offerId,
+        offerToken: offer.offerIdToken,
+        formattedPrice: renewalPhase.formattedPrice,
+        hasFreeTrial: hasFreePhase,
+        trialDays: hasFreePhase ? 7 : 0,
+        productDetails: details,
+      );
+      if (hasFreePhase && allowTrial) {
+        return parsedOffer;
+      }
+      if (!hasFreePhase) {
+        paidFallback ??= parsedOffer;
+      }
+    }
+    return paidFallback;
+  }
+
+  Future<void> purchasePlusPlan({
+    required String basePlanId,
+    bool useFreeTrialIfEligible = true,
+  }) async {
+    final offer = offerForBasePlan(
+      basePlanId,
+      preferTrial: useFreeTrialIfEligible,
+    );
+    if (offer != null) {
+      return purchaseProduct(
+        premiumProductId,
+        overrideDetails: offer.productDetails,
+        overrideOfferToken: offer.offerToken,
+      );
+    }
+    return purchaseProduct(premiumProductId);
+  }
+
+  Future<void> purchaseProduct(
+    String productId, {
+    ProductDetails? overrideDetails,
+    String? overrideOfferToken,
+  }) async {
     if (!productIds.contains(productId)) {
       throw ArgumentError.value(
         productId,
@@ -273,7 +453,7 @@ class BillingService extends ChangeNotifier {
     if (!_isStoreAvailable) {
       throw StateError(_lastError ?? 'Google Play Billing is unavailable.');
     }
-    final product = _products[productId];
+    final product = overrideDetails ?? _products[productId];
     if (product == null) {
       throw StateError('Google Play does not currently offer $productId.');
     }
@@ -289,7 +469,11 @@ class BillingService extends ChangeNotifier {
     final parameter =
         defaultTargetPlatform == TargetPlatform.android &&
             isSubscriptionProduct(productId)
-        ? _googlePlaySubscriptionParam(product, obfuscatedAccountId)
+        ? _googlePlaySubscriptionParam(
+            product,
+            obfuscatedAccountId,
+            overrideOfferToken: overrideOfferToken,
+          )
         : PurchaseParam(
             productDetails: product,
             applicationUserName: obfuscatedAccountId,
@@ -415,9 +599,13 @@ class BillingService extends ChangeNotifier {
 
   GooglePlayPurchaseParam _googlePlaySubscriptionParam(
     ProductDetails product,
-    String obfuscatedAccountId,
-  ) {
-    if (product is! GooglePlayProductDetails || product.offerToken == null) {
+    String obfuscatedAccountId, {
+    String? overrideOfferToken,
+  }) {
+    final token =
+        overrideOfferToken ??
+        (product is GooglePlayProductDetails ? product.offerToken : null);
+    if (product is! GooglePlayProductDetails || token == null) {
       throw StateError(
         'Google Play did not return an eligible subscription offer.',
       );
@@ -425,7 +613,7 @@ class BillingService extends ChangeNotifier {
     return GooglePlayPurchaseParam(
       productDetails: product,
       applicationUserName: obfuscatedAccountId,
-      offerToken: product.offerToken,
+      offerToken: token,
     );
   }
 

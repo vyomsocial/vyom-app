@@ -77,7 +77,7 @@ class _Step17ReviewSubmitScreenState extends State<Step17ReviewSubmitScreen> {
     final d = widget.data;
     if (d == null || !AdultEligibility.isEligibleMember(d.dateOfBirth)) {
       setState(() {
-        _errorMessage = 'VYOM requires a verified age of at least 12.';
+        _errorMessage = 'VYOM requires a verified age of at least 13.';
       });
       return;
     }
