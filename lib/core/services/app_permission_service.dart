@@ -173,20 +173,17 @@ class AppPermissionService {
   }
 
   /// Ensures Gallery / Photos permission on platforms that require it.
-  /// Android 13+ system photo picker works without broad storage permissions,
-  /// so permanentlyDenied only blocks when the OS explicitly denies picker access.
+  /// On Android, VYOM uses the system Photo Picker / SAF (no READ_MEDIA_* or
+  /// storage permissions declared in AndroidManifest), so gallery picking does
+  /// not require a runtime permission prompt and must never be blocked.
   Future<bool> ensureGalleryPermission(BuildContext context) async {
-    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    if (Platform.isAndroid) return true;
+    if (!Platform.isIOS) return true;
     try {
       final status = await Permission.photos.status;
       if (status.isGranted || status.isLimited) return true;
       final requested = await Permission.photos.request();
       if (requested.isGranted || requested.isLimited) return true;
-      // On Android 11-12, fallback to storage if photos permission isn't applicable.
-      if (Platform.isAndroid) {
-        final storage = await Permission.storage.request();
-        if (storage.isGranted) return true;
-      }
       if (requested.isPermanentlyDenied && context.mounted) {
         await _showSettingsDialog(
           context,
@@ -195,7 +192,7 @@ class AppPermissionService {
         );
         return false;
       }
-      return true; // System photo picker can still work on Android 13+
+      return true;
     } catch (_) {
       return true;
     }

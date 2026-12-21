@@ -1,3 +1,4 @@
+import { PROVIDER_SECRET_SLOTS } from "./secrets.ts";
 import type {
   AiEngineStore,
   AiRequestLogEntry,
@@ -35,6 +36,31 @@ const DEFAULT_CONFIG: ProviderConfig = {
   openai_daily_budget_usd: 15,
 };
 
+function defaultKeySlots(provider?: ProviderId): KeySlotRecord[] {
+  const providers: ProviderId[] = provider ? [provider] : ["gemini", "openai"];
+  const out: KeySlotRecord[] = [];
+  for (const p of providers) {
+    for (const def of PROVIDER_SECRET_SLOTS[p]) {
+      out.push({
+        provider: p,
+        slot_id: def.slotId,
+        secret_name: def.secretName,
+        status: def.slotId === "slot_1" ? "active" : "standby",
+        is_active: def.slotId === "slot_1",
+        consecutive_failures: 0,
+        quarantined_until: null,
+        last_error_code: null,
+        last_validated_at: null,
+        last_used_at: null,
+        last_rotated_at: null,
+        total_requests: 0,
+        total_failures: 0,
+      });
+    }
+  }
+  return out;
+}
+
 function defaultHealth(provider: ProviderId): ProviderHealthRecord {
   return {
     provider,
@@ -53,7 +79,11 @@ function defaultHealth(provider: ProviderId): ProviderHealthRecord {
 }
 
 export class SupabaseAiEngineStore implements AiEngineStore {
-  constructor(private readonly client: SupabaseLikeClient) {}
+  private readonly client: SupabaseLikeClient;
+
+  constructor(client: SupabaseLikeClient) {
+    this.client = client;
+  }
 
   async getConfig(): Promise<ProviderConfig> {
     const { data, error } = await this.client
@@ -131,8 +161,11 @@ export class SupabaseAiEngineStore implements AiEngineStore {
     if (provider) {
       query = query.eq("provider", provider);
     }
-    const { data } = await query;
-    return Array.isArray(data) ? (data as KeySlotRecord[]) : [];
+    const { data, error } = await query;
+    if (error || !Array.isArray(data) || data.length === 0) {
+      return defaultKeySlots(provider);
+    }
+    return data as KeySlotRecord[];
   }
 
   async updateKeySlot(
@@ -189,7 +222,15 @@ export class SupabaseAiEngineStore implements AiEngineStore {
       "vyom_check_ai_quota_and_budget_v1",
       { p_user_id: userId },
     );
-    if (error || !data) {
+    if (error) {
+      // Allow graceful fallback only when the quota RPC migration is not yet deployed;
+      // vyom_check_edge_rate_limit_v1 still enforces per-user burst rate limits.
+      if (error.code === "PGRST202" || error.code === "42883") {
+        return { allowed: true, reason: "quota_rpc_not_deployed_fallback" };
+      }
+      return { allowed: false, reason: "quota_check_unavailable" };
+    }
+    if (!data) {
       return { allowed: false, reason: "quota_check_unavailable" };
     }
     return data as QuotaAndBudgetResult;

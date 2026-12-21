@@ -72,15 +72,24 @@ class VibeItem {
 /// Immersive vertical video feed designed with VYOM Velvet & Rose design tokens.
 class VibeScreen extends StatefulWidget {
   final bool isTabActive;
+  final List<VibeItem>? initialUserVibes;
+  final int initialIndex;
+  final String? scopedUserName;
 
-  const VibeScreen({super.key, this.isTabActive = true});
+  const VibeScreen({
+    super.key,
+    this.isTabActive = true,
+    this.initialUserVibes,
+    this.initialIndex = 0,
+    this.scopedUserName,
+  });
 
   @override
   State<VibeScreen> createState() => _VibeScreenState();
 }
 
 class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
-  final PageController _pageController = PageController();
+  late final PageController _pageController;
   bool _appInBackground = false;
   bool _isLoading = true;
   String? _loadError;
@@ -138,6 +147,12 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    final scoped = widget.initialUserVibes;
+    final startIdx = (scoped != null && scoped.isNotEmpty)
+        ? widget.initialIndex.clamp(0, scoped.length - 1)
+        : 0;
+    _currentIndex = startIdx;
+    _pageController = PageController(initialPage: startIdx);
     WidgetsBinding.instance.addObserver(this);
     _blockedUserSubscription = StorageMediaService.instance.blockedUsers.listen(
       _removeBlockedPreloads,
@@ -427,6 +442,28 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _loadLiveVibes({bool forceRefresh = false}) async {
+    final scoped = widget.initialUserVibes;
+    if (scoped != null) {
+      final startIdx = scoped.isEmpty
+          ? 0
+          : widget.initialIndex.clamp(0, scoped.length - 1);
+      if (mounted) {
+        setState(() {
+          _allCandidates = List<VibeItem>.from(scoped);
+          _vibes
+            ..clear()
+            ..addAll(scoped);
+          _currentIndex = startIdx;
+          _isLoading = false;
+          _loadError = null;
+        });
+      }
+      if (scoped.isNotEmpty) {
+        _preloadAround(startIdx);
+      }
+      return;
+    }
+
     final requestId = ++_feedLoadRequestId;
     final watchedSecondsBeforeRefresh =
         _currentIndex >= 0 && _currentIndex < _vibes.length
@@ -1299,13 +1336,30 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
         },
         child: const Icon(Icons.videocam_rounded, size: 26),
       ),
-      appBar: CustomAppBar(
-        title: '',
-        isTransparent: true,
-        onFilterTap: () => _openFilterSheet(context),
-        showAvatar: false,
-        trailingTitleContent: _buildCategoryTabs(),
-      ),
+      appBar: widget.initialUserVibes != null
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              foregroundColor: Colors.white,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                onPressed: () => Navigator.maybePop(context),
+              ),
+              title: Text(
+                widget.scopedUserName != null &&
+                        widget.scopedUserName!.trim().isNotEmpty
+                    ? '${widget.scopedUserName!.trim()} • Vibes'
+                    : 'Vibes',
+                style: AppTextStyles.titleSm(color: Colors.white),
+              ),
+            )
+          : CustomAppBar(
+              title: '',
+              isTransparent: true,
+              onFilterTap: () => _openFilterSheet(context),
+              showAvatar: false,
+              trailingTitleContent: _buildCategoryTabs(),
+            ),
       body: Stack(
         children: [
           if (_isLoading && _vibes.isEmpty)

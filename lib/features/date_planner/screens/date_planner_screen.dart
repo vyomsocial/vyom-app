@@ -239,49 +239,22 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
     );
   }
 
+  static const double _inviteRadiusKm = 25.0;
+
   Future<void> _loadRecipients() async {
     final myId = AuthService.instance.currentUser?.id;
     final mergedById = <String, ProfileModel>{};
     try {
-      final convs = await DatabaseService.instance.fetchConversations();
-      for (final c in convs) {
-        final partnerId = c['partner_id']?.toString() ?? '';
-        if (partnerId.isEmpty || partnerId == myId) continue;
-        mergedById.putIfAbsent(
-          partnerId,
-          () => ProfileModel(
-            id: partnerId,
-            name: c['partner_name']?.toString() ?? 'VYOM Match',
-            age: (c['partner_age'] as num?)?.toInt() ?? 0,
-            profession: '',
-            location: '',
-            imageUrl: c['partner_avatar']?.toString() ?? '',
-            compatibilityMatch: ((c['compatibility_score'] as num?) ?? 0)
-                .toDouble(),
-            distanceMiles: 0,
-            isVerified: c['partner_verified'] == true,
-            isOfficial: c['partner_official'] == true,
-            isPremium: c['partner_premium'] == true,
-            tags: const [],
-            whyYouMatch: '',
-            bio: '',
-            zodiac: '',
-            emotionalResonance: 0,
-          ),
-        );
-      }
-    } catch (error) {
-      debugPrint('Could not load chat partners for date planner: $error');
-    }
-    try {
-      final discovered = await DatabaseService.instance.fetchDiscoverProfiles();
-      for (final profile in discovered) {
+      final nearby = await DatabaseService.instance.fetchNearbyInvitees(
+        radiusKm: _inviteRadiusKm,
+      );
+      for (final profile in nearby) {
         if (profile.id.isNotEmpty && profile.id != myId) {
           mergedById.putIfAbsent(profile.id, () => profile);
         }
       }
     } catch (error) {
-      debugPrint('Could not load discover profiles for date planner: $error');
+      debugPrint('Could not load nearby 25 km profiles for date planner: $error');
     }
     if (!mounted) return;
     setState(() {
@@ -370,7 +343,7 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
     }
   }
 
-  Future<void> _chooseDateTime() async {
+  Future<void> _chooseDateOnly() async {
     final today = DateUtils.dateOnly(DateTime.now());
     final selectedDate = await showDatePicker(
       context: context,
@@ -379,6 +352,18 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
       lastDate: today.add(const Duration(days: 365)),
     );
     if (selectedDate == null || !mounted) return;
+    setState(() {
+      _dateTime = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+        _dateTime.hour,
+        _dateTime.minute,
+      );
+    });
+  }
+
+  Future<void> _chooseTimeOnly() async {
     final selectedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_dateTime),
@@ -386,9 +371,9 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
     if (selectedTime == null || !mounted) return;
     setState(() {
       _dateTime = DateTime(
-        selectedDate.year,
-        selectedDate.month,
-        selectedDate.day,
+        _dateTime.year,
+        _dateTime.month,
+        _dateTime.day,
         selectedTime.hour,
         selectedTime.minute,
       );
@@ -699,9 +684,13 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
                                 ],
                               ],
                             ),
-                            subtitle: p.location.isNotEmpty
+                            subtitle: (p.hasKnownDistance || p.location.isNotEmpty)
                                 ? Text(
-                                    p.location,
+                                    [
+                                      if (p.hasKnownDistance)
+                                        '${(p.distanceMiles / 0.621371).toStringAsFixed(1)} km away',
+                                      if (p.location.isNotEmpty) p.location,
+                                    ].join(' · '),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1185,7 +1174,9 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
                           Text(
                             _selectedRecipient != null
                                 ? 'Tap to change recipient'
-                                : '${_availableRecipients.length} people available',
+                                : _availableRecipients.isEmpty
+                                    ? 'No users found within 25 km of your location'
+                                    : '${_availableRecipients.length} people within 25 km',
                             style: AppTextStyles.labelSm(color: subCol),
                           ),
                         ],
@@ -1231,18 +1222,40 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _chooseDateTime,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: textCol,
-                side: BorderSide(color: borderCol),
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _chooseDateOnly,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: textCol,
+                      side: BorderSide(color: borderCol),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: Icon(Icons.calendar_month, color: accentCol),
+                    label: Text(_formatDateOnly(_dateTime)),
+                  ),
                 ),
-              ),
-              icon: Icon(Icons.calendar_month, color: accentCol),
-              label: Text(_formatDateTime(_dateTime)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _chooseTimeOnly,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: textCol,
+                      side: BorderSide(color: borderCol),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: Icon(Icons.access_time_rounded, color: accentCol),
+                    label: Text(_formatTimeOnly(_dateTime)),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             TextField(
@@ -1707,11 +1720,19 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
     );
   }
 
-  static String _formatDateTime(DateTime dateTime) {
+  static String _formatDateOnly(DateTime dateTime) {
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
+  }
+
+  static String _formatTimeOnly(DateTime dateTime) {
     final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final period = dateTime.hour < 12 ? 'AM' : 'PM';
-    return '${dateTime.day}/${dateTime.month}/${dateTime.year} · $hour:$minute $period';
+    return '$hour:$minute $period';
+  }
+
+  static String _formatDateTime(DateTime dateTime) {
+    return '${_formatDateOnly(dateTime)} · ${_formatTimeOnly(dateTime)}';
   }
 
   static String _formatDistance(double meters) {

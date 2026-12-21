@@ -19,12 +19,14 @@ import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/count_formatter.dart';
+import '../../../core/utils/post_timestamp_formatter.dart';
 import '../../../core/utils/profile_completion.dart';
 import '../../../core/widgets/brand/vyom_verification_badge.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
 import '../../../core/widgets/navigation/custom_app_bar.dart';
 import '../../../core/widgets/states/vyom_skeleton.dart';
 import '../../../models/complete_user_profile_model.dart';
+import '../../../models/profile_media_item.dart';
 import '../../../models/profile_model.dart';
 import '../widgets/follow_list_sheet.dart';
 import '../widgets/vyom_username_pill.dart';
@@ -2089,7 +2091,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onEdit: () =>
                             Navigator.pushNamed(context, RouteNames.createPost),
                         child: SizedBox(
-                          height: 110,
+                          height: 118,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: _myPosts.length,
@@ -2097,42 +2099,151 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 const SizedBox(width: 10),
                             itemBuilder: (ctx, i) {
                               final item = _myPosts[i];
-                              final img = item['image']?.toString() ?? '';
+                              final img =
+                                  item['image']?.toString().trim() ?? '';
+                              final videoUrl =
+                                  item['videoUrl']?.toString().trim() ?? '';
                               final isVideo = item['isVideo'] == '1';
+                              final hasMedia = img.isNotEmpty || isVideo;
+                              final createdAt =
+                                  item['createdAt']?.toString() ?? '';
+                              final relTime =
+                                  PostTimestampFormatter.formatRelative(
+                                    createdAt,
+                                  );
+                              final textBody =
+                                  (item['content']
+                                          ?.toString()
+                                          .trim()
+                                          .isNotEmpty ==
+                                      true)
+                                  ? item['content'].toString().trim()
+                                  : (item['title']?.toString().trim() ??
+                                        'Post');
                               return GestureDetector(
                                 onTap: () => Navigator.pushNamed(
                                   context,
-                                  isVideo
-                                      ? RouteNames.vibe
-                                      : RouteNames.explore,
+                                  RouteNames.profileMediaDetail,
+                                  arguments: ProfileMediaItem(
+                                    id: item['id']?.toString() ?? '',
+                                    ownerId:
+                                        DatabaseService
+                                            .instance
+                                            .currentUserId ??
+                                        '',
+                                    ownerName:
+                                        _completeProfile
+                                            ?.userProfile
+                                            ?.displayName ??
+                                        _legacyProfile?['full_name']
+                                            ?.toString() ??
+                                        'My Profile',
+                                    caption: textBody,
+                                    imageUrl: isVideo ? '' : img,
+                                    videoUrl: isVideo
+                                        ? (videoUrl.isNotEmpty ? videoUrl : img)
+                                        : '',
+                                    thumbnailUrl: isVideo ? img : '',
+                                    createdAt: createdAt,
+                                  ),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
                                   child: Stack(
                                     children: [
-                                      if (img.isNotEmpty)
+                                      if (hasMedia)
                                         VyomNetworkImage(
                                           imageUrl: img,
-                                          width: 90,
-                                          height: 110,
+                                          width: 96,
+                                          height: 118,
                                           fit: BoxFit.cover,
                                           memCacheWidth: 220,
                                         )
                                       else
                                         Container(
-                                          width: 90,
-                                          height: 110,
-                                          color: AppColors.softRose,
-                                          padding: const EdgeInsets.all(8),
-                                          child: Center(
+                                          width: 168,
+                                          height: 118,
+                                          padding: const EdgeInsets.fromLTRB(
+                                            10,
+                                            10,
+                                            26,
+                                            10,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: ThemeController.cardColor(
+                                              context,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
+                                              color:
+                                                  ThemeController.borderColor(
+                                                    context,
+                                                  ),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  textBody,
+                                                  maxLines: 4,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    height: 1.35,
+                                                    fontWeight: FontWeight.w600,
+                                                    color:
+                                                        ThemeController.textColor(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                              if (relTime.isNotEmpty) ...[
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  relTime,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    color:
+                                                        ThemeController.subtextColor(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      if (hasMedia && relTime.isNotEmpty)
+                                        Positioned(
+                                          bottom: 6,
+                                          right: 6,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withValues(
+                                                alpha: 0.65,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
                                             child: Text(
-                                              item['title']?.toString() ??
-                                                  'Post',
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                              textAlign: TextAlign.center,
+                                              relTime,
                                               style: const TextStyle(
-                                                fontSize: 10.5,
+                                                color: Colors.white,
+                                                fontSize: 9.5,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),

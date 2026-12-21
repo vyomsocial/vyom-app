@@ -131,6 +131,74 @@ class DatabaseService {
     _communityMembershipRevision.value++;
   }
 
+  String? _cachedCommunityUserId;
+  List<Map<String, dynamic>>? _cachedCommunities;
+  List<Map<String, dynamic>>? _cachedMyCommunities;
+  final Set<String> _cachedJoinedCommunityIds = <String>{};
+
+  void _ensureCommunityCacheScope() {
+    final uid = currentUserId;
+    if (_cachedCommunityUserId != uid) {
+      _cachedCommunityUserId = uid;
+      _cachedCommunities = null;
+      _cachedMyCommunities = null;
+      _cachedJoinedCommunityIds.clear();
+    }
+  }
+
+  List<Map<String, dynamic>> get cachedCommunities {
+    _ensureCommunityCacheScope();
+    return List<Map<String, dynamic>>.unmodifiable(
+      _cachedCommunities ?? const [],
+    );
+  }
+
+  List<Map<String, dynamic>> get cachedMyCommunities {
+    _ensureCommunityCacheScope();
+    return List<Map<String, dynamic>>.unmodifiable(
+      _cachedMyCommunities ?? const [],
+    );
+  }
+
+  bool isCachedCommunityJoined(String? communityId) {
+    if (communityId == null || communityId.isEmpty) return false;
+    _ensureCommunityCacheScope();
+    return _cachedJoinedCommunityIds.contains(communityId);
+  }
+
+  void _updateCachedCommunityMembership(
+    String communityId, {
+    required bool joined,
+    String? pendingRequestType,
+    String? role,
+  }) {
+    _ensureCommunityCacheScope();
+    if (joined) {
+      _cachedJoinedCommunityIds.add(communityId);
+    } else {
+      _cachedJoinedCommunityIds.remove(communityId);
+    }
+    if (_cachedCommunities != null) {
+      _cachedCommunities = _cachedCommunities!.map((row) {
+        if (row['id']?.toString() != communityId) return row;
+        return {
+          ...row,
+          'is_joined': joined,
+          if (role != null) 'membership_role': role,
+          if (joined)
+            'pending_request_type': null
+          else if (pendingRequestType != null)
+            'pending_request_type': pendingRequestType,
+        };
+      }).toList();
+    }
+    if (!joined && _cachedMyCommunities != null) {
+      _cachedMyCommunities = _cachedMyCommunities!
+          .where((row) => row['id']?.toString() != communityId)
+          .toList();
+    }
+  }
+
   SupabaseClient? get _client {
     try {
       return Supabase.instance.client;
@@ -304,6 +372,46 @@ class DatabaseService {
     }
   }
 
+  /// Strictly fetches discoverable adult users within [radiusKm] (default 25 km)
+  /// of the signed-in user's synced location. Never falls back to global users.
+  Future<List<ProfileModel>> fetchNearbyInvitees({
+    double radiusKm = 25,
+    int limit = 40,
+  }) async {
+    final client = _client;
+    if (client == null || currentUserId == null) return [];
+    final safeRadius = radiusKm.clamp(1.0, 100.0).toDouble();
+    final safeLimit = limit.clamp(1, 100);
+    try {
+      final response = await client.rpc(
+        'nearby_profiles_v1',
+        params: {'p_radius_km': safeRadius, 'p_limit': safeLimit},
+      );
+      final rows = List<Map<String, dynamic>>.from(response as List);
+      final out = <ProfileModel>[];
+      for (final row in rows) {
+        final distanceKm = (row['distance_km'] as num?)?.toDouble();
+        if (distanceKm == null || distanceKm > safeRadius) continue;
+        final profile = Map<String, dynamic>.from(row['profile'] as Map);
+        if (profile['id']?.toString() == currentUserId) continue;
+        if (profile['is_suspended'] == true || profile['is_incognito'] == true) {
+          continue;
+        }
+        final hasName =
+            (profile['first_name']?.toString().trim().isNotEmpty == true) ||
+            (profile['full_name']?.toString().trim().isNotEmpty == true) ||
+            (profile['barg_full_name']?.toString().trim().isNotEmpty == true);
+        if (!hasName) continue;
+        profile['distance_miles'] = distanceKm * 0.621371;
+        out.add(_profileFromMap(profile));
+      }
+      return out;
+    } catch (error) {
+      debugPrint('Error fetching 25km nearby invitees: $error');
+      return [];
+    }
+  }
+
   static ProfileModel _profileFromMap(Map<String, dynamic> map) {
     final emailName = map['email']?.toString().split('@').first.trim() ?? '';
     final name = (map['first_name']?.toString().trim().isNotEmpty == true)
@@ -332,12 +440,21 @@ class DatabaseService {
     String imageUrl = '';
     final avatarUrls = map['avatar_urls'];
     if (avatarUrls is List && avatarUrls.isNotEmpty) {
-      final first = avatarUrls.first?.toString().trim() ?? '';
-      if (first.isNotEmpty) imageUrl = first;
+      for (final item in avatarUrls) {
+        final candidate = item?.toString().trim() ?? '';
+        if (candidate.isNotEmpty) {
+          imageUrl = candidate;
+          break;
+        }
+      }
     }
     if (imageUrl.isEmpty &&
         map['avatar_url']?.toString().trim().isNotEmpty == true) {
       imageUrl = map['avatar_url'].toString().trim();
+    }
+    if (imageUrl.isEmpty &&
+        map['photo_url']?.toString().trim().isNotEmpty == true) {
+      imageUrl = map['photo_url'].toString().trim();
     }
     if (imageUrl.isEmpty) {
       imageUrl = bargProfileImageUrl(map);
@@ -392,6 +509,7 @@ class DatabaseService {
         'barg_following_count',
         'barg_follows_count',
       ]),
+      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? ''),
     );
   }
 
@@ -485,6 +603,22 @@ class DatabaseService {
     } finally {
       _inFlightSwipes.remove(targetId);
     }
+  }
+
+  /// Authoritative server-side age verification status from `get_my_age_verification_status_v1`.
+  /// Never reads or caches `date_of_birth_private`.
+  Future<Map<String, dynamic>?> fetchMyAgeVerificationStatus() async {
+    final client = _client;
+    if (client == null || currentUserId == null) return null;
+    try {
+      final result = await client.rpc('get_my_age_verification_status_v1');
+      if (result is Map) {
+        return Map<String, dynamic>.from(result);
+      }
+    } catch (e) {
+      debugPrint('Could not load server age verification status: $e');
+    }
+    return null;
   }
 
   /// Verify DOB before profile writes. Pending teen consent keeps the account
@@ -2452,12 +2586,20 @@ class DatabaseService {
       final List<Map<String, dynamic>> out = [];
       for (final p in (results[0] as List)) {
         final m = Map<String, dynamic>.from(p as Map);
+        final mediaRef =
+            (m['media_object_key'] ?? m['media_url'])?.toString().trim() ?? '';
+        final mediaType = m['media_type']?.toString().toLowerCase() ?? '';
+        final isVideo =
+            mediaRef.isNotEmpty &&
+            (mediaType == 'video' || mediaType.startsWith('video/'));
         out.add({
           'id': m['id']?.toString() ?? '',
           'title': m['title']?.toString() ?? m['content']?.toString() ?? 'Post',
           'content': m['content']?.toString() ?? '',
-          'image': m['media_url']?.toString() ?? '',
-          'isVideo': '0',
+          'image': isVideo ? '' : mediaRef,
+          'videoUrl': isVideo ? mediaRef : '',
+          'isVideo': isVideo ? '1' : '0',
+          'createdAt': m['created_at']?.toString() ?? '',
           'isPrivate': (m['is_private'] == true || m['visibility'] == 'private')
               ? '1'
               : '0',
@@ -2465,21 +2607,31 @@ class DatabaseService {
       }
       for (final r in (results[1] as List)) {
         final m = Map<String, dynamic>.from(r as Map);
+        final videoRef =
+            (m['object_key'] ?? m['video_url'])?.toString().trim() ?? '';
+        final thumb = m['thumbnail_url']?.toString().trim() ?? '';
         out.add({
           'id': m['id']?.toString() ?? '',
           'title':
               m['caption']?.toString() ?? m['prompt']?.toString() ?? 'Reel',
           'content': m['caption']?.toString() ?? '',
-          'image':
-              m['thumbnail_url']?.toString() ??
-              m['video_url']?.toString() ??
-              '',
+          'image': thumb.isNotEmpty ? thumb : videoRef,
+          'videoUrl': videoRef,
           'isVideo': '1',
+          'createdAt': m['created_at']?.toString() ?? '',
           'isPrivate': (m['is_private'] == true || m['visibility'] == 'private')
               ? '1'
               : '0',
         });
       }
+      out.sort((a, b) {
+        final da = DateTime.tryParse(a['createdAt']?.toString() ?? '');
+        final db = DateTime.tryParse(b['createdAt']?.toString() ?? '');
+        if (da == null && db == null) return 0;
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return db.compareTo(da);
+      });
       return out;
     } catch (e) {
       debugPrint('Error fetching my posts: $e');
@@ -3136,6 +3288,75 @@ class DatabaseService {
     }
   }
 
+  /// Builds the client-safe `public.profiles` update payload.
+  /// Never includes server-managed `profile_field_sources` (guarded by
+  /// `reject_client_profile_source_write` trigger).
+  static Map<String, dynamic> buildPublicProfileUpdatePayload({
+    required String? email,
+    required String fullName,
+    String? username,
+    required int age,
+    required String profession,
+    required String location,
+    required String bio,
+    String? company,
+    String? avatarUrl,
+    bool clearAvatar = false,
+    String? coverUrl,
+    bool clearCover = false,
+    List<String>? tags,
+    String? archetype,
+    String? instagramId,
+    bool? isPrivate,
+  }) {
+    final safeName = fullName.trim().isNotEmpty
+        ? fullName.trim()
+        : (email?.split('@').first ?? 'VYOM Member');
+    final firstName = safeName.split(RegExp(r'\s+')).first;
+    final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+    final hasCover = coverUrl != null && coverUrl.isNotEmpty;
+    final cleanInsta = instagramId?.trim().replaceFirst(RegExp(r'^@+'), '');
+    final cleanUsername = username
+        ?.trim()
+        .replaceFirst(RegExp(r'^@+'), '')
+        .toLowerCase();
+    return <String, dynamic>{
+      'email': email,
+      if (cleanUsername != null && cleanUsername.isNotEmpty)
+        'username': cleanUsername,
+      'full_name': safeName,
+      'first_name': firstName,
+      'age': age,
+      'profile_type': 'real_user',
+      'profession': profession.trim(),
+      'company': company ?? 'Studio Vyom',
+      'location': location.trim(),
+      'city': location.trim(),
+      'bio': bio.trim(),
+      'is_incognito': false,
+      'is_private': age < 18 ? true : (isPrivate ?? false),
+      if (clearAvatar)
+        'avatar_url': null
+      else if (hasAvatar)
+        'avatar_url': avatarUrl,
+      if (clearAvatar)
+        'avatar_urls': <String>[]
+      else if (hasAvatar)
+        'avatar_urls': [avatarUrl],
+      if (clearCover)
+        'cover_url': null
+      else if (hasCover)
+        'cover_url': coverUrl,
+      'tags': ?tags,
+      'archetype': ?archetype,
+      if (instagramId != null)
+        'instagram_id': (cleanInsta == null || cleanInsta.isEmpty)
+            ? null
+            : cleanInsta,
+      'updated_at': DateTime.now().toIso8601String(),
+    };
+  }
+
   /// Update current user profile in Supabase `public.profiles`
   Future<bool> updateUserProfile({
     required String fullName,
@@ -3152,57 +3373,31 @@ class DatabaseService {
     List<String>? tags,
     String? archetype,
     String? instagramId,
+    bool? isPrivate,
   }) async {
     final client = _client;
     final user = AuthService.instance.currentUser;
     if (client == null || user == null) return false;
 
     try {
-      final safeName = fullName.trim().isNotEmpty
-          ? fullName.trim()
-          : (user.email?.split('@').first ?? 'VYOM Member');
-      final firstName = safeName.split(RegExp(r'\s+')).first;
-      final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
-      final hasCover = coverUrl != null && coverUrl.isNotEmpty;
-      final cleanInsta = instagramId?.trim().replaceFirst(RegExp(r'^@+'), '');
-      final cleanUsername = username
-          ?.trim()
-          .replaceFirst(RegExp(r'^@+'), '')
-          .toLowerCase();
-      final payload = <String, dynamic>{
-        'email': user.email,
-        if (cleanUsername != null && cleanUsername.isNotEmpty)
-          'username': cleanUsername,
-        'full_name': safeName,
-        'first_name': firstName,
-        'age': age,
-        'profession': profession.trim(),
-        'company': company ?? 'Studio Vyom',
-        'location': location.trim(),
-        'city': location.trim(),
-        'bio': bio.trim(),
-        'is_incognito': false,
-        'is_private': age < 18,
-        if (clearAvatar)
-          'avatar_url': null
-        else if (hasAvatar)
-          'avatar_url': avatarUrl,
-        if (clearAvatar)
-          'avatar_urls': <String>[]
-        else if (hasAvatar)
-          'avatar_urls': [avatarUrl],
-        if (clearCover)
-          'cover_url': null
-        else if (hasCover)
-          'cover_url': coverUrl,
-        'tags': ?tags,
-        'archetype': ?archetype,
-        if (instagramId != null)
-          'instagram_id': (cleanInsta == null || cleanInsta.isEmpty)
-              ? null
-              : cleanInsta,
-        'updated_at': DateTime.now().toIso8601String(),
-      };
+      final payload = buildPublicProfileUpdatePayload(
+        email: user.email,
+        fullName: fullName,
+        username: username,
+        age: age,
+        profession: profession,
+        location: location,
+        bio: bio,
+        company: company,
+        avatarUrl: avatarUrl,
+        clearAvatar: clearAvatar,
+        coverUrl: coverUrl,
+        clearCover: clearCover,
+        tags: tags,
+        archetype: archetype,
+        instagramId: instagramId,
+        isPrivate: isPrivate,
+      );
       try {
         final updated = await client
             .from('profiles')
@@ -3213,9 +3408,10 @@ class DatabaseService {
           await client.from('profiles').upsert({'id': user.id, ...payload});
         }
       } on PostgrestException catch (e) {
-        if (e.code != '42703' || !payload.containsKey('username')) rethrow;
+        if (e.code != '42703' && e.code != 'PGRST204') rethrow;
         final fallbackPayload = Map<String, dynamic>.from(payload)
-          ..remove('username');
+          ..remove('username')
+          ..remove('profile_type');
         final updated = await client
             .from('profiles')
             .update(fallbackPayload)
@@ -3629,9 +3825,6 @@ class DatabaseService {
         'post_type': postType,
         if (hasMedia) ...{
           'media_object_key': mediaUrl,
-          // Keep the legacy reference populated so existing R2 authorization
-          // helpers and older clients continue to resolve the same asset.
-          'media_url': mediaUrl,
           'media_type': mediaType,
         },
         'tags': tags,
@@ -3658,14 +3851,20 @@ class DatabaseService {
     } catch (e) {
       debugPrint('Error creating community post: $e');
       final msg = e.toString().toLowerCase();
-      if (msg.contains('adult') || msg.contains('age')) {
-        lastCommunityPostError = 'Please complete age eligibility verification in your Profile before posting.';
+      final ageStatus = await fetchMyAgeVerificationStatus();
+      final needsDob = ageStatus?['needs_dob'] == true;
+      final isVerified = ageStatus?['verified'] == true;
+      final canSocialPost = ageStatus?['can_social_post'] == true;
+      if (needsDob || (ageStatus != null && !isVerified)) {
+        lastCommunityPostError = 'Please complete age eligibility verification in Onboarding before posting.';
+      } else if (ageStatus != null && isVerified && !canSocialPost) {
+        lastCommunityPostError = 'Teen Mode social posting requires verified parent/guardian consent.';
       } else if (msg.contains('community_member') ||
           msg.contains('row-level security') ||
           msg.contains('42501')) {
         lastCommunityPostError = communityId != null
             ? 'Join this Circle as an active member before posting.'
-            : 'Your account could not be authorized to post. Please complete your profile or sign in again.';
+            : 'Your account could not be authorized to post. Please sign in again.';
       } else {
         lastCommunityPostError = 'Could not publish post. Please check your connection and try again.';
       }
@@ -4100,6 +4299,7 @@ class DatabaseService {
     required Uint8List bytes,
     required String rawPathOrExt,
     MediaKind fallbackKind = MediaKind.image,
+    String? idempotencyKey,
     void Function(double progress, MediaUploadStage stage)? onProgress,
   }) async {
     final client = _client;
@@ -4138,7 +4338,7 @@ class DatabaseService {
         purpose: 'community_post',
         bytes: bytes,
         contentType: contentType,
-        idempotencyKey: const Uuid().v4(),
+        idempotencyKey: idempotencyKey ?? const Uuid().v4(),
         onProgress: onProgress,
       );
     } catch (e) {
@@ -4146,8 +4346,7 @@ class DatabaseService {
       return (
         url: null,
         mediaType: mediaType,
-        errorMessage:
-            'Could not upload media. Check your connection and try again.',
+        errorMessage: StorageMediaService.classifyError(e),
       );
     }
 
@@ -4373,16 +4572,24 @@ class DatabaseService {
 
   /// Upload a Vibe video to R2 and publish a record.
   /// Cleans up the R2 object if database persistence fails.
+  String? lastVibeUploadError;
+
   Future<String?> uploadVibeVideo({
     required Uint8List bytes,
     required String extension,
     required String prompt,
     required String audioTrack,
     String? caption,
+    String? idempotencyKey,
+    void Function(double progress, MediaUploadStage stage)? onProgress,
   }) async {
+    lastVibeUploadError = null;
     final client = _client;
     final user = AuthService.instance.currentUser;
-    if (client == null || user == null) return null;
+    if (client == null || user == null) {
+      lastVibeUploadError = 'Please sign in before publishing a Vibe.';
+      return null;
+    }
 
     final validation = StorageMediaService.validateMedia(
       bytes: bytes,
@@ -4390,18 +4597,33 @@ class DatabaseService {
       rawPathOrExt: extension,
       fallbackKind: MediaKind.video,
     );
-    if (!validation.isValid || validation.mimeType == null) return null;
+    if (!validation.isValid || validation.mimeType == null) {
+      lastVibeUploadError =
+          validation.errorMessage ?? 'Selected video is not supported.';
+      return null;
+    }
 
     final ext = validation.normalizedExtension;
     const allowedVideoExtensions = {'mp4', 'mov', 'm4v'};
-    if (!allowedVideoExtensions.contains(ext)) return null;
+    if (!allowedVideoExtensions.contains(ext)) {
+      lastVibeUploadError = 'Only MP4, MOV, or M4V videos are supported.';
+      return null;
+    }
 
-    final videoRef = await uploadMediaBytes(
-      bytes: bytes,
-      purpose: 'reel',
-      contentType: validation.mimeType,
-    );
-    if (videoRef == null) return null;
+    late final String videoRef;
+    try {
+      videoRef = await StorageMediaService.instance.uploadBinaryWithRetry(
+        purpose: 'reel',
+        bytes: bytes,
+        contentType: validation.mimeType!,
+        idempotencyKey: idempotencyKey ?? const Uuid().v4(),
+        onProgress: onProgress,
+      );
+    } catch (e) {
+      lastVibeUploadError = StorageMediaService.classifyError(e);
+      debugPrint('Error uploading Vibe video to R2: $e');
+      return null;
+    }
 
     try {
       await client.from('user_media').insert({
@@ -4439,12 +4661,16 @@ class DatabaseService {
       } else {
         debugPrint('Error saving vyom_reels row, cleaning up orphan: $e');
       }
+      lastVibeUploadError = e.code == '42501'
+          ? 'Verify your 18+ account details in Profile before publishing a Vibe.'
+          : 'Could not save Vibe video metadata. Please retry.';
       await StorageMediaService.instance.removeObjectQuietly(
         reference: videoRef,
       );
       return null;
     } catch (e) {
       debugPrint('Error saving vyom_reels row, cleaning up orphan: $e');
+      lastVibeUploadError = 'Could not save Vibe video. Please retry.';
       await StorageMediaService.instance.removeObjectQuietly(
         reference: videoRef,
       );
@@ -4731,6 +4957,35 @@ class DatabaseService {
           .subscribe();
     } catch (e) {
       debugPrint('Error subscribing to live barg_profiles: $e');
+      return null;
+    }
+  }
+
+  /// Subscribe to live Postgres changes on `public.profiles` so newly
+  /// signed-up users appear immediately in Discover for existing users.
+  RealtimeChannel? subscribeToDiscoverProfilesLive(VoidCallback onChanged) {
+    final client = _client;
+    if (client == null || currentUserId == null) return null;
+    try {
+      return client
+          .channel(
+            'vyom_discover_profiles_live_${DateTime.now().microsecondsSinceEpoch}',
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'profiles',
+            callback: (_) => onChanged(),
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.update,
+            schema: 'public',
+            table: 'profiles',
+            callback: (_) => onChanged(),
+          )
+          .subscribe();
+    } catch (e) {
+      debugPrint('Error subscribing to live profiles: $e');
       return null;
     }
   }
@@ -5353,15 +5608,29 @@ class DatabaseService {
       final communities = List<Map<String, dynamic>>.from(response as List);
       if (communities.isEmpty) return communities;
 
-      final membershipRows = await client
-          .from('community_members')
-          .select('community_id,role')
-          .eq('user_id', userId)
-          .eq('status', 'active');
+      final metaResults = await Future.wait([
+        client
+            .from('community_members')
+            .select('community_id,role')
+            .eq('user_id', userId)
+            .eq('status', 'active'),
+        client
+            .from('community_join_requests')
+            .select('community_id,request_type')
+            .eq('user_id', userId)
+            .eq('status', 'pending'),
+      ]);
+      final membershipRows = metaResults[0] as List;
+      final pendingRows = metaResults[1] as List;
       final memberships = {
-        for (final row in membershipRows as List)
+        for (final row in membershipRows)
           (row as Map<String, dynamic>)['community_id']?.toString() ?? '':
               row['role']?.toString() ?? 'member',
+      };
+      final pendingById = {
+        for (final row in pendingRows)
+          (row as Map<String, dynamic>)['community_id']?.toString() ?? '':
+              row['request_type']?.toString(),
       };
       final communityIds = communities
           .map((c) => c['id']?.toString() ?? '')
@@ -5386,15 +5655,24 @@ class DatabaseService {
           debugPrint('Notice counting community members: $e');
         }
       }
-      return communities.map((community) {
+      final enriched = communities.map((community) {
         final id = community['id']?.toString() ?? '';
         return {
           ...community,
           'is_joined': memberships.containsKey(id),
           'membership_role': memberships[id],
+          'pending_request_type': memberships.containsKey(id)
+              ? null
+              : pendingById[id],
           'member_count': community['member_count'] ?? memberCounts[id],
         };
       }).toList();
+      _ensureCommunityCacheScope();
+      _cachedCommunities = enriched;
+      _cachedJoinedCommunityIds.addAll(
+        memberships.keys.where((id) => id.isNotEmpty),
+      );
+      return enriched;
     } catch (e) {
       debugPrint('Error fetching communities: $e');
       return [];
@@ -5426,7 +5704,7 @@ class DatabaseService {
           .select()
           .inFilter('id', membershipById.keys.toList())
           .order('name');
-      return List<Map<String, dynamic>>.from(response as List).map((row) {
+      final myList = List<Map<String, dynamic>>.from(response as List).map((row) {
         final id = row['id']?.toString() ?? '';
         return {
           ...row,
@@ -5434,6 +5712,12 @@ class DatabaseService {
           'membership_role': membershipById[id],
         };
       }).toList();
+      _ensureCommunityCacheScope();
+      _cachedMyCommunities = myList;
+      _cachedJoinedCommunityIds
+        ..clear()
+        ..addAll(membershipById.keys.where((id) => id.isNotEmpty));
+      return myList;
     } catch (error) {
       debugPrint('Error fetching current user communities: $error');
       return [];
@@ -5650,6 +5934,11 @@ class DatabaseService {
       );
       final status =
           (res is Map ? res['status']?.toString() : null) ?? 'active';
+      _updateCachedCommunityMembership(
+        communityId,
+        joined: status != 'pending',
+        pendingRequestType: status == 'pending' ? 'application' : null,
+      );
       _notifyCommunityMembershipChanged();
       return (success: true, status: status, errorMessage: null);
     } on PostgrestException catch (e) {
@@ -5989,6 +6278,7 @@ class DatabaseService {
           .eq('community_id', communityId)
           .eq('user_id', user.id)
           .eq('status', 'active');
+      _updateCachedCommunityMembership(communityId, joined: false);
       _notifyCommunityMembershipChanged();
       return true;
     } catch (e) {

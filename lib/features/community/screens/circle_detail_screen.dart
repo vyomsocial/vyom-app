@@ -19,6 +19,8 @@ class CircleDetailScreen extends StatefulWidget {
   final String circleName;
   final String category;
   final String description;
+  final bool? initialIsJoined;
+  final String? initialRole;
 
   const CircleDetailScreen({
     super.key,
@@ -26,6 +28,8 @@ class CircleDetailScreen extends StatefulWidget {
     this.circleName = 'Architecture & Spatial Minimalism',
     this.category = 'AESTHETICS & DESIGN',
     this.description = '',
+    this.initialIsJoined,
+    this.initialRole,
   });
 
   @override
@@ -38,9 +42,16 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
   Map<String, dynamic>? _community;
   List<CommunityFeedPostModel> _posts = [];
 
-  bool get _isJoined => _community?['is_joined'] == true;
+  bool get _isJoined {
+    if (_community != null) return _community!['is_joined'] == true;
+    return widget.initialIsJoined == true ||
+        DatabaseService.instance.isCachedCommunityJoined(widget.communityId);
+  }
+
   bool get _isAdmin {
-    final role = (_community?['membership_role']?.toString() ?? '')
+    final role = (_community?['membership_role']?.toString() ??
+            widget.initialRole ??
+            '')
         .toLowerCase();
     return role == 'admin' || role == 'owner';
   }
@@ -61,6 +72,9 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
     DatabaseService.instance.userControlsChanges.addListener(
       _onUserControlsChanged,
     );
+    DatabaseService.instance.communityMembershipChanges.addListener(
+      _onUserControlsChanged,
+    );
     _loadCircleAndPosts();
   }
 
@@ -71,6 +85,9 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
   @override
   void dispose() {
     DatabaseService.instance.userControlsChanges.removeListener(
+      _onUserControlsChanged,
+    );
+    DatabaseService.instance.communityMembershipChanges.removeListener(
       _onUserControlsChanged,
     );
     super.dispose();
@@ -370,6 +387,11 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
                         const OutlinedButton(
                           onPressed: null,
                           child: Text('Application Pending'),
+                        )
+                      else if (_community == null && _isLoading)
+                        const OutlinedButton(
+                          onPressed: null,
+                          child: Text('Checking membership...'),
                         )
                       else
                         FilledButton.icon(

@@ -64,6 +64,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void initState() {
     super.initState();
+    final cachedMy = DatabaseService.instance.cachedMyCommunities;
+    if (cachedMy.isNotEmpty) {
+      _myCommunities = List<Map<String, dynamic>>.from(cachedMy);
+    }
     DatabaseService.instance.userControlsChanges.addListener(
       _onUserControlsChanged,
     );
@@ -100,7 +104,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> _loadMyCommunities() async {
-    if (mounted) setState(() => _isLoadingMyCommunities = true);
+    if (_myCommunities.isEmpty && mounted) {
+      setState(() => _isLoadingMyCommunities = true);
+    }
     final communities = await DatabaseService.instance.fetchMyCommunities();
     if (mounted) {
       setState(() {

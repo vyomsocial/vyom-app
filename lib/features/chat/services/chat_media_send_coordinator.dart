@@ -70,10 +70,13 @@ class ChatMediaSendCoordinator {
 
     try {
       await uploadIfMissing();
-    } catch (_) {
-      return const ChatMediaSendResult(
+    } catch (error) {
+      final detail = error.toString().trim();
+      return ChatMediaSendResult(
         state: ChatMediaSendState.uncertain,
-        message: 'Upload status is unclear. Retry safely checks the same file.',
+        message: detail.isNotEmpty
+            ? detail
+            : 'Upload status is unclear. Retry safely checks the same file.',
         retryable: true,
       );
     }

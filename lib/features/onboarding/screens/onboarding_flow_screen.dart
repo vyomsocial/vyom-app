@@ -202,7 +202,7 @@ class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
     if (!AdultEligibility.isEligibleMember(_onboardingData.dateOfBirth)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Complete the 12+ age check before entering VYOM.'),
+          content: Text('Complete the 13+ age check before entering VYOM.'),
         ),
       );
       return;

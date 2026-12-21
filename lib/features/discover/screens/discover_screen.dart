@@ -35,6 +35,8 @@ import '../widgets/discover_feature_artwork.dart';
 import '../widgets/upcoming_events_section.dart';
 import 'top_creators_screen.dart';
 import 'discovery_filters_sheet.dart';
+import '../../subscriptions/models/vyom_plus_catalog.dart';
+import '../../subscriptions/screens/paywall_screen.dart';
 import '../../swipe/models/swipe_profile.dart';
 import '../../swipe/screens/swipe_match_celebration_screen.dart';
 
@@ -65,6 +67,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   bool _isLoadingEvents = true;
   bool _isLoadingNearbyPlaces = true;
   RealtimeChannel? _bargProfilesChannel;
+  RealtimeChannel? _discoverProfilesChannel;
   Timer? _bargRefreshDebounce;
   GeoapifyPlaceException? _nearbyPlacesError;
   List<DatePlace> _nearbyPlaces = [];
@@ -140,6 +143,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   ];
 
   static const Map<String, String> _datingModeImages = {
+    'VYOM Swipe': AssetConstants.datingVyomSwipe,
     'Blind Match': AssetConstants.datingBlindMatch,
     'Secret Crush': AssetConstants.datingSecretCrush,
     'Speed Dating': AssetConstants.datingSpeedDating,
@@ -493,6 +497,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _bargProfilesChannel = DatabaseService.instance.subscribeToBargProfilesLive(
       _scheduleBargRefresh,
     );
+    _discoverProfilesChannel =
+        DatabaseService.instance.subscribeToDiscoverProfilesLive(
+          _scheduleBargRefresh,
+        );
   }
 
   String get _joinedChallengesPrefsKey =>
@@ -566,6 +574,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     );
     _bargRefreshDebounce?.cancel();
     _bargProfilesChannel?.unsubscribe();
+    _discoverProfilesChannel?.unsubscribe();
     _heroController.dispose();
     _aiPromptController.dispose();
     _nearbyPlacesService.close();
@@ -574,9 +583,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _reloadPlacesOnResume) {
-      _reloadPlacesOnResume = false;
-      _loadNearbyPlaces();
+    if (state == AppLifecycleState.resumed) {
+      _loadProfiles(forceRefresh: true);
+      if (_reloadPlacesOnResume) {
+        _reloadPlacesOnResume = false;
+        _loadNearbyPlaces();
+      }
     }
   }
 
@@ -2149,16 +2161,19 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildRecommendedProfilesList() {
     final tokens = context.vyomColors;
+    const cardWidth = 136.0;
+    const cardHeight = 184.0;
     if (_isLoadingProfiles && _profiles.isEmpty) {
       return SizedBox(
-        height: 174,
+        height: cardHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           itemCount: 3,
           separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (context, index) => Container(
-            width: 136,
+            width: cardWidth,
+            height: cardHeight,
             decoration: BoxDecoration(
               color: context.vyomColors.surface,
               borderRadius: BorderRadius.circular(16),
@@ -2229,7 +2244,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     }
 
     return SizedBox(
-      height: 174,
+      height: cardHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2254,9 +2269,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               )
               .take(2)
               .toList();
+          final trimmedName = p.name.trim();
+          final initial = trimmedName.isNotEmpty
+              ? trimmedName[0].toUpperCase()
+              : 'V';
 
-          return Align(
-            alignment: Alignment.topCenter,
+          return SizedBox(
+            width: cardWidth,
+            height: cardHeight,
             child: GestureDetector(
               onTap: () => Navigator.pushNamed(
                 context,
@@ -2264,7 +2284,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 arguments: p,
               ),
               child: Container(
-                width: 136,
+                width: cardWidth,
+                height: cardHeight,
                 decoration: BoxDecoration(
                   color: p.hasGoldBadge
                       ? (ThemeController.isDark(context)
@@ -2288,9 +2309,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           ),
                         ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Portrait + Heart + Match %
@@ -2304,6 +2324,20 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             height: 86,
                             fit: BoxFit.cover,
                             memCacheWidth: 320,
+                            errorWidget: Container(
+                              width: 126,
+                              height: 86,
+                              color: tokens.primarySoft,
+                              alignment: Alignment.center,
+                              child: Text(
+                                initial,
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  color: tokens.primary,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                         Positioned(
@@ -2437,7 +2471,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       ),
                     ],
 
-                    const SizedBox(height: 4),
+                    const Spacer(),
 
                     // Connect Button
                     InkWell(
@@ -3196,8 +3230,27 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           final imageUrl = item.customImage;
           final hasImage = imageUrl != null && imageUrl.isNotEmpty;
           final hasArtwork = showFeatureArtwork || hasImage;
+          final requiredTier = VyomPlusCatalog.requiredTierForDiscoverRoute(
+            item.route,
+          );
+          final isTierLocked = requiredTier != null &&
+              !VyomPlusCatalog.entitlementMeetsRequirement(
+                BillingService.instance.entitlement,
+                requiredTier,
+              );
           return GestureDetector(
-            onTap: () => Navigator.pushNamed(context, item.route),
+            onTap: () {
+              if (isTierLocked) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PaywallScreen(initialTier: requiredTier),
+                  ),
+                );
+                return;
+              }
+              Navigator.pushNamed(context, item.route);
+            },
             child: Container(
               width: compact ? 136 : (showFeatureArtwork ? 168 : 164),
               clipBehavior: Clip.antiAlias,

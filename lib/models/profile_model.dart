@@ -27,6 +27,7 @@ class ProfileModel {
   final bool hasPersonalizedMatch;
   final int? followersCount;
   final int? followingCount;
+  final DateTime? createdAt;
 
   String get occupation => profession;
   List<String> get passions => tags;
@@ -61,6 +62,7 @@ class ProfileModel {
     this.hasPersonalizedMatch = false,
     this.followersCount,
     this.followingCount,
+    this.createdAt,
   });
 
   ProfileModel copyWith({
@@ -102,6 +104,7 @@ class ProfileModel {
       hasPersonalizedMatch: hasPersonalizedMatch ?? this.hasPersonalizedMatch,
       followersCount: followersCount,
       followingCount: followingCount,
+      createdAt: createdAt,
     );
   }
 }

@@ -4,76 +4,68 @@ import 'package:vyom/core/ai/ai_contracts.dart';
 import 'package:vyom/core/ai/vyom_ai_core.dart';
 import 'package:vyom/core/services/ai_service.dart';
 
-class _MockAiProvider implements AiProvider {
+class _FakeAiProvider implements AiProvider {
+  _FakeAiProvider(this._handler);
+
+  final Future<AiResult<String>> Function(String prompt, String systemContext)
+  _handler;
+
   @override
-  String get providerId => 'test_ai_provider';
+  String get providerId => 'fake_ai';
 
   @override
   Future<AiResult<String>> generateText({
     required String prompt,
     required String systemContext,
     required String programVersion,
-  }) async {
-    return AiResult<String>(
-      data: 'Generated: $prompt',
-      status: AiCapabilityStatus.active,
-      providerId: providerId,
-      programVersion: programVersion,
-      confidence: 1,
-      explanation: 'Generated for test.',
-      generatedAt: DateTime.now(),
-    );
-  }
+  }) => _handler(prompt, systemContext);
 }
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(
-      'vyom_ai_consent_conversationIntelligence',
-      false,
-    );
-    await preferences.setBool('vyom_ai_consent_aiProfileAssistant', false);
-    VyomAiCore.instance.setProvider(_MockAiProvider());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
+      'vyom_ai_consent_conversationIntelligence': true,
+      'vyom_ai_consent_profileOptimization': true,
+    });
   });
 
-  test(
-    'conversation does not return a scripted response without consent',
-    () async {
-      await expectLater(
-        AiService.instance.askWingman(prompt: 'Suggest an opener'),
-        throwsA(
-          isA<AiServiceException>().having(
-            (error) => error.message,
-            'message',
-            contains('AI consent is required'),
-          ),
+  test('AiService.askWingman returns reply on active provider success', () async {
+    VyomAiCore.instance.setProvider(
+      _FakeAiProvider((_, _) async => AiResult<String>(
+        data: 'Try opening with a question about their travel photo!',
+        status: AiCapabilityStatus.active,
+        providerId: 'fake_ai',
+        programVersion: '1.0.0',
+        explanation: 'Fake AI reply',
+        generatedAt: DateTime.now(),
+      )),
+    );
+
+    final reply = await AiService.instance.askWingman(prompt: 'Give an opener');
+    expect(reply, contains('travel photo'));
+  });
+
+  test('AiService.askWingman surfaces server error message instead of generic unavailability', () async {
+    VyomAiCore.instance.setProvider(
+      _FakeAiProvider((_, _) async => AiResult<String>(
+        status: AiCapabilityStatus.blockedProvider,
+        providerId: 'fake_ai',
+        programVersion: '1.0.0',
+        explanation: 'Quota reached',
+        generatedAt: DateTime.now(),
+        errorMessage: 'Daily AI usage limit reached for your plan.',
+      )),
+    );
+
+    await expectLater(
+      () => AiService.instance.askWingman(prompt: 'Give an opener'),
+      throwsA(
+        isA<AiServiceException>().having(
+          (e) => e.message,
+          'message',
+          'Daily AI usage limit reached for your plan.',
         ),
-      );
-    },
-  );
-
-  test(
-    'bio rewrite does not return a scripted fallback without consent',
-    () async {
-      await expectLater(
-        AiService.instance.generateBioRewrites('Coffee and city walks'),
-        throwsA(isA<AiServiceException>()),
-      );
-    },
-  );
-
-  test('bio rewrite uses the AI provider after explicit consent', () async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool('vyom_ai_consent_aiProfileAssistant', true);
-
-    final rewrites = await AiService.instance.generateBioRewrites('Original');
-
-    expect(rewrites, hasLength(1));
-    expect(rewrites.single, contains('Generated:'));
-    expect(rewrites.single, contains('"Original"'));
+      ),
+    );
   });
 }

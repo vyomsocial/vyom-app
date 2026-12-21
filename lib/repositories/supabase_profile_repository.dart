@@ -82,7 +82,21 @@ class SupabaseProfileRepository implements ProfileRepository {
     final payload = Map<String, dynamic>.from(profile.toJsonPrivate());
     // DOB is set and locked server-side by verify_my_dob_v2; never write it directly from the client.
     payload.remove('date_of_birth_private');
-    return _upsert('user_profiles', payload);
+    final updatePayload = Map<String, dynamic>.from(payload)..remove('user_id');
+    try {
+      // Update first so PostgreSQL does not fire BEFORE INSERT DOB guards on an existing verified row.
+      final updated = await _client
+          .from('user_profiles')
+          .update(updatePayload)
+          .eq('user_id', profile.userId)
+          .select('user_id');
+      if ((updated as List).isNotEmpty) return true;
+      await _client.from('user_profiles').insert(payload);
+      return true;
+    } catch (e) {
+      debugPrint('[user_profiles] saveUserProfile error: $e');
+      return false;
+    }
   }
 
   // ── Personality Profile ───────────────────────────────────────────────────

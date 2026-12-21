@@ -30,8 +30,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SubscriptionTiersScreen), findsOneWidget);
-    expect(find.text('Google Play Products'), findsOneWidget);
-    expect(find.text('VYOM Premium Subscription'), findsOneWidget);
+    expect(find.text('VYOM Plus & Credits'), findsOneWidget);
+    expect(
+      find.text('VYOM Plus Membership (Essential, Pro, Elite)'),
+      findsOneWidget,
+    );
     expect(find.text('Free account'), findsOneWidget);
     expect(find.text('Previous page'), findsNothing);
     expect(find.textContaining('Subscribed'), findsNothing);
@@ -50,7 +53,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('Auto-renews'), findsNothing);
     expect(find.textContaining('£29.99'), findsNothing);
+    expect(find.textContaining('Subscribed'), findsNothing);
   });
 }

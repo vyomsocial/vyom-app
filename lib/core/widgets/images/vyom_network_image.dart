@@ -141,7 +141,7 @@ class _VyomNetworkImageState extends State<VyomNetworkImage> {
   @override
   Widget build(BuildContext context) {
     final source = widget.imageUrl.trim();
-    if (source.isEmpty) return _buildFallback();
+    if (source.isEmpty) return widget.errorWidget ?? _buildFallback();
 
     final reference = _parseStorageReference(source);
     if (reference?.requiresSignedUrl == true) {
@@ -150,7 +150,7 @@ class _VyomNetworkImageState extends State<VyomNetworkImage> {
     if (!source.startsWith('http://') && !source.startsWith('https://')) {
       if (source.startsWith('${VyomNetworkImage._privateMediaScheme}://') ||
           source.startsWith('r2://')) {
-        return _buildFallback();
+        return widget.errorWidget ?? _buildFallback();
       }
       return Image.asset(
         source,

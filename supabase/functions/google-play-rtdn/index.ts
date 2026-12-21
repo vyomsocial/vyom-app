@@ -177,6 +177,11 @@ serve(async (req) => {
         p_expires_at: verifiedPurchase.expiresAt,
         p_auto_renewing: verifiedPurchase.autoRenewing,
         p_quantity: verifiedPurchase.quantity,
+        p_base_plan_id: verifiedPurchase.basePlanId,
+        p_offer_id: verifiedPurchase.offerId,
+        p_is_trial: verifiedPurchase.isTrial,
+        p_trial_started_at: verifiedPurchase.trialStartedAt,
+        p_trial_ends_at: verifiedPurchase.trialEndsAt,
       },
     );
     if (updateError) throw updateError;

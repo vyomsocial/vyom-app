@@ -419,6 +419,30 @@ export async function GET(req: NextRequest) {
       return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
     }
 
+    if (action === "identity_verifications_queue") {
+      const denied = await requireAdminPermission(adminUserId, "users.moderate");
+      if (denied) return denied;
+      const { from, to, page, pageSize } = normalizePagination(
+        searchParams.get("page"),
+        searchParams.get("pageSize"),
+      );
+      const statusFilter = searchParams.get("status")?.trim();
+      const search = searchParams.get("search")?.trim();
+      let query = supabase
+        .from("identity_verification_applications")
+        .select(
+          "id, user_id, status, full_legal_name, document_type, document_country, selfie_media_id, id_document_media_id, membership_tier_at_submission, rejection_reason, requested_info_message, submitted_at, reviewed_at, updated_at",
+          { count: "exact" },
+        )
+        .order("submitted_at", { ascending: false, nullsFirst: false })
+        .range(from, to);
+      if (statusFilter) query = query.eq("status", statusFilter);
+      if (search) query = query.ilike("full_legal_name", `%${search}%`);
+      const { data, count, error } = await query;
+      if (error) throw error;
+      return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
+    }
+
     if (action === "guardian_consents") {
       const denied = await requireAdminPermission(adminUserId, "members.read");
       if (denied) return denied;
@@ -472,6 +496,30 @@ export async function GET(req: NextRequest) {
       return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
     }
 
+    if (action === "identity_verifications_queue") {
+      const denied = await requireAdminPermission(adminUserId, "users.moderate");
+      if (denied) return denied;
+      const { from, to, page, pageSize } = normalizePagination(
+        searchParams.get("page"),
+        searchParams.get("pageSize"),
+      );
+      const statusFilter = searchParams.get("status")?.trim();
+      const search = searchParams.get("search")?.trim();
+      let query = supabase
+        .from("identity_verification_applications")
+        .select(
+          "id, user_id, status, full_legal_name, document_type, document_country, selfie_media_id, id_document_media_id, membership_tier_at_submission, rejection_reason, requested_info_message, submitted_at, reviewed_at, updated_at",
+          { count: "exact" },
+        )
+        .order("submitted_at", { ascending: false, nullsFirst: false })
+        .range(from, to);
+      if (statusFilter) query = query.eq("status", statusFilter);
+      if (search) query = query.ilike("full_legal_name", `%${search}%`);
+      const { data, count, error } = await query;
+      if (error) throw error;
+      return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
+    }
+
     if (action === "media_assets") {
       const denied = await requireAdminPermission(adminUserId, "members.read");
       if (denied) return denied;
@@ -493,6 +541,30 @@ export async function GET(req: NextRequest) {
         query = query.eq("status", status);
       }
       if (purpose) query = query.eq("purpose", purpose);
+      const { data, count, error } = await query;
+      if (error) throw error;
+      return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
+    }
+
+    if (action === "identity_verifications_queue") {
+      const denied = await requireAdminPermission(adminUserId, "users.moderate");
+      if (denied) return denied;
+      const { from, to, page, pageSize } = normalizePagination(
+        searchParams.get("page"),
+        searchParams.get("pageSize"),
+      );
+      const statusFilter = searchParams.get("status")?.trim();
+      const search = searchParams.get("search")?.trim();
+      let query = supabase
+        .from("identity_verification_applications")
+        .select(
+          "id, user_id, status, full_legal_name, document_type, document_country, selfie_media_id, id_document_media_id, membership_tier_at_submission, rejection_reason, requested_info_message, submitted_at, reviewed_at, updated_at",
+          { count: "exact" },
+        )
+        .order("submitted_at", { ascending: false, nullsFirst: false })
+        .range(from, to);
+      if (statusFilter) query = query.eq("status", statusFilter);
+      if (search) query = query.ilike("full_legal_name", `%${search}%`);
       const { data, count, error } = await query;
       if (error) throw error;
       return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
@@ -545,6 +617,30 @@ export async function GET(req: NextRequest) {
         .order("created_at", { ascending: false })
         .range(from, to);
       if (logAction) query = query.eq("action", logAction);
+      const { data, count, error } = await query;
+      if (error) throw error;
+      return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
+    }
+
+    if (action === "identity_verifications_queue") {
+      const denied = await requireAdminPermission(adminUserId, "users.moderate");
+      if (denied) return denied;
+      const { from, to, page, pageSize } = normalizePagination(
+        searchParams.get("page"),
+        searchParams.get("pageSize"),
+      );
+      const statusFilter = searchParams.get("status")?.trim();
+      const search = searchParams.get("search")?.trim();
+      let query = supabase
+        .from("identity_verification_applications")
+        .select(
+          "id, user_id, status, full_legal_name, document_type, document_country, selfie_media_id, id_document_media_id, membership_tier_at_submission, rejection_reason, requested_info_message, submitted_at, reviewed_at, updated_at",
+          { count: "exact" },
+        )
+        .order("submitted_at", { ascending: false, nullsFirst: false })
+        .range(from, to);
+      if (statusFilter) query = query.eq("status", statusFilter);
+      if (search) query = query.ilike("full_legal_name", `%${search}%`);
       const { data, count, error } = await query;
       if (error) throw error;
       return privateJson({ items: data ?? [], total: count ?? 0, page, pageSize });
@@ -932,6 +1028,50 @@ export async function POST(req: NextRequest) {
         anonKey,
       });
       return privateJson({ ok: true, ...result });
+    }
+
+    if (action === "review_identity_verification") {
+      const denied = await requireAdminPermission(adminUserId, "users.moderate");
+      if (denied) return denied;
+      const applicationId = String(body.applicationId ?? "").trim();
+      const decision = String(body.decision ?? "").trim();
+      const reviewerNotes = typeof body.reviewerNotes === "string" ? body.reviewerNotes.trim() : null;
+      const allowedDecisions = [
+        "under_review",
+        "approved",
+        "rejected",
+        "additional_information_required",
+      ];
+      if (!applicationId || !allowedDecisions.includes(decision)) {
+        return privateJson({ error: "Invalid identity verification decision" }, { status: 400 });
+      }
+      let reason: string | null = null;
+      if (decision === "rejected" || decision === "additional_information_required") {
+        const reasonCheck = validateAdminReason(body.reason);
+        if (!reasonCheck.ok) {
+          return privateJson({ error: reasonCheck.error }, { status: 400 });
+        }
+        reason = reasonCheck.reason ?? null;
+      } else if (typeof body.reason === "string" && body.reason.trim()) {
+        reason = body.reason.trim();
+      }
+      const { data, error } = await supabase.rpc(
+        "vyom_admin_review_identity_verification_v1",
+        {
+          p_application_id: applicationId,
+          p_decision: decision,
+          p_reason: reason,
+          p_reviewer_notes: reviewerNotes,
+          p_actor_id: adminUserId,
+        },
+      );
+      if (error) {
+        return privateJson(
+          { error: error.message || "Identity verification review failed" },
+          { status: 400 },
+        );
+      }
+      return privateJson({ ok: true, result: data });
     }
 
     return privateJson({ error: "Unknown action" }, { status: 400 });

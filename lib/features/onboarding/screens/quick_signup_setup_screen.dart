@@ -176,7 +176,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
       initialDate: initial,
       firstDate: DateTime(now.year - 100),
       lastDate: now,
-      helpText: 'Select your date of birth (12+ required)',
+      helpText: 'Select your date of birth (13+ required)',
     );
     if (picked != null && mounted) {
       setState(() {
@@ -207,7 +207,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
       final validation = StorageMediaService.validateMedia(
         bytes: bytes,
         bucket: 'avatars',
-        rawPathOrExt: file.path,
+        rawPathOrExt: file.name.isNotEmpty ? file.name : file.path,
         fallbackKind: MediaKind.image,
       );
       if (!validation.isValid || validation.mimeType == null) {
@@ -290,7 +290,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
       }
       if (age < AdultEligibility.minEligibleAge) {
         _showError(
-          'You must be at least 12 years old to create a VYOM profile.',
+          'You must be at least 13 years old to create a VYOM profile.',
         );
         return;
       }
@@ -298,10 +298,11 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
         final parentEmail = _parentEmailCtrl.text.trim();
         if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
           _showError(
-            'Teen Mode (12–17) requires a valid parent or guardian email.',
+            'Teen Mode (13–17) requires a valid parent or guardian email.',
           );
           return;
         }
+        _relationshipIntention ??= 'Friendship';
       }
       if (_relationshipIntention == null) {
         _showError(
@@ -330,7 +331,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     final dob = _dob;
     final age = AdultEligibility.ageOn(dob);
     if (dob == null || age == null || age < AdultEligibility.minEligibleAge) {
-      _showError('You must be at least 12 years old to create a VYOM profile.');
+      _showError('You must be at least 13 years old to create a VYOM profile.');
       return;
     }
     if (!_isValidPhone(_phoneCtrl.text.trim())) {
@@ -348,7 +349,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
     if (isTeen &&
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
       _showError(
-        'Teen Mode (12–17) requires a valid parent or guardian email.',
+        'Teen Mode (13–17) requires a valid parent or guardian email.',
       );
       return;
     }
@@ -377,12 +378,14 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
       );
 
       final savedUser = await ProfileService.instance.saveUserProfile(
-        UserProfile(
-          userId: userId,
-          displayName: fullName,
-          dateOfBirthPrivate: DateTime.utc(dob.year, dob.month, dob.day),
-          gender: _gender,
-        ),
+        (ProfileService.instance.cachedProfile?.userProfile ??
+                UserProfile(userId: userId))
+            .copyWith(
+              userId: userId,
+              displayName: fullName,
+              dateOfBirthPrivate: DateTime.utc(dob.year, dob.month, dob.day),
+              gender: _gender,
+            ),
       );
       if (!savedUser) {
         throw StateError('Could not save your basic profile.');
@@ -683,7 +686,7 @@ class _QuickSignupSetupScreenState extends State<QuickSignupSetupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Teen Mode Safeguards Active (Ages 12–17)',
+                  'Teen Mode Safeguards Active (Ages 13–17)',
                   style: AppTextStyles.labelMd(color: AppColors.primary)
                       .copyWith(fontWeight: FontWeight.w700),
                 ),

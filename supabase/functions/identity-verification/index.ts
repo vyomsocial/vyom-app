@@ -84,37 +84,84 @@ Deno.serve(async (request) => {
 
   const action = body.action;
   if (action === "status") {
-    const { data: verification, error } = await admin
-      .from("identity_verifications")
-      .select(
-        "id,status,consent_version,consented_at,consent_withdrawn_at,created_at,updated_at",
-      )
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (error && isMissingVerificationSchema(error)) {
-      return json(200, {
-        status: profile.is_verified === true ? "verified" : "not_started",
-        is_verified: profile.is_verified === true,
-        provider_ready: false,
-        consent_version: null,
-        consent_withdrawn_at: null,
-        updated_at: null,
-      });
-    }
-    if (error) {
-      return json(503, {
-        error: "Verification status is not available yet.",
-      });
-    }
+    const [appRes, entRes, legacyRes] = await Promise.all([
+      admin
+        .from("identity_verification_applications")
+        .select(
+          "id,status,full_legal_name,document_type,document_country,consent_version,consented_at,membership_tier_at_submission,rejection_reason,requested_info_message,submitted_at,reviewed_at,updated_at",
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      admin
+        .from("user_entitlements")
+        .select("tier,status,is_active,expires_at")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      admin
+        .from("identity_verifications")
+        .select(
+          "id,status,consent_version,consented_at,consent_withdrawn_at,created_at,updated_at",
+        )
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+    const ent = entRes.data;
+    const entActive = ent?.is_active === true &&
+      ["active", "cancelled", "grace_period"].includes(String(ent?.status ?? "")) &&
+      (!ent?.expires_at || Date.parse(String(ent.expires_at)) > Date.now());
+    const entTier = entActive ? String(ent?.tier ?? "free") : "free";
+    const canApplyForVerifiedBadge = ["pro", "elite", "velvet_black"].includes(entTier);
+
+    const app = appRes.error ? null : appRes.data;
+    const legacy = legacyRes.error ? null : legacyRes.data;
     return json(200, {
-      status: verification?.status ??
-        (profile.is_verified === true ? "verified" : "not_started"),
+      status: app?.status ??
+        legacy?.status ??
+        (profile.is_verified === true ? "approved" : "not_applied"),
       is_verified: profile.is_verified === true,
+      can_apply_for_verified_badge: canApplyForVerifiedBadge,
+      entitlement_tier: entTier,
+      application: app ?? null,
       provider_ready: createFaceVerificationProvider() !== null,
-      consent_version: verification?.consent_version ?? null,
-      consent_withdrawn_at: verification?.consent_withdrawn_at ?? null,
-      updated_at: verification?.updated_at ?? null,
+      consent_version: app?.consent_version ?? legacy?.consent_version ?? null,
+      consent_withdrawn_at: legacy?.consent_withdrawn_at ?? null,
+      updated_at: app?.updated_at ?? legacy?.updated_at ?? null,
     });
+  }
+
+  if (action === "submit") {
+    const { data, error } = await userClient.rpc(
+      "vyom_submit_identity_verification_v1",
+      {
+        p_full_legal_name: body.fullLegalName,
+        p_document_type: body.documentType,
+        p_document_country: body.documentCountry ?? null,
+        p_selfie_storage_ref: body.selfieStorageRef,
+        p_id_document_storage_ref: body.idDocumentStorageRef,
+        p_consent_accepted: body.consentAccepted === true,
+        p_consent_version: body.consentVersion ?? "vyom-verified-consent-v1",
+        p_applicant_note: body.applicantNote ?? null,
+      },
+    );
+    if (error) {
+      const code = error.code === "42501" ? 403 : 400;
+      return json(code, { error: error.message });
+    }
+    return json(200, (data as Record<string, unknown>) ?? { status: "submitted" });
+  }
+
+  if (action === "withdraw") {
+    const { data, error } = await userClient.rpc(
+      "vyom_withdraw_identity_verification_v1",
+      { p_application_id: body.applicationId },
+    );
+    if (error) {
+      return json(400, { error: error.message });
+    }
+    return json(200, (data as Record<string, unknown>) ?? { status: "withdrawn" });
   }
 
   if (action === "begin") {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { handleWingmanRequest } from "./engine.ts";
 import { rotateProviderKeySlot } from "./rotation.ts";
 import { redactSecrets, type EnvReader } from "./secrets.ts";
+import { SupabaseAiEngineStore, type SupabaseLikeClient } from "./supabaseStore.ts";
 import type {
   AiEngineStore,
   AiRequestLogEntry,
@@ -498,4 +499,43 @@ test("16. Duplicate request protection rejects repeated requestId", async () => 
   );
   assert.equal(dup.status, 409);
   assert.equal(dup.body.code, "duplicate_request");
+});
+
+test("17. SupabaseAiEngineStore falls back to env API keys when ai_key_slots/quota RPC are missing", async () => {
+  const missingTable = { code: "PGRST205", message: "relation does not exist" };
+  const chain: Record<string, unknown> = {
+    select: () => chain,
+    eq: () => chain,
+    neq: () => chain,
+    order: () => Promise.resolve({ data: null, error: missingTable }),
+    maybeSingle: () => Promise.resolve({ data: null, error: missingTable }),
+    insert: () => Promise.resolve({ data: null, error: missingTable }),
+    upsert: () => Promise.resolve({ data: null, error: missingTable }),
+    update: () => chain,
+    then: (resolve: (v: unknown) => void) =>
+      resolve({ data: null, error: missingTable }),
+  };
+  const fakeClient: SupabaseLikeClient = {
+    from: () => chain,
+    rpc: async (fn: string) => {
+      if (fn === "vyom_check_edge_rate_limit_v1") {
+        return { data: true, error: null };
+      }
+      return { data: null, error: { code: "PGRST202", message: "function not found" } };
+    },
+  };
+
+  const store = new SupabaseAiEngineStore(fakeClient);
+  const env = makeEnv({
+    GEMINI_API_KEY: "AIzaFakeGeminiKey1234567890123456",
+    OPENAI_API_KEY: "sk-proj-fakeopenai1234567890123456",
+  });
+  const res = await handleWingmanRequest(
+    store,
+    { userId: "u1", body: { prompt: "Suggest an icebreaker" } },
+    { envReader: env, fetchFn: async () => geminiOkResponse("Ask about their favorite weekend spot!"), sleepFn: noSleep },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(res.body.reply, "Ask about their favorite weekend spot!");
+  assert.equal(res.body.provider, "gemini");
 });

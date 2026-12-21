@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/asset_constants.dart';
+import '../../../core/services/app_permission_service.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/services/profile_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -219,6 +220,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickAndUploadAvatar() async {
     try {
+      final hasPerm = await AppPermissionService.instance
+          .ensureGalleryPermission(context);
+      if (!hasPerm || !mounted) return;
       final picker = ImagePicker();
       final picked = await picker.pickImage(
         source: ImageSource.gallery,
@@ -228,7 +232,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (picked == null || !mounted) return;
       setState(() => _isUploadingAvatar = true);
       final bytes = await picked.readAsBytes();
-      final ext = picked.path.split('.').last;
+      final ext = picked.name.contains('.')
+          ? picked.name.split('.').last
+          : picked.path.split('.').last;
       final url = await DatabaseService.instance.uploadUserPhoto(
         bytes: bytes,
         extension: ext,
@@ -279,6 +285,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickAndUploadCover() async {
     try {
+      final hasPerm = await AppPermissionService.instance
+          .ensureGalleryPermission(context);
+      if (!hasPerm || !mounted) return;
       final picker = ImagePicker();
       final picked = await picker.pickImage(
         source: ImageSource.gallery,
@@ -288,7 +297,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (picked == null || !mounted) return;
       setState(() => _isUploadingCover = true);
       final bytes = await picked.readAsBytes();
-      final ext = picked.path.split('.').last;
+      final ext = picked.name.contains('.')
+          ? picked.name.split('.').last
+          : picked.path.split('.').last;
       final url = await DatabaseService.instance.uploadCoverPhoto(
         bytes: bytes,
         extension: ext,
@@ -337,6 +348,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _saveAllChanges() async {
+    if (_usernameStatus == 'taken') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: AppColors.error,
+          content: Text('That username is already taken. Choose another.'),
+        ),
+      );
+      return;
+    }
     setState(() => _isSaving = true);
 
     final userId = ProfileService.instance.currentUserId;
@@ -430,15 +450,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       if (!mounted) return;
-      if (_usernameStatus == 'taken') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: AppColors.error,
-            content: Text('That username is already taken. Choose another.'),
-          ),
-        );
-        return;
-      }
       // 6. Sync to `public.profiles` so Discover, Search, & Admin Panel reflect immediately
       final savedRemote = await DatabaseService.instance.updateUserProfile(
         fullName: _displayNameController.text.trim(),
@@ -454,6 +465,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         tags: _interests.take(8).toList(),
         archetype: _energyType,
         instagramId: cleanInsta,
+        isPrivate: _profileVisibility == 'private',
       );
 
       // Refresh cached complete profile for ProfileScreen
