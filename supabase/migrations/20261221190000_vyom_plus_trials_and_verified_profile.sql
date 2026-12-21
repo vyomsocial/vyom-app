@@ -115,6 +115,17 @@ ALTER TABLE public.user_notifications
 -- ---------------------------------------------------------------------------
 -- 4. Update vyom_record_play_purchase_v1 with base plan, trial & cycle grants
 -- ---------------------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.vyom_record_play_purchase_v1(
+  uuid,
+  text,
+  text,
+  text,
+  text,
+  timestamptz,
+  boolean,
+  integer
+);
+
 CREATE OR REPLACE FUNCTION public.vyom_record_play_purchase_v1(
   p_user_id uuid,
   p_product_id text,

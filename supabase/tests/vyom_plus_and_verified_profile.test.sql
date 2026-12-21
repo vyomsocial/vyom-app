@@ -23,8 +23,12 @@ VALUES
   ('11111111-1111-4111-8111-111111111103', '1996-01-01', '1996-01-01', 'adult_18_plus', 'eligible_adult', 'age_verified', false)
 ON CONFLICT (user_id) DO NOTHING;
 
+INSERT INTO public.admin_users (user_id)
+VALUES ('11111111-1111-4111-8111-111111111103')
+ON CONFLICT (user_id) DO NOTHING;
+
 INSERT INTO public.admin_role_assignments (user_id, role)
-VALUES ('11111111-1111-4111-8111-111111111103', 'trust_safety')
+VALUES ('11111111-1111-4111-8111-111111111103', 'VERIFICATION_REVIEWER')
 ON CONFLICT (user_id) DO NOTHING;
 
 -- 1. Record Pro 7-day trial purchase as service_role

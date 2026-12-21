@@ -1156,9 +1156,15 @@ CREATE TABLE IF NOT EXISTS public.community_posts (
   community_id uuid REFERENCES public.communities(id) ON DELETE CASCADE,
   user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
   author_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  circle_name text,
+  title text,
   content text,
+  visibility text DEFAULT 'public',
+  moderation_status text DEFAULT 'published',
+  post_type text DEFAULT 'conversation',
   media_url text,
   media_object_key text,
+  media_type text,
   is_deleted boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -1171,7 +1177,17 @@ CREATE TABLE IF NOT EXISTS public.media_assets (
   purpose text,
   content_type text,
   byte_size bigint,
+  idempotency_key text,
   status text NOT NULL DEFAULT 'pending',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.vyom_reels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  object_key text,
+  caption text,
+  status text NOT NULL DEFAULT 'published',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
