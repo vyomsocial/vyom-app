@@ -18,15 +18,15 @@ void main() {
       );
     });
 
-    test('allows social eligibility from age 12 but dating only from 18', () {
+    test('allows social eligibility from age 13 but dating only from 18', () {
       final today = DateTime(2026, 12, 9);
 
       expect(
-        AdultEligibility.isEligibleMember(DateTime(2014, 12, 9), asOf: today),
+        AdultEligibility.isEligibleMember(DateTime(2013, 12, 9), asOf: today),
         isTrue,
       );
       expect(
-        AdultEligibility.isEligibleMember(DateTime(2014, 12, 10), asOf: today),
+        AdultEligibility.isEligibleMember(DateTime(2013, 12, 10), asOf: today),
         isFalse,
       );
       expect(

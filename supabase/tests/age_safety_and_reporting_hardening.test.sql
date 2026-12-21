@@ -28,7 +28,7 @@ VALUES
    ((CURRENT_DATE - interval '24 years')::date::timestamp AT TIME ZONE 'UTC'),
    'woman', 'age_verified', 'eligible_adult', 'not_required', NULL),
   ('00000000-0000-0000-0000-000000000712', 'Teen One',
-   ((CURRENT_DATE - interval '12 years')::date::timestamp AT TIME ZONE 'UTC'),
+   ((CURRENT_DATE - interval '13 years')::date::timestamp AT TIME ZONE 'UTC'),
    'man', 'age_verified', 'teen_safeguarded', 'verified', pg_catalog.now()),
   ('00000000-0000-0000-0000-000000000713', 'Teen Two',
    ((CURRENT_DATE - interval '17 years')::date::timestamp AT TIME ZONE 'UTC'),
@@ -45,7 +45,7 @@ SET date_of_birth_private = EXCLUDED.date_of_birth_private,
 INSERT INTO public.profiles (id, age, is_suspended)
 VALUES
   ('00000000-0000-0000-0000-000000000711', 24, false),
-  ('00000000-0000-0000-0000-000000000712', 12, false),
+  ('00000000-0000-0000-0000-000000000712', 13, false),
   ('00000000-0000-0000-0000-000000000713', 17, false),
   ('00000000-0000-0000-0000-000000000714', NULL, false)
 ON CONFLICT (id) DO UPDATE SET is_suspended = EXCLUDED.is_suspended;
@@ -54,12 +54,12 @@ SELECT pg_catalog.set_config('vyom.age_review_bypass', 'false', true);
 
 SELECT extensions.plan(12);
 
--- 1. Below 12 and future DOB rejected
+-- 1. Below 13 and future DOB rejected
 SELECT extensions.throws_ok(
   $$INSERT INTO public.user_profiles (user_id, date_of_birth_private)
-    VALUES ('00000000-0000-0000-0000-000000000714', ((CURRENT_DATE - interval '11 years')::date::timestamp AT TIME ZONE 'UTC'))
+    VALUES ('00000000-0000-0000-0000-000000000714', ((CURRENT_DATE - interval '12 years')::date::timestamp AT TIME ZONE 'UTC'))
     ON CONFLICT (user_id) DO UPDATE SET date_of_birth_private = EXCLUDED.date_of_birth_private$$,
-  '22023', NULL, 'DOB below 12 is rejected'
+  '22023', NULL, 'DOB below 13 is rejected'
 );
 
 SELECT extensions.throws_ok(
@@ -69,10 +69,10 @@ SELECT extensions.throws_ok(
   '22023', NULL, 'future DOB is rejected'
 );
 
--- 2. Age 12 & 17 assigned teen_12_17 + teen_mode_enabled=true; Age 18+ assigned adult_18_plus
+-- 2. Age 13 & 17 assigned teen_13_17 + teen_mode_enabled=true; Age 18+ assigned adult_18_plus
 SELECT extensions.is(
   (SELECT age_tier FROM public.user_profiles WHERE user_id = '00000000-0000-0000-0000-000000000712'),
-  'teen_12_17', 'age 12 assigned teen_12_17'
+  'teen_13_17', 'age 13 assigned teen_13_17'
 );
 SELECT extensions.is(
   (SELECT teen_mode_enabled FROM public.user_profiles WHERE user_id = '00000000-0000-0000-0000-000000000713'),
