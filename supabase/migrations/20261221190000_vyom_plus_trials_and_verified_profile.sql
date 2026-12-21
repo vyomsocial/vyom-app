@@ -635,12 +635,14 @@ GRANT SELECT, INSERT ON TABLE public.identity_verification_audit_logs TO service
 CREATE OR REPLACE FUNCTION public.vyom_can_read_media_asset_v1(p_media_id uuid)
 RETURNS boolean
 LANGUAGE plpgsql
+STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
   v_viewer_id uuid := auth.uid();
-  v_asset public.media_assets%ROWTYPE;
+  v_owner_id uuid;
+  v_purpose text;
   v_reference text;
   v_is_admin boolean := false;
 BEGIN
@@ -648,13 +650,18 @@ BEGIN
     RETURN false;
   END IF;
 
-  SELECT *
-  INTO v_asset
-  FROM public.media_assets m
-  WHERE m.id = p_media_id;
+  SELECT ma.owner_id, ma.purpose
+  INTO v_owner_id, v_purpose
+  FROM public.media_assets ma
+  WHERE ma.id = p_media_id
+    AND ma.status = 'ready';
 
-  IF NOT FOUND OR v_asset.status <> 'ready' THEN
+  IF NOT FOUND THEN
     RETURN false;
+  END IF;
+
+  IF v_viewer_id = v_owner_id THEN
+    RETURN true;
   END IF;
 
   v_is_admin := (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
@@ -662,53 +669,87 @@ BEGIN
       SELECT 1
       FROM public.admin_role_assignments ara
       WHERE ara.user_id = v_viewer_id
-        AND ara.role IN ('super_admin', 'trust_safety', 'moderator')
+        AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
     );
 
-  IF v_asset.owner_id = v_viewer_id THEN
-    RETURN true;
-  END IF;
+  v_reference := 'r2://' || v_owner_id::text || '/' || p_media_id::text;
 
-  v_reference := 'r2://' || v_asset.id::text;
-
-  CASE v_asset.purpose
-    WHEN 'profile' THEN
-      RETURN EXISTS (
-        SELECT 1
-        FROM public.profiles p
-        WHERE p.id = v_asset.owner_id
-          AND COALESCE(p.is_suspended, false) = false
-          AND NOT EXISTS (
-            SELECT 1
-            FROM public.explore_user_controls e
-            WHERE e.control = 'block'
-              AND (
-                (e.user_id = v_viewer_id AND e.target_user_id = v_asset.owner_id)
-                OR (e.target_user_id = v_viewer_id AND e.user_id = v_asset.owner_id)
-              )
-          )
-      );
+  CASE v_purpose
+    WHEN 'profile_avatar', 'profile_gallery', 'profile_cover' THEN
+      RETURN public.is_current_member_active()
+        AND public.vyom_can_view_profile_media_v1(v_owner_id);
     WHEN 'chat_attachment' THEN
       RETURN EXISTS (
         SELECT 1
-        FROM public.messages msg
-        JOIN public.conversations conv ON conv.id = msg.conversation_id
-        WHERE (msg.media_url = v_reference OR msg.media_url = v_asset.object_key)
-          AND (conv.participant_a = v_viewer_id OR conv.participant_b = v_viewer_id)
+        FROM public.messages m
+        JOIN public.conversations c ON c.id = m.conversation_id
+        WHERE pg_catalog.strpos(m.content, v_reference) > 0
+          AND (
+            (c.participant_a = v_viewer_id AND public.vyom_can_message_user_v1(c.participant_b))
+            OR
+            (c.participant_b = v_viewer_id AND public.vyom_can_message_user_v1(c.participant_a))
+          )
       );
-    WHEN 'explore_post' THEN
-      RETURN EXISTS (
-        SELECT 1
-        FROM public.community_posts cp
-        WHERE (cp.media_object_key = v_reference OR cp.media_object_key = v_asset.object_key)
-          AND COALESCE(cp.is_deleted, false) = false
-      );
+    WHEN 'story' THEN
+      RETURN public.is_current_member_active()
+        AND EXISTS (
+          SELECT 1
+          FROM public.stories s
+          JOIN public.profiles p ON p.id = s.user_id
+          WHERE s.media_url = v_reference
+            AND s.expires_at > pg_catalog.now()
+            AND COALESCE(p.is_suspended, false) = false
+            AND (
+              (COALESCE(p.is_private, false) = false AND COALESCE(p.is_incognito, false) = false)
+              OR EXISTS (
+                SELECT 1 FROM public.user_follows uf
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = s.user_id
+              )
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM public.explore_user_controls e
+              WHERE e.control = 'block'
+                AND (
+                  (e.user_id = v_viewer_id AND e.target_user_id = s.user_id)
+                  OR (e.target_user_id = v_viewer_id AND e.user_id = s.user_id)
+                )
+            )
+        );
+    WHEN 'community_post' THEN
+      RETURN public.is_current_member_active()
+        AND EXISTS (
+          SELECT 1
+          FROM public.community_posts cp
+          WHERE cp.user_id = v_owner_id
+            AND cp.media_object_key = v_reference
+            AND public.is_explore_post_visible(cp.id, v_viewer_id)
+        );
     WHEN 'reel' THEN
-      RETURN EXISTS (
-        SELECT 1
-        FROM public.vibe_reels r
-        WHERE r.video_url = v_reference OR r.video_url = v_asset.object_key
-      );
+      RETURN public.is_current_member_active()
+        AND EXISTS (
+          SELECT 1
+          FROM public.vyom_reels r
+          JOIN public.profiles p ON p.id = r.user_id
+          WHERE r.object_key = v_reference
+            AND r.status = 'published'
+            AND COALESCE(p.is_suspended, false) = false
+            AND (
+              COALESCE(p.is_private, false) = false
+              OR EXISTS (
+                SELECT 1 FROM public.user_follows uf
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = r.user_id
+              )
+            )
+            AND (r.user_id = v_viewer_id OR COALESCE(p.is_incognito, false) = false)
+            AND NOT EXISTS (
+              SELECT 1 FROM public.explore_user_controls e
+              WHERE e.control = 'block'
+                AND (
+                  (e.user_id = v_viewer_id AND e.target_user_id = r.user_id)
+                  OR (e.target_user_id = v_viewer_id AND e.user_id = r.user_id)
+                )
+            )
+        );
     WHEN 'verification' THEN
       RETURN v_is_admin
         AND (
@@ -720,8 +761,8 @@ BEGIN
           OR EXISTS (
             SELECT 1
             FROM public.identity_verification_applications iva
-            WHERE iva.selfie_media_id = v_asset.id
-               OR iva.id_document_media_id = v_asset.id
+            WHERE iva.selfie_media_id = p_media_id
+               OR iva.id_document_media_id = p_media_id
                OR iva.selfie_storage_ref = v_reference
                OR iva.id_document_storage_ref = v_reference
           )
@@ -930,7 +971,7 @@ BEGIN
   );
 
   INSERT INTO public.user_notifications (
-    recipient_id, actor_id, event_type, title, body, entity_id
+    user_id, actor_id, event_type, title, body, entity_id
   )
   VALUES (
     v_uid,
@@ -1035,7 +1076,7 @@ BEGIN
       OR EXISTS (
         SELECT 1 FROM public.admin_role_assignments ara
         WHERE ara.user_id = auth.uid()
-          AND ara.role IN ('super_admin', 'trust_safety', 'moderator')
+          AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
       );
     IF NOT v_is_admin THEN
       RAISE EXCEPTION 'Admin permissions required to review identity verification'
@@ -1137,7 +1178,7 @@ BEGIN
     END;
 
     INSERT INTO public.user_notifications (
-      recipient_id, actor_id, event_type, title, body, entity_id
+      user_id, actor_id, event_type, title, body, entity_id
     )
     VALUES (
       v_app.user_id,
