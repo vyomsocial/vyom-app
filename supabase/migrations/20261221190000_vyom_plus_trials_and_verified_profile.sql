@@ -1080,10 +1080,11 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_is_service boolean := (
+  v_is_service boolean := COALESCE(
     COALESCE(NULLIF(pg_catalog.current_setting('request.jwt.claim.role', true), ''), auth.role()) = 'service_role'
     AND COALESCE(pg_catalog.current_setting('role', true), '') <> 'authenticated'
-    AND current_user IN ('service_role', 'postgres', 'supabase_admin')
+    AND current_user IN ('service_role', 'postgres', 'supabase_admin'),
+    false
   );
   v_caller_uid uuid := COALESCE(p_actor_id, auth.uid());
   v_is_admin boolean := false;
@@ -1092,17 +1093,17 @@ DECLARE
   v_notif_title text;
   v_notif_body text;
 BEGIN
-  IF NOT v_is_service THEN
+  IF v_is_service IS DISTINCT FROM true THEN
     IF auth.uid() IS NULL THEN
       RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
     END IF;
-    v_is_admin := (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    v_is_admin := COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
       OR EXISTS (
         SELECT 1 FROM public.admin_role_assignments ara
         WHERE ara.user_id = auth.uid()
           AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
       );
-    IF NOT v_is_admin THEN
+    IF v_is_admin IS DISTINCT FROM true THEN
       RAISE EXCEPTION 'Admin permissions required to review identity verification'
         USING ERRCODE = '42501';
     END IF;
