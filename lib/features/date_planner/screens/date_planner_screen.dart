@@ -254,7 +254,9 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
         }
       }
     } catch (error) {
-      debugPrint('Could not load nearby 25 km profiles for date planner: $error');
+      debugPrint(
+        'Could not load nearby 25 km profiles for date planner: $error',
+      );
     }
     if (!mounted) return;
     setState(() {
@@ -684,7 +686,8 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
                                 ],
                               ],
                             ),
-                            subtitle: (p.hasKnownDistance || p.location.isNotEmpty)
+                            subtitle:
+                                (p.hasKnownDistance || p.location.isNotEmpty)
                                 ? Text(
                                     [
                                       if (p.hasKnownDistance)
@@ -1175,8 +1178,8 @@ class _DatePlannerScreenState extends State<DatePlannerScreen> {
                             _selectedRecipient != null
                                 ? 'Tap to change recipient'
                                 : _availableRecipients.isEmpty
-                                    ? 'No users found within 25 km of your location'
-                                    : '${_availableRecipients.length} people within 25 km',
+                                ? 'No users found within 25 km of your location'
+                                : '${_availableRecipients.length} people within 25 km',
                             style: AppTextStyles.labelSm(color: subCol),
                           ),
                         ],

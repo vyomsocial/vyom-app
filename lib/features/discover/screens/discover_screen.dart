@@ -497,10 +497,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _bargProfilesChannel = DatabaseService.instance.subscribeToBargProfilesLive(
       _scheduleBargRefresh,
     );
-    _discoverProfilesChannel =
-        DatabaseService.instance.subscribeToDiscoverProfilesLive(
-          _scheduleBargRefresh,
-        );
+    _discoverProfilesChannel = DatabaseService.instance
+        .subscribeToDiscoverProfilesLive(_scheduleBargRefresh);
   }
 
   String get _joinedChallengesPrefsKey =>
@@ -3233,7 +3231,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           final requiredTier = VyomPlusCatalog.requiredTierForDiscoverRoute(
             item.route,
           );
-          final isTierLocked = requiredTier != null &&
+          final isTierLocked =
+              requiredTier != null &&
               !VyomPlusCatalog.entitlementMeetsRequirement(
                 BillingService.instance.entitlement,
                 requiredTier,

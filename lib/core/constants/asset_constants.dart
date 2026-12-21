@@ -34,8 +34,7 @@ abstract class AssetConstants {
       'assets/images/soulmatch/love_languages.webp';
 
   // Local Dating Mode Feature Artwork
-  static const String datingVyomSwipe =
-      'assets/images/dating/vyom_swipe.jpg';
+  static const String datingVyomSwipe = 'assets/images/dating/vyom_swipe.jpg';
   static const String datingBlindMatch =
       'assets/images/dating/blind_match.webp';
   static const String datingSecretCrush =

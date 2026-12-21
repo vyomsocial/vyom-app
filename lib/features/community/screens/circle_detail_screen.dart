@@ -49,10 +49,9 @@ class _CircleDetailScreenState extends State<CircleDetailScreen> {
   }
 
   bool get _isAdmin {
-    final role = (_community?['membership_role']?.toString() ??
-            widget.initialRole ??
-            '')
-        .toLowerCase();
+    final role =
+        (_community?['membership_role']?.toString() ?? widget.initialRole ?? '')
+            .toLowerCase();
     return role == 'admin' || role == 'owner';
   }
 

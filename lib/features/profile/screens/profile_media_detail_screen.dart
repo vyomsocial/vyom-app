@@ -413,7 +413,10 @@ class _ProfileMediaDetailScreenState extends State<ProfileMediaDetailScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      icon: const Icon(Icons.send_rounded, color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: AppColors.primary,
+                      ),
                       onPressed: submitting
                           ? null
                           : () async {
@@ -494,7 +497,9 @@ class _ProfileMediaDetailScreenState extends State<ProfileMediaDetailScreen> {
                                 memCacheWidth: 96,
                               )
                             : Container(
-                                color: AppColors.primary.withValues(alpha: 0.14),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.14,
+                                ),
                                 alignment: Alignment.center,
                                 child: Text(
                                   post.ownerName.isNotEmpty
@@ -586,7 +591,9 @@ class _ProfileMediaDetailScreenState extends State<ProfileMediaDetailScreen> {
                   ],
                 ),
               ),
-              if (hasImage && post.caption.trim().isNotEmpty && post.caption != 'Photo')
+              if (hasImage &&
+                  post.caption.trim().isNotEmpty &&
+                  post.caption != 'Photo')
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                   child: RichText(

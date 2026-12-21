@@ -25,7 +25,9 @@ class DiscoveryProfileRotation {
       uniqueProfiles.add(profile);
     }
 
-    final cutoff = (now ?? DateTime.now()).toUtc().subtract(_recentSignupWindow);
+    final cutoff = (now ?? DateTime.now()).toUtc().subtract(
+      _recentSignupWindow,
+    );
     final recentSignups = <ProfileModel>[];
     final olderProfiles = <ProfileModel>[];
 

@@ -19,6 +19,8 @@ void main() {
     expect(payload['username'], 'aarav');
     expect(payload['first_name'], 'Aarav');
     expect(payload['is_private'], isTrue);
-    expect(payload['avatar_urls'], ['r2://11111111-1111-4111-8111-111111111111']);
+    expect(payload['avatar_urls'], [
+      'r2://11111111-1111-4111-8111-111111111111',
+    ]);
   });
 }

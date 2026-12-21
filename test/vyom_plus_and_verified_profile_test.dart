@@ -7,48 +7,51 @@ import 'package:vyom/features/subscriptions/screens/paywall_screen.dart';
 
 void main() {
   group('VyomEntitlement & VYOM Plus tier mapping', () {
-    test('free and essential cannot apply for Verified Badge; pro and elite can', () {
-      final free = VyomEntitlement.free();
-      expect(free.plusTier, VyomPlusTier.free);
-      expect(free.canApplyForVerifiedBadge, isFalse);
+    test(
+      'free and essential cannot apply for Verified Badge; pro and elite can',
+      () {
+        final free = VyomEntitlement.free();
+        expect(free.plusTier, VyomPlusTier.free);
+        expect(free.canApplyForVerifiedBadge, isFalse);
 
-      final essential = VyomEntitlement.fromRow({
-        'tier': 'essential',
-        'status': 'active',
-        'is_active': true,
-        'base_plan_id': 'essential-149',
-        'profile_boost_credits': 1,
-        'call_credits': 30,
-      });
-      expect(essential.isEssential, isTrue);
-      expect(essential.canApplyForVerifiedBadge, isFalse);
+        final essential = VyomEntitlement.fromRow({
+          'tier': 'essential',
+          'status': 'active',
+          'is_active': true,
+          'base_plan_id': 'essential-149',
+          'profile_boost_credits': 1,
+          'call_credits': 30,
+        });
+        expect(essential.isEssential, isTrue);
+        expect(essential.canApplyForVerifiedBadge, isFalse);
 
-      final pro = VyomEntitlement.fromRow({
-        'tier': 'pro',
-        'status': 'active',
-        'is_active': true,
-        'base_plan_id': 'pro-499',
-        'is_trial': true,
-        'has_used_trial': true,
-        'profile_boost_credits': 3,
-        'call_credits': 150,
-      });
-      expect(pro.isPro, isTrue);
-      expect(pro.isTrial, isTrue);
-      expect(pro.hasUsedTrial, isTrue);
-      expect(pro.canApplyForVerifiedBadge, isTrue);
+        final pro = VyomEntitlement.fromRow({
+          'tier': 'pro',
+          'status': 'active',
+          'is_active': true,
+          'base_plan_id': 'pro-499',
+          'is_trial': true,
+          'has_used_trial': true,
+          'profile_boost_credits': 3,
+          'call_credits': 150,
+        });
+        expect(pro.isPro, isTrue);
+        expect(pro.isTrial, isTrue);
+        expect(pro.hasUsedTrial, isTrue);
+        expect(pro.canApplyForVerifiedBadge, isTrue);
 
-      final elite = VyomEntitlement.fromRow({
-        'tier': 'elite',
-        'status': 'active',
-        'is_active': true,
-        'base_plan_id': 'elite-799',
-        'profile_boost_credits': 5,
-        'call_credits': 300,
-      });
-      expect(elite.isElite, isTrue);
-      expect(elite.canApplyForVerifiedBadge, isTrue);
-    });
+        final elite = VyomEntitlement.fromRow({
+          'tier': 'elite',
+          'status': 'active',
+          'is_active': true,
+          'base_plan_id': 'elite-799',
+          'profile_boost_credits': 5,
+          'call_credits': 300,
+        });
+        expect(elite.isElite, isTrue);
+        expect(elite.canApplyForVerifiedBadge, isTrue);
+      },
+    );
 
     test('expired subscription fails closed to free', () {
       final expired = VyomEntitlement.fromRow({
@@ -75,7 +78,9 @@ void main() {
       });
 
       expect(
-        VyomPlusCatalog.requiredTierForDiscoverRoute(RouteNames.profileInsights),
+        VyomPlusCatalog.requiredTierForDiscoverRoute(
+          RouteNames.profileInsights,
+        ),
         VyomPlusTier.essential,
       );
       expect(
@@ -94,7 +99,10 @@ void main() {
         isTrue,
       );
       expect(
-        VyomPlusCatalog.entitlementMeetsRequirement(essential, VyomPlusTier.pro),
+        VyomPlusCatalog.entitlementMeetsRequirement(
+          essential,
+          VyomPlusTier.pro,
+        ),
         isFalse,
       );
       expect(
@@ -107,18 +115,21 @@ void main() {
       );
     });
 
-    test('VYOM Plus catalog matches required base plans and monthly quotas', () {
-      expect(VyomPlusCatalog.plans.length, 3);
-      expect(VyomPlusCatalog.plans[0].basePlanId, 'essential-149');
-      expect(VyomPlusCatalog.plans[0].monthlyBoosts, 1);
-      expect(VyomPlusCatalog.plans[0].monthlyCallCredits, 30);
-      expect(VyomPlusCatalog.plans[1].basePlanId, 'pro-499');
-      expect(VyomPlusCatalog.plans[1].monthlyBoosts, 3);
-      expect(VyomPlusCatalog.plans[1].monthlyCallCredits, 150);
-      expect(VyomPlusCatalog.plans[2].basePlanId, 'elite-799');
-      expect(VyomPlusCatalog.plans[2].monthlyBoosts, 5);
-      expect(VyomPlusCatalog.plans[2].monthlyCallCredits, 300);
-    });
+    test(
+      'VYOM Plus catalog matches required base plans and monthly quotas',
+      () {
+        expect(VyomPlusCatalog.plans.length, 3);
+        expect(VyomPlusCatalog.plans[0].basePlanId, 'essential-149');
+        expect(VyomPlusCatalog.plans[0].monthlyBoosts, 1);
+        expect(VyomPlusCatalog.plans[0].monthlyCallCredits, 30);
+        expect(VyomPlusCatalog.plans[1].basePlanId, 'pro-499');
+        expect(VyomPlusCatalog.plans[1].monthlyBoosts, 3);
+        expect(VyomPlusCatalog.plans[1].monthlyCallCredits, 150);
+        expect(VyomPlusCatalog.plans[2].basePlanId, 'elite-799');
+        expect(VyomPlusCatalog.plans[2].monthlyBoosts, 5);
+        expect(VyomPlusCatalog.plans[2].monthlyCallCredits, 300);
+      },
+    );
   });
 
   testWidgets('PaywallScreen displays VYOM Plus tiers and comparison toggle', (

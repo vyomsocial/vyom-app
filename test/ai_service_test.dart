@@ -29,32 +29,41 @@ void main() {
     });
   });
 
-  test('AiService.askWingman returns reply on active provider success', () async {
-    VyomAiCore.instance.setProvider(
-      _FakeAiProvider((_, _) async => AiResult<String>(
-        data: 'Try opening with a question about their travel photo!',
-        status: AiCapabilityStatus.active,
-        providerId: 'fake_ai',
-        programVersion: '1.0.0',
-        explanation: 'Fake AI reply',
-        generatedAt: DateTime.now(),
-      )),
-    );
+  test(
+    'AiService.askWingman returns reply on active provider success',
+    () async {
+      VyomAiCore.instance.setProvider(
+        _FakeAiProvider(
+          (_, _) async => AiResult<String>(
+            data: 'Try opening with a question about their travel photo!',
+            status: AiCapabilityStatus.active,
+            providerId: 'fake_ai',
+            programVersion: '1.0.0',
+            explanation: 'Fake AI reply',
+            generatedAt: DateTime.now(),
+          ),
+        ),
+      );
 
-    final reply = await AiService.instance.askWingman(prompt: 'Give an opener');
-    expect(reply, contains('travel photo'));
-  });
+      final reply = await AiService.instance.askWingman(
+        prompt: 'Give an opener',
+      );
+      expect(reply, contains('travel photo'));
+    },
+  );
 
   test('AiService.askWingman surfaces server error message instead of generic unavailability', () async {
     VyomAiCore.instance.setProvider(
-      _FakeAiProvider((_, _) async => AiResult<String>(
-        status: AiCapabilityStatus.blockedProvider,
-        providerId: 'fake_ai',
-        programVersion: '1.0.0',
-        explanation: 'Quota reached',
-        generatedAt: DateTime.now(),
-        errorMessage: 'Daily AI usage limit reached for your plan.',
-      )),
+      _FakeAiProvider(
+        (_, _) async => AiResult<String>(
+          status: AiCapabilityStatus.blockedProvider,
+          providerId: 'fake_ai',
+          programVersion: '1.0.0',
+          explanation: 'Quota reached',
+          generatedAt: DateTime.now(),
+          errorMessage: 'Daily AI usage limit reached for your plan.',
+        ),
+      ),
     );
 
     await expectLater(

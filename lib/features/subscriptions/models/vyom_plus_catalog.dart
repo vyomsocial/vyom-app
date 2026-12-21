@@ -96,10 +96,7 @@ abstract class VyomPlusCatalog {
   ];
 
   static VyomPlusPlanSpec specForTier(VyomPlusTier tier) {
-    return plans.firstWhere(
-      (p) => p.tier == tier,
-      orElse: () => plans[1],
-    );
+    return plans.firstWhere((p) => p.tier == tier, orElse: () => plans[1]);
   }
 
   /// Maps Discover routes to their minimum required VYOM Plus tier.

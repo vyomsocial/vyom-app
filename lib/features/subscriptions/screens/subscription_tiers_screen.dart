@@ -59,8 +59,7 @@ class _SubscriptionTiersScreenState extends State<SubscriptionTiersScreen> {
             const BillingProductTile(
               productId: BillingService.premiumProductId,
               title: 'VYOM Plus Membership (Essential, Pro, Elite)',
-              description:
-                  'Monthly auto-renewing Google Play subscription with 7-day trial for eligible new subscribers.',
+              description: 'Monthly auto-renewing Google Play subscription with 7-day trial for eligible new subscribers.',
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),

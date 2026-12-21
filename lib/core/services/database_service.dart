@@ -394,7 +394,8 @@ class DatabaseService {
         if (distanceKm == null || distanceKm > safeRadius) continue;
         final profile = Map<String, dynamic>.from(row['profile'] as Map);
         if (profile['id']?.toString() == currentUserId) continue;
-        if (profile['is_suspended'] == true || profile['is_incognito'] == true) {
+        if (profile['is_suspended'] == true ||
+            profile['is_incognito'] == true) {
           continue;
         }
         final hasName =
@@ -5704,14 +5705,16 @@ class DatabaseService {
           .select()
           .inFilter('id', membershipById.keys.toList())
           .order('name');
-      final myList = List<Map<String, dynamic>>.from(response as List).map((row) {
-        final id = row['id']?.toString() ?? '';
-        return {
-          ...row,
-          'is_joined': true,
-          'membership_role': membershipById[id],
-        };
-      }).toList();
+      final myList = List<Map<String, dynamic>>.from(response as List)
+          .map((row) {
+            final id = row['id']?.toString() ?? '';
+            return {
+              ...row,
+              'is_joined': true,
+              'membership_role': membershipById[id],
+            };
+          })
+          .toList();
       _ensureCommunityCacheScope();
       _cachedMyCommunities = myList;
       _cachedJoinedCommunityIds

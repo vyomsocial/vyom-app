@@ -140,8 +140,7 @@ class VyomEntitlement {
   bool get isPremium => isPlusActive;
   bool get canApplyForVerifiedBadge =>
       canApplyForVerifiedBadgeOverride ??
-      (isActive &&
-          const {'pro', 'elite', 'velvet_black'}.contains(tier));
+      (isActive && const {'pro', 'elite', 'velvet_black'}.contains(tier));
 
   String get tierDisplayName {
     switch (plusTier) {
@@ -603,7 +602,8 @@ class BillingService extends ChangeNotifier {
     String obfuscatedAccountId, {
     String? overrideOfferToken,
   }) {
-    final token = overrideOfferToken ??
+    final token =
+        overrideOfferToken ??
         (product is GooglePlayProductDetails ? product.offerToken : null);
     if (product is! GooglePlayProductDetails || token == null) {
       throw StateError(

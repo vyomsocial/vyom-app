@@ -2355,70 +2355,70 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   );
                 }
               },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: ThemeController.cardColor(context),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: ThemeController.borderColor(context),
-                    ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: ThemeController.cardColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: ThemeController.borderColor(context),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (img.isNotEmpty)
-                        VyomNetworkImage(
-                          imageUrl: img,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 280,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (img.isNotEmpty)
+                      VyomNetworkImage(
+                        imageUrl: img,
+                        fit: BoxFit.cover,
+                        memCacheWidth: 280,
+                      ),
+                    if (isVideo)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            size: 13,
+                            color: Colors.white,
+                          ),
                         ),
-                      if (isVideo)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow_rounded,
-                              size: 13,
+                      ),
+                    if (relTime.isNotEmpty)
+                      Positioned(
+                        bottom: 6,
+                        left: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            relTime,
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
                         ),
-                      if (relTime.isNotEmpty)
-                        Positioned(
-                          bottom: 6,
-                          left: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              relTime,
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -2559,11 +2559,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               const SizedBox(height: 10),
               Text(
                 item['title'] ?? '',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  height: 1.45,
-                  color: textCol,
-                ),
+                style: TextStyle(fontSize: 14.5, height: 1.45, color: textCol),
               ),
               const SizedBox(height: 10),
               Row(
@@ -2793,7 +2789,10 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      icon: const Icon(Icons.send_rounded, color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: AppColors.primary,
+                      ),
                       onPressed: submitting
                           ? null
                           : () async {

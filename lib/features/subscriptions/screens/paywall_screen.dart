@@ -102,8 +102,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 const SizedBox(height: 20),
                 if (entitlement.canApplyForVerifiedBadge) ...[
                   OutlinedButton.icon(
-                    onPressed: () =>
-                        Navigator.pushNamed(context, RouteNames.verifiedProfile),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      RouteNames.verifiedProfile,
+                    ),
                     icon: const Icon(Icons.verified_rounded),
                     label: const Text('Apply for VYOM Verified Badge'),
                   ),
@@ -117,14 +119,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 const BillingProductTile(
                   productId: BillingService.profileBoostProductId,
                   title: 'Profile Boost Pack',
-                  description:
-                      'Instant profile visibility boost credit verified by Google Play.',
+                  description: 'Instant profile visibility boost credit verified by Google Play.',
                 ),
                 const BillingProductTile(
                   productId: BillingService.callCreditsProductId,
                   title: 'Call Credits Pack',
-                  description:
-                      'Additional voice & video call credits for eligible conversations.',
+                  description: 'Additional voice & video call credits for eligible conversations.',
                 ),
                 const SizedBox(height: 12),
                 _buildFooterActions(service),
@@ -147,7 +147,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
             shape: BoxShape.circle,
             gradient: AppColors.roseVelvetGradient,
           ),
-          child: const Icon(Icons.workspace_premium, color: Colors.white, size: 30),
+          child: const Icon(
+            Icons.workspace_premium,
+            color: Colors.white,
+            size: 30,
+          ),
         ),
         const SizedBox(height: 10),
         Text(
@@ -190,8 +194,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
             Row(
               children: [
                 Icon(
-                  entitlement.isActive ? Icons.check_circle : Icons.person_outline,
-                  color: entitlement.isActive ? AppColors.success : AppColors.primary,
+                  entitlement.isActive
+                      ? Icons.check_circle
+                      : Icons.person_outline,
+                  color: entitlement.isActive
+                      ? AppColors.success
+                      : AppColors.primary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -275,7 +283,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
               borderRadius: BorderRadius.circular(14),
               onTap: () => setState(() => _selectedTier = plan.tier),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 8,
+                ),
                 decoration: BoxDecoration(
                   color: selected
                       ? AppColors.primary.withValues(alpha: 0.1)
@@ -336,7 +347,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
   ) {
     final isCurrentPlan =
         entitlement.isActive && entitlement.plusTier == spec.tier;
-    final busy = purchaseState == BillingPurchaseState.launching ||
+    final busy =
+        purchaseState == BillingPurchaseState.launching ||
         purchaseState == BillingPurchaseState.verifying;
 
     return Card(
@@ -390,17 +402,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
               label: busy
                   ? 'Processing...'
                   : isCurrentPlan
-                      ? 'Current Active Plan'
-                      : trialAvailable
-                          ? 'Start 7-Day Free Trial'
-                          : 'Subscribe to ${spec.name}',
+                  ? 'Current Active Plan'
+                  : trialAvailable
+                  ? 'Start 7-Day Free Trial'
+                  : 'Subscribe to ${spec.name}',
               onPressed: (busy || isCurrentPlan)
                   ? null
                   : () => _openTrialOrSubscribeConfirmation(
-                        spec,
-                        displayPrice,
-                        trialAvailable,
-                      ),
+                      spec,
+                      displayPrice,
+                      trialAvailable,
+                    ),
             ),
           ],
         ),
@@ -423,7 +435,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
             const _CompareRow('Monthly Price', '₹149', '₹499', '₹799'),
             const _CompareRow('Profile Boosts / mo', '1', '3', '5'),
             const _CompareRow('Call Credits / mo', '30', '150', '300'),
-            const _CompareRow('Match & Profile Insights', 'Basic', 'Full', 'Full+'),
+            const _CompareRow(
+              'Match & Profile Insights',
+              'Basic',
+              'Full',
+              'Full+',
+            ),
             const _CompareRow('Chemistry Radar & Travel', '—', 'Yes', 'Yes'),
             const _CompareRow('Verified Badge Eligibility', '—', 'Yes', 'Yes'),
             const _CompareRow('VIP Events & Wrapped', '—', '—', 'Yes'),
@@ -493,14 +510,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
               Text(
                 trialAvailable
                     ? '• Tier: VYOM Plus ${spec.name}\n'
-                        '• Trial Starts: ${fmt.format(now)}\n'
-                        '• Trial Ends: ${fmt.format(trialEnd)}\n'
-                        '• First Payment Date: ${fmt.format(trialEnd)}\n'
-                        '• Renewal Amount: $displayPrice (monthly auto-renewing)\n'
-                        '• Cancel anytime in Google Play before ${fmt.format(trialEnd)} to avoid charges.'
+                          '• Trial Starts: ${fmt.format(now)}\n'
+                          '• Trial Ends: ${fmt.format(trialEnd)}\n'
+                          '• First Payment Date: ${fmt.format(trialEnd)}\n'
+                          '• Renewal Amount: $displayPrice (monthly auto-renewing)\n'
+                          '• Cancel anytime in Google Play before ${fmt.format(trialEnd)} to avoid charges.'
                     : '• Tier: VYOM Plus ${spec.name}\n'
-                        '• Price: $displayPrice (monthly auto-renewing)\n'
-                        '• Billed via Google Play. Cancel anytime in Google Play.',
+                          '• Price: $displayPrice (monthly auto-renewing)\n'
+                          '• Billed via Google Play. Cancel anytime in Google Play.',
                 style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
@@ -536,10 +553,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: AppColors.error,
-        ),
+        SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
       );
     }
   }

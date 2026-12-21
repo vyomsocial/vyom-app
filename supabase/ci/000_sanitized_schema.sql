@@ -1130,4 +1130,36 @@ CREATE POLICY "swipes_adult_only_guard_v1" ON public.swipes AS RESTRICTIVE FOR A
 CREATE POLICY "user_notifications_read_self" ON public.user_notifications FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active()));
 CREATE POLICY "user_notifications_mark_read_self" ON public.user_notifications FOR UPDATE TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active())) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND is_current_member_active()));
 
+CREATE TABLE IF NOT EXISTS public.communities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  description text,
+  category text,
+  created_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.community_members (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  community_id uuid NOT NULL REFERENCES public.communities(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'member',
+  status text NOT NULL DEFAULT 'active',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (community_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS public.community_posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  community_id uuid REFERENCES public.communities(id) ON DELETE CASCADE,
+  user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  author_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  content text,
+  media_url text,
+  media_object_key text,
+  is_deleted boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 COMMIT;

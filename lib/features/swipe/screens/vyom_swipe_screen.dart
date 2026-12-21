@@ -105,8 +105,7 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
         setState(() {
           _error = _friendlySwipeError(
             error,
-            fallback:
-                'We could not load Swipe right now. Check your connection and retry.',
+            fallback: 'We could not load Swipe right now. Check your connection and retry.',
           );
           _isLoading = false;
         });
@@ -255,9 +254,8 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
         _error = friendly;
       });
       _animationController.reset();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(snackMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(snackMessage)));
     }
   }
 
@@ -306,8 +304,7 @@ class _VyomSwipeScreenState extends State<VyomSwipeScreen>
             content: Text(
               _friendlySwipeError(
                 error,
-                fallback:
-                    'Could not change discovery. Check your profile privacy settings and retry.',
+                fallback: 'Could not change discovery. Check your profile privacy settings and retry.',
               ),
             ),
           ),

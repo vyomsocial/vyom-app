@@ -96,7 +96,9 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Camera permission is required for live selfie capture.'),
+          content: Text(
+            'Camera permission is required for live selfie capture.',
+          ),
         ),
       );
       return;
@@ -134,7 +136,9 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
     if (_selfieBytes == null || _idDocBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please upload both a live selfie and a government ID.'),
+          content: Text(
+            'Please upload both a live selfie and a government ID.',
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -218,23 +222,23 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppDimensions.gutter),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_error!, textAlign: TextAlign.center),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _loadStatus,
-                            child: const Text('Retry'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppDimensions.gutter),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_error!, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: _loadStatus,
+                        child: const Text('Retry'),
                       ),
-                    ),
-                  )
-                : _buildContent(context),
+                    ],
+                  ),
+                ),
+              )
+            : _buildContent(context),
       ),
     );
   }
@@ -261,7 +265,11 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.verified_rounded, size: 72, color: Color(0xFF326DBB)),
+          const Icon(
+            Icons.verified_rounded,
+            size: 72,
+            color: Color(0xFF326DBB),
+          ),
           const SizedBox(height: 16),
           Text(
             'Your Profile Is VYOM Verified',
@@ -294,7 +302,11 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.hourglass_top_rounded, size: 64, color: Color(0xFF326DBB)),
+          const Icon(
+            Icons.hourglass_top_rounded,
+            size: 64,
+            color: Color(0xFF326DBB),
+          ),
           const SizedBox(height: 16),
           Text(
             snap.status == 'under_review'
@@ -335,7 +347,11 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.verified_user_outlined, size: 68, color: Color(0xFF326DBB)),
+          const Icon(
+            Icons.verified_user_outlined,
+            size: 68,
+            color: Color(0xFF326DBB),
+          ),
           const SizedBox(height: 16),
           Text(
             'Get Your VYOM Verified Badge',
@@ -357,7 +373,8 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
           const SizedBox(height: 24),
           PrimaryButton(
             label: 'Upgrade to Pro or Elite',
-            onPressed: () => Navigator.pushNamed(context, RouteNames.subscriptions),
+            onPressed: () =>
+                Navigator.pushNamed(context, RouteNames.subscriptions),
           ),
         ],
       ),
@@ -401,8 +418,9 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
                 labelText: 'Full Legal Name (as on ID)',
                 border: OutlineInputBorder(),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().length < 2) ? 'Enter your legal name' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Enter your legal name'
+                  : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -435,10 +453,14 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _submitting ? null : _captureSelfie,
                     icon: Icon(
-                      _selfieBytes != null ? Icons.check_circle : Icons.camera_alt,
+                      _selfieBytes != null
+                          ? Icons.check_circle
+                          : Icons.camera_alt,
                     ),
                     label: Text(
-                      _selfieBytes != null ? 'Selfie Ready' : 'Take Live Selfie',
+                      _selfieBytes != null
+                          ? 'Selfie Ready'
+                          : 'Take Live Selfie',
                     ),
                   ),
                 ),
@@ -449,7 +471,9 @@ class _VerifiedProfileScreenState extends State<VerifiedProfileScreen> {
                         ? null
                         : () => _pickIdDocument(ImageSource.gallery),
                     icon: Icon(
-                      _idDocBytes != null ? Icons.check_circle : Icons.badge_outlined,
+                      _idDocBytes != null
+                          ? Icons.check_circle
+                          : Icons.badge_outlined,
                     ),
                     label: Text(
                       _idDocBytes != null ? 'ID Uploaded' : 'Upload Gov ID',
