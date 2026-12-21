@@ -20,7 +20,7 @@ BEGIN
   END IF;
   v_dob := pg_catalog.left(v_dob_text, 10)::date;
 
-  v_age := pg_catalog.date_part('year', pg_catalog.age(pg_catalog.current_date, v_dob))::integer;
+  v_age := pg_catalog.date_part('year', pg_catalog.age(CURRENT_DATE, v_dob))::integer;
 
   IF NEW.age_tier = 'adult_18_plus'
      AND NEW.account_eligibility = 'eligible_adult'

@@ -18,9 +18,9 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.user_profiles (user_id, date_of_birth, date_of_birth_private, age_tier, account_eligibility, age_verification_status, teen_mode_enabled)
 VALUES
-  ('11111111-1111-4111-8111-111111111101', '2001-01-01', '2001-01-01', 'adult_18_plus', 'eligible_adult', 'verified', false),
-  ('11111111-1111-4111-8111-111111111102', '2002-01-01', '2002-01-01', 'adult_18_plus', 'eligible_adult', 'verified', false),
-  ('11111111-1111-4111-8111-111111111103', '1996-01-01', '1996-01-01', 'adult_18_plus', 'eligible_adult', 'verified', false)
+  ('11111111-1111-4111-8111-111111111101', '2001-01-01', '2001-01-01', 'adult_18_plus', 'eligible_adult', 'age_verified', false),
+  ('11111111-1111-4111-8111-111111111102', '2002-01-01', '2002-01-01', 'adult_18_plus', 'eligible_adult', 'age_verified', false),
+  ('11111111-1111-4111-8111-111111111103', '1996-01-01', '1996-01-01', 'adult_18_plus', 'eligible_adult', 'age_verified', false)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO public.admin_role_assignments (user_id, role)
