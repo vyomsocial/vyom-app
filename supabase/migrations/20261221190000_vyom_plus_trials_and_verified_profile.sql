@@ -473,6 +473,7 @@ END;
 $$;
 
 -- Helper for Flutter client to fetch normalized entitlement + trial history
+DROP FUNCTION IF EXISTS public.vyom_get_my_entitlement_v1();
 CREATE OR REPLACE FUNCTION public.vyom_get_my_entitlement_v1()
 RETURNS jsonb
 LANGUAGE plpgsql
