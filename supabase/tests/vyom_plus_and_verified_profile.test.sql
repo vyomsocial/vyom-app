@@ -32,6 +32,8 @@ VALUES ('11111111-1111-4111-8111-111111111103', 'VERIFICATION_REVIEWER')
 ON CONFLICT (user_id) DO NOTHING;
 
 -- 1. Record Pro 7-day trial purchase as service_role
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 SET LOCAL role = 'service_role';
 SELECT is(
   (public.vyom_record_play_purchase_v1(
@@ -99,7 +101,8 @@ SELECT public.vyom_record_play_purchase_v1(
 );
 
 -- Private media assets for verification
-INSERT INTO public.media_assets (id, owner_id, purpose, bucket, object_key, content_type, byte_size, status)
+RESET ROLE;
+INSERT INTO public.media_assets (id, owner_id, purpose, bucket_name, object_key, content_type, byte_size, status)
 VALUES
   ('22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111101', 'verification', 'vyom-private-media', 'verification/pro/selfie.jpg', 'image/jpeg', 1200, 'ready'),
   ('22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111101', 'verification', 'vyom-private-media', 'verification/pro/id.jpg', 'image/jpeg', 1500, 'ready'),
@@ -108,8 +111,10 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Essential user is blocked server-side from submitting Verified Profile application
-SET LOCAL role = 'authenticated';
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111102', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111102","role":"authenticated"}', true);
+SET LOCAL role = 'authenticated';
 SELECT throws_ok(
   $$SELECT public.vyom_submit_identity_verification_v1('Essential User', 'passport', 'IN', 'r2://22222222-2222-4222-8222-222222222203', 'r2://22222222-2222-4222-8222-222222222204', true)$$,
   '42501',
@@ -119,6 +124,7 @@ SELECT throws_ok(
 
 -- 5. Pro user can submit, and badge is NOT auto-granted
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111101', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111101","role":"authenticated"}', true);
 SELECT is(
   (public.vyom_submit_identity_verification_v1(
     'Pro User', 'passport', 'IN',
@@ -145,6 +151,7 @@ SELECT throws_ok(
 
 -- 7. Trust & Safety admin approves application and sets profiles.is_verified=true
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111103', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111103","role":"authenticated"}', true);
 SELECT public.vyom_admin_review_identity_verification_v1(
   (SELECT id FROM public.identity_verification_applications WHERE user_id = '11111111-1111-4111-8111-111111111101' LIMIT 1),
   'approved',

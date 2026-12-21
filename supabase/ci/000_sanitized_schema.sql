@@ -1191,4 +1191,41 @@ CREATE TABLE IF NOT EXISTS public.vyom_reels (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.explore_hidden_posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  post_id uuid NOT NULL REFERENCES public.community_posts(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, post_id)
+);
+
+CREATE OR REPLACE FUNCTION public.is_community_member(p_community_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM public.community_members cm
+    WHERE cm.community_id = p_community_id
+      AND cm.user_id = (SELECT auth.uid())
+      AND cm.status = 'active'
+  );
+$fn$;
+
+CREATE OR REPLACE FUNCTION public.is_explore_post_visible(p_post_id uuid, p_viewer_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $fn$
+ SELECT p_viewer_id IS NOT NULL AND p_viewer_id=(SELECT auth.uid())
+ AND public.is_current_member_active()
+ AND EXISTS(SELECT 1 FROM public.community_posts p
+ WHERE p.id=p_post_id AND p.moderation_status='published'
+ AND private.vyom_users_same_social_bracket_v1(p.user_id,p_viewer_id)
+ AND ((p.visibility='public' AND p.community_id IS NULL)
+ OR (p.visibility IN ('circle','community') AND p.community_id IS NOT NULL AND public.is_community_member(p.community_id)))
+ AND NOT EXISTS(SELECT 1 FROM public.explore_user_controls c WHERE c.user_id=p_viewer_id AND c.target_user_id=p.user_id AND c.control IN ('block','mute'))
+ AND NOT EXISTS(SELECT 1 FROM public.explore_hidden_posts h WHERE h.user_id=p_viewer_id AND h.post_id=p.id)
+ AND NOT EXISTS(SELECT 1 FROM public.explore_user_controls c WHERE c.user_id=p.user_id AND c.target_user_id=p_viewer_id AND c.control='block'));
+$fn$;
+
+GRANT EXECUTE ON FUNCTION public.is_community_member(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_explore_post_visible(uuid, uuid) TO authenticated, service_role;
+
 COMMIT;

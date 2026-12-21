@@ -212,7 +212,7 @@ SELECT public.vyom_record_play_purchase_v1(
 );
 
 SELECT extensions.ok(
-  (SELECT is_active FROM public.vyom_get_my_entitlement_v1()),
+  COALESCE(((public.vyom_get_my_entitlement_v1()) ->> 'is_active')::boolean, false),
   'cancelled subscription remains available through its paid expiry'
 );
 
@@ -228,7 +228,7 @@ SELECT public.vyom_record_play_purchase_v1(
 );
 
 SELECT extensions.is(
-  (SELECT is_active FROM public.vyom_get_my_entitlement_v1()),
+  COALESCE(((public.vyom_get_my_entitlement_v1()) ->> 'is_active')::boolean, false),
   false,
   'expired subscription no longer unlocks premium'
 );
