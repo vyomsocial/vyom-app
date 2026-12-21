@@ -1081,7 +1081,8 @@ SET search_path = ''
 AS $$
 DECLARE
   v_is_service boolean := (
-    auth.role() = 'service_role'
+    COALESCE(NULLIF(pg_catalog.current_setting('request.jwt.claim.role', true), ''), auth.role()) = 'service_role'
+    AND COALESCE(pg_catalog.current_setting('role', true), '') <> 'authenticated'
     AND current_user IN ('service_role', 'postgres', 'supabase_admin')
   );
   v_caller_uid uuid := COALESCE(p_actor_id, auth.uid());
