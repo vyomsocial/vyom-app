@@ -134,7 +134,7 @@ SET preferred_age_min = EXCLUDED.preferred_age_min,
     preferred_distance_km = EXCLUDED.preferred_distance_km,
     preferred_genders = EXCLUDED.preferred_genders;
 
-SELECT extensions.plan(36);
+SELECT extensions.plan(39);
 
 SET LOCAL ROLE authenticated;
 SELECT pg_catalog.set_config(
