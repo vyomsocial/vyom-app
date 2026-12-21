@@ -110,7 +110,7 @@ BEGIN
               (COALESCE(p.is_private, false) = false AND COALESCE(p.is_incognito, false) = false)
               OR EXISTS (
                 SELECT 1 FROM public.user_follows uf
-                WHERE uf.follower_id = v_viewer_id AND uf.target_id = s.user_id
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = s.user_id::text
               )
             )
             AND NOT EXISTS (
@@ -144,7 +144,7 @@ BEGIN
               COALESCE(p.is_private, false) = false
               OR EXISTS (
                 SELECT 1 FROM public.user_follows uf
-                WHERE uf.follower_id = v_viewer_id AND uf.target_id = r.user_id
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = r.user_id::text
               )
             )
             AND (r.user_id = v_viewer_id OR COALESCE(p.is_incognito, false) = false)

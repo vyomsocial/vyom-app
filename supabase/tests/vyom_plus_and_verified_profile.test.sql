@@ -142,6 +142,11 @@ SELECT is(
 );
 
 -- 6. Non-admin cannot approve verification
+RESET ROLE;
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111101', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111101","role":"authenticated"}', true);
+SET LOCAL role = 'authenticated';
 SELECT throws_ok(
   $$SELECT public.vyom_admin_review_identity_verification_v1((SELECT id FROM public.identity_verification_applications WHERE user_id = '11111111-1111-4111-8111-111111111101' LIMIT 1), 'approved')$$,
   '42501',
@@ -150,8 +155,11 @@ SELECT throws_ok(
 );
 
 -- 7. Trust & Safety admin approves application and sets profiles.is_verified=true
+RESET ROLE;
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111103', true);
 SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111103","role":"authenticated"}', true);
+SET LOCAL role = 'authenticated';
 SELECT public.vyom_admin_review_identity_verification_v1(
   (SELECT id FROM public.identity_verification_applications WHERE user_id = '11111111-1111-4111-8111-111111111101' LIMIT 1),
   'approved',

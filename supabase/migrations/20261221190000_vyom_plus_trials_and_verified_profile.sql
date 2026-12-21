@@ -605,7 +605,15 @@ DROP POLICY IF EXISTS identity_verification_apps_select_own
 CREATE POLICY identity_verification_apps_select_own
   ON public.identity_verification_applications
   FOR SELECT TO authenticated
-  USING (user_id = auth.uid());
+  USING (
+    user_id = auth.uid()
+    OR (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    OR EXISTS (
+      SELECT 1 FROM public.admin_role_assignments ara
+      WHERE ara.user_id = auth.uid()
+        AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
+    )
+  );
 
 REVOKE ALL ON TABLE public.identity_verification_applications FROM PUBLIC, anon;
 GRANT SELECT ON TABLE public.identity_verification_applications TO authenticated;
@@ -703,7 +711,7 @@ BEGIN
               (COALESCE(p.is_private, false) = false AND COALESCE(p.is_incognito, false) = false)
               OR EXISTS (
                 SELECT 1 FROM public.user_follows uf
-                WHERE uf.follower_id = v_viewer_id AND uf.target_id = s.user_id
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = s.user_id::text
               )
             )
             AND NOT EXISTS (
@@ -737,7 +745,7 @@ BEGIN
               COALESCE(p.is_private, false) = false
               OR EXISTS (
                 SELECT 1 FROM public.user_follows uf
-                WHERE uf.follower_id = v_viewer_id AND uf.target_id = r.user_id
+                WHERE uf.follower_id = v_viewer_id AND uf.target_id = r.user_id::text
               )
             )
             AND (r.user_id = v_viewer_id OR COALESCE(p.is_incognito, false) = false)
