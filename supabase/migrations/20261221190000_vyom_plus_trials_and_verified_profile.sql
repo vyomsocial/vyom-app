@@ -793,8 +793,8 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  v_selfie_media_id := pg_catalog.substring(p_selfie_storage_ref FROM 6)::uuid;
-  v_id_media_id := pg_catalog.substring(p_id_document_storage_ref FROM 6)::uuid;
+  v_selfie_media_id := pg_catalog.substr(p_selfie_storage_ref, 6)::uuid;
+  v_id_media_id := pg_catalog.substr(p_id_document_storage_ref, 6)::uuid;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.media_assets m
