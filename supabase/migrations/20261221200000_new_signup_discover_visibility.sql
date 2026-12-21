@@ -9,14 +9,18 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
+  v_dob_text text;
+  v_dob date;
   v_age integer;
   v_newly_eligible boolean := false;
 BEGIN
-  IF NEW.date_of_birth_private IS NULL THEN
+  v_dob_text := pg_catalog.btrim(COALESCE(NEW.date_of_birth_private::text, ''));
+  IF v_dob_text !~ '^\d{4}-\d{2}-\d{2}' THEN
     RETURN NEW;
   END IF;
+  v_dob := pg_catalog.left(v_dob_text, 10)::date;
 
-  v_age := pg_catalog.date_part('year', pg_catalog.age(pg_catalog.current_date, NEW.date_of_birth_private))::integer;
+  v_age := pg_catalog.date_part('year', pg_catalog.age(pg_catalog.current_date, v_dob))::integer;
 
   IF NEW.age_tier = 'adult_18_plus'
      AND NEW.account_eligibility = 'eligible_adult'
