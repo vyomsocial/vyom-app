@@ -287,6 +287,7 @@ BEGIN
       restriction_reason = 'Under-13 date of birth submitted during verification';
 
     UPDATE public.profiles SET is_suspended = true, is_incognito = true WHERE id = v_uid;
+    PERFORM pg_catalog.set_config('vyom.age_review_bypass', 'false', true);
     RAISE EXCEPTION 'Users must be at least 13 years old to create a VYOM profile.' USING ERRCODE = '42501';
   END IF;
 
@@ -324,6 +325,7 @@ BEGIN
       parental_consent_requested_at = pg_catalog.now(),
       parental_consent_policy_version = '2026-12-21-v2',
       safety_review_status = 'none';
+    PERFORM pg_catalog.set_config('vyom.age_review_bypass', 'false', true);
 
     RETURN jsonb_build_object(
       'eligible', true,
@@ -357,6 +359,7 @@ BEGIN
     account_eligibility = 'eligible_adult',
     parental_consent_status = 'not_required',
     safety_review_status = 'none';
+  PERFORM pg_catalog.set_config('vyom.age_review_bypass', 'false', true);
 
   RETURN jsonb_build_object(
     'eligible', true,
