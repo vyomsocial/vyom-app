@@ -27,7 +27,7 @@ BEGIN
      AND v_age >= 18 THEN
     v_newly_eligible := (TG_OP = 'INSERT')
       OR (OLD.account_eligibility IS DISTINCT FROM 'eligible_adult')
-      OR (COALESCE(OLD.onboarding_completed, false) = false AND COALESCE(NEW.onboarding_completed, false) = true);
+      OR (OLD.age_verification_status IS DISTINCT FROM 'age_verified' AND NEW.age_verification_status = 'age_verified');
 
     UPDATE public.profiles p
     SET
@@ -68,7 +68,7 @@ DROP TRIGGER IF EXISTS trg_vyom_sync_new_adult_discover_visibility
   ON public.user_profiles;
 
 CREATE TRIGGER trg_vyom_sync_new_adult_discover_visibility
-  AFTER INSERT OR UPDATE OF age_tier, account_eligibility, onboarding_completed, date_of_birth_private
+  AFTER INSERT OR UPDATE OF age_tier, account_eligibility, age_verification_status, date_of_birth_private
   ON public.user_profiles
   FOR EACH ROW
   EXECUTE FUNCTION private.vyom_sync_new_adult_discover_visibility_v1();
