@@ -106,7 +106,7 @@ class _BlindMatchScreenState extends State<BlindMatchScreen> {
           return p.hasPersonalizedMatch && pct >= 85;
         }).toList();
       case 2:
-        return _allDeck.where((p) => p.isVerified || p.hasGoldBadge).toList();
+        return _allDeck.where((p) => p.hasVerifiedBadge).toList();
       case 3:
         return _allDeck
             .where((p) => p.hasKnownDistance && p.distanceMiles <= 25)

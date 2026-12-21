@@ -89,8 +89,8 @@ CREATE POLICY community_messages_select_member
       FROM public.explore_user_controls e
       WHERE e.control = 'block'
         AND (
-          (e.user_id = auth.uid() AND e.target_user_id = community_messages.user_id)
-          OR (e.target_user_id = auth.uid() AND e.user_id = community_messages.user_id)
+        (e.user_id = auth.uid() AND e.target_user_id = community_messages.sender_id)
+        OR (e.target_user_id = auth.uid() AND e.user_id = community_messages.sender_id)
         )
     )
   );
@@ -101,7 +101,7 @@ CREATE POLICY community_messages_insert_member
   FOR INSERT TO authenticated
   WITH CHECK (
     public.is_current_member_active()
-    AND user_id = auth.uid()
+    AND sender_id = auth.uid()
     AND EXISTS (
       SELECT 1
       FROM public.community_members cm
@@ -114,7 +114,7 @@ DROP POLICY IF EXISTS community_messages_delete_own ON public.community_messages
 CREATE POLICY community_messages_delete_own
   ON public.community_messages
   FOR DELETE TO authenticated
-  USING (user_id = auth.uid());
+  USING (sender_id = auth.uid());
 
 DO $$
 BEGIN

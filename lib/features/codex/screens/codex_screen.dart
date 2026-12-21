@@ -55,7 +55,7 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '3. Safety-by-Design & Age-Tiered Architecture',
-          body: 'VYOM enforces strict age eligibility and server-side isolation. Adults (18+) have access to full discovery and dating experiences, while safeguarded Teen Mode (12–17) is strictly isolated from adult discovery, romantic/dating features, and unconsented messaging, with parental/guardian consent tracking. Users under 12 are strictly prohibited from registering or using the platform.',
+          body: 'VYOM enforces strict age eligibility and server-side isolation. Adults (18+) have access to dating and matchmaking, while Teen Mode (13–17) provides age-appropriate social features and is isolated from adult discovery and romantic/dating features. Users under 13 cannot create a VYOM profile.',
         ),
         _CodexPolicySection(
           heading: '4. AI as an Assistant, Never a Replacement',
@@ -128,7 +128,7 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '9. Children’s Privacy & Teen Safeguards',
-          body: 'VYOM strictly prohibits anyone under the age of 12 from creating an account or submitting personal data. Accounts aged 12–17 are placed in safeguarded Teen Mode with parental consent tracking and strict isolation from adult accounts. If we learn an under-12 user has registered, the account and data are immediately restricted and removed.',
+          body: 'VYOM strictly prohibits anyone under the age of 13 from creating an account or submitting personal data. Accounts aged 13–17 are placed in safeguarded Teen Mode with parental consent tracking and strict isolation from adult accounts. If we learn an under-13 user has registered, the account and data are immediately restricted and removed.',
         ),
         _CodexPolicySection(
           heading: '10. Policy Updates & Contact',
@@ -145,7 +145,7 @@ class CodexScreen extends StatelessWidget {
       sections: [
         _CodexPolicySection(
           heading: '1. Acceptance of Terms & Eligibility',
-          body: 'By downloading, installing, or using VYOM, you agree to be legally bound by these Terms of Service and all policies in the VYOM Codex. You must be at least 12 years old to use VYOM’s safeguarded Teen Mode (with valid parent/guardian email consent) and at least 18 years old to access Adult Mode, dating features, and adult discovery.',
+          body: 'By downloading, installing, or using VYOM, you agree to be legally bound by these Terms of Service and all policies in the VYOM Codex. You must be at least 12 years old to create a VYOM profile. Users aged 12–17 receive safeguarded social features only; dating, matchmaking, and adult discovery require age 18 or older.',
         ),
         _CodexPolicySection(
           heading: '2. Account Security & One-Person Rule',
@@ -348,12 +348,12 @@ class CodexScreen extends StatelessWidget {
       icon: Icons.no_accounts_outlined,
       sections: [
         _CodexPolicySection(
-          heading: '1. Strict Age Gate & Under-12 Prohibition',
-          body: 'VYOM strictly prohibits individuals under the age of 12 from registering, accessing, or submitting any information on the platform. Server-side date-of-birth verification (`verify_my_dob_v2`) immediately restricts any under-12 submission and places the account under safety review.',
+          heading: '1. Strict Age Gate & Under-13 Prohibition',
+          body: 'VYOM strictly prohibits individuals under the age of 13 from registering, accessing, or submitting any information on the platform. Server-side date-of-birth verification (`verify_my_dob_v2`) immediately restricts any under-13 submission and places the account under safety review.',
         ),
         _CodexPolicySection(
-          heading: '2. Safeguarded Teen Mode (12–17) & Isolation',
-          body: 'Members aged 12–17 require a valid parent/guardian email and are strictly isolated in Teen Mode via database Row-Level Security (RLS). Teen accounts cannot appear in adult discovery, cannot message or connect with adult (18+) accounts, and cannot access adult dating features.',
+          heading: '2. Safeguarded Teen Mode (13–17) & Isolation',
+          body: 'Members aged 13–17 are placed in Teen Mode by the backend and must be isolated from adult accounts in age-matched social features. Teens can use approved social features, but cannot access adult discovery, romantic/dating features, or dating subscriptions. A guardian email does not mean consent is verified.',
         ),
         _CodexPolicySection(
           heading: '3. Absolute Zero Tolerance for CSAM & CSAE',

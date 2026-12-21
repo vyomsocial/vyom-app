@@ -18,7 +18,8 @@
 11. [Environment and Client Configuration](#11-environment-and-client-configurations)
 12. [Firebase, WebRTC, and Metered TURN](#12-firebase-webrtc-and-metered-turn)
 13. [Testing](#13-testing)
-14. [Android Release Signing and Artifacts](#14-android-release-signing-and-artifacts)
+14. [Google Play Billing](#14-google-play-billing)
+15. [Android Release Signing and Artifacts](#15-android-release-signing-and-artifacts)
 
 ---
 
@@ -350,7 +351,15 @@ environment. Verify Storage, Realtime, account deletion, push delivery, and
 calling against staging test accounts; repository migrations and unit tests do
 not prove deployed backend configuration.
 
-## 14. Android Release Signing and Artifacts
+## 14. Google Play Billing
+
+Google Play purchase and server-verification setup, product IDs, required
+Supabase secrets, RTDN configuration, and remaining integration prerequisites
+are documented in [Google Play Billing setup](docs/GOOGLE_PLAY_BILLING_SETUP.md).
+The repository changes do not mean the migration, Edge Functions, or Play
+Console products are deployed or configured.
+
+## 15. Android Release Signing and Artifacts
 
 The Android application ID is `com.connect.vyom`; version name and code come
 from `pubspec.yaml`. Release signing reads `android/key.properties` and its

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/adult_eligibility.dart';
 import '../data/onboarding_data.dart';
 import '../widgets/onboarding_scaffold.dart';
 
@@ -98,7 +99,7 @@ class _Step09SocialDiscoveryScreenState
     if (d?.friendshipEnabled == true) {
       _selectedModes.add('friendship');
     }
-    if (d?.datingEnabled == true) {
+    if (d?.datingEnabled == true && !AdultEligibility.isTeen(d?.dateOfBirth)) {
       _selectedModes.add('dating');
     }
     if (d?.travelCompanionEnabled == true) {
@@ -125,9 +126,15 @@ class _Step09SocialDiscoveryScreenState
     if (d?.sharedInterestConnections == true) {
       _selectedModes.add('shared_interest');
     }
+    if (AdultEligibility.isTeen(d?.dateOfBirth)) {
+      _selectedModes.removeWhere(
+        (mode) => !{'friendship', 'community'}.contains(mode),
+      );
+    }
   }
 
   void _handleContinue() {
+    final isTeen = AdultEligibility.isTeen(widget.data?.dateOfBirth);
     if (_selectedModes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -139,15 +146,20 @@ class _Step09SocialDiscoveryScreenState
 
     widget.data?.setStepData(9, {
       'friendshipEnabled': _selectedModes.contains('friendship'),
-      'datingEnabled': _selectedModes.contains('dating'),
-      'travelCompanionEnabled': _selectedModes.contains('travel_companion'),
-      'activityPartnerEnabled': _selectedModes.contains('activity_partner'),
-      'creativeCollabEnabled': _selectedModes.contains('creative_collab'),
-      'networkingEnabled': _selectedModes.contains('networking'),
-      'localCirclesEnabled': _selectedModes.contains('local_circles'),
-      'communityEnabled': _selectedModes.contains('community'),
-      'eventParticipation': _selectedModes.contains('events'),
-      'sharedInterestConnections': _selectedModes.contains('shared_interest'),
+      'datingEnabled': !isTeen && _selectedModes.contains('dating'),
+      'travelCompanionEnabled':
+          !isTeen && _selectedModes.contains('travel_companion'),
+      'activityPartnerEnabled':
+          !isTeen && _selectedModes.contains('activity_partner'),
+      'creativeCollabEnabled':
+          !isTeen && _selectedModes.contains('creative_collab'),
+      'networkingEnabled': !isTeen && _selectedModes.contains('networking'),
+      'localCirclesEnabled':
+          !isTeen && _selectedModes.contains('local_circles'),
+      'communityEnabled': isTeen || _selectedModes.contains('community'),
+      'eventParticipation': !isTeen && _selectedModes.contains('events'),
+      'sharedInterestConnections':
+          !isTeen && _selectedModes.contains('shared_interest'),
     });
 
     widget.onNext?.call();
@@ -237,10 +249,16 @@ class _Step09SocialDiscoveryScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isTeen = AdultEligibility.isTeen(widget.data?.dateOfBirth);
+    final modes = isTeen
+        ? _modes
+              .where((mode) => {'friendship', 'community'}.contains(mode['id']))
+              .toList()
+        : _modes;
     return OnboardingScaffold(
       stepNumber: 9,
       title: 'Social Discovery Modes',
-      subtitle: 'Select the kinds of connection ecosystems you wish to participate in across VYOM.',
+      subtitle: isTeen ? 'Choose safe social features for Teen Mode.' : 'Select the kinds of connection ecosystems you wish to participate in across VYOM.',
       onNext: _handleContinue,
       onBack: widget.onBack,
       child: Column(
@@ -272,7 +290,7 @@ class _Step09SocialDiscoveryScreenState
             ),
           ),
           const SizedBox(height: 20),
-          ..._modes.map(_buildModeCard),
+          ...modes.map(_buildModeCard),
           const SizedBox(height: 24),
         ],
       ),

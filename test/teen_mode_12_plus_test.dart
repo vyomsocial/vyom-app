@@ -8,18 +8,20 @@ import 'package:vyom/core/widgets/adult_only_route_gate.dart';
 void main() {
   final asOf = DateTime(2026, 12, 14);
 
-  group('12+ Age Eligibility & Teen Mode (12-17)', () {
-    test('Age 11 is rejected (< 12)', () {
-      final dob11 = DateTime(2015, 12, 14);
-      expect(AdultEligibility.ageOn(dob11, asOf: asOf), 11);
-      expect(AdultEligibility.isEligibleMember(dob11, asOf: asOf), isFalse);
-      expect(AdultEligibility.tierOn(dob11, asOf: asOf), VyomAgeTier.under12);
+  group('13+ Age Eligibility & Teen Mode (13-17)', () {
+    test('Ages 11 and 12 are rejected (< 13)', () {
+      for (final age in [11, 12]) {
+        final dob = DateTime(asOf.year - age, asOf.month, asOf.day);
+        expect(AdultEligibility.ageOn(dob, asOf: asOf), age);
+        expect(AdultEligibility.isEligibleMember(dob, asOf: asOf), isFalse);
+        expect(AdultEligibility.tierOn(dob, asOf: asOf), VyomAgeTier.under13);
+      }
     });
 
     test(
-      'Age 12, 13, and 17 are permitted in Teen Mode but not Adult Mode',
+      'Ages 13, 15, and 17 are permitted in Teen Mode but not Adult Mode',
       () {
-        for (final age in [12, 13, 17]) {
+        for (final age in [13, 15, 17]) {
           final dob = DateTime(asOf.year - age, asOf.month, asOf.day);
           expect(AdultEligibility.ageOn(dob, asOf: asOf), age);
           expect(AdultEligibility.isEligibleMember(dob, asOf: asOf), isTrue);
@@ -27,7 +29,7 @@ void main() {
           expect(AdultEligibility.isAdult(dob, asOf: asOf), isFalse);
           expect(
             AdultEligibility.tierOn(dob, asOf: asOf),
-            VyomAgeTier.teen12To17,
+            VyomAgeTier.teen13To17,
           );
         }
       },
@@ -55,11 +57,11 @@ void main() {
     });
 
     test('Birthday boundary & leap-year DOB calculate age accurately', () {
-      // Day before 12th birthday -> 11 (not eligible yet)
-      final dayBefore12 = DateTime(2014, 12, 15);
-      expect(AdultEligibility.ageOn(dayBefore12, asOf: asOf), 11);
+      // Day before 13th birthday -> 12 (not eligible yet)
+      final dayBefore13 = DateTime(2013, 12, 15);
+      expect(AdultEligibility.ageOn(dayBefore13, asOf: asOf), 12);
       expect(
-        AdultEligibility.isEligibleMember(dayBefore12, asOf: asOf),
+        AdultEligibility.isEligibleMember(dayBefore13, asOf: asOf),
         isFalse,
       );
 

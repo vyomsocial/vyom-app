@@ -35,6 +35,8 @@ import '../widgets/discover_feature_artwork.dart';
 import '../widgets/upcoming_events_section.dart';
 import 'top_creators_screen.dart';
 import 'discovery_filters_sheet.dart';
+import '../../swipe/models/swipe_profile.dart';
+import '../../swipe/screens/swipe_match_celebration_screen.dart';
 
 /// DiscoverScreen â€” VYOM Primary Discovery Hub
 /// Matches the modern VYOM Light Velvet & Rose design with working Drawer Menu,
@@ -76,6 +78,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   final Set<String> _likedIds = {};
   final Set<String> _connectedIds = {};
   final Set<String> _pendingConnectIds = {};
+  final Set<String> _pendingLikeIds = {};
   final Set<String> _rsvpEventIds = {};
   final Set<String> _pendingEventRsvps = {};
   final Set<String> _joinedCommunityIds = {};
@@ -85,6 +88,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     ({String title, String subtitle, String cta, IconData icon, String route})
   >
   _datingModes = [
+    (
+      title: 'VYOM Swipe',
+      subtitle: 'Discover people who are open to dating',
+      cta: 'Explore',
+      icon: Icons.favorite_rounded,
+      route: RouteNames.vyomSwipe,
+    ),
     (
       title: 'Blind Match',
       subtitle: 'Connect by soul & voice first',
@@ -751,7 +761,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               (p.age < activeFilters.minAge || p.age > activeFilters.maxAge)) {
             return false;
           }
-          if (activeFilters.verifiedOnly && !(p.isVerified || p.hasGoldBadge)) {
+          if (activeFilters.verifiedOnly && !p.hasVerifiedBadge) {
             return false;
           }
           if (activeFilters.distanceKm < 200 &&
@@ -1133,24 +1143,53 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     );
   }
 
-  void _toggleLike(ProfileModel profile) {
+  Future<void> _toggleLike(ProfileModel profile) async {
     if (!DatabaseService.instance.isFollowableUserId(profile.id)) return;
+    if (_pendingLikeIds.contains(profile.id)) return;
     HapticFeedback.lightImpact();
     final liked = _likedIds.contains(profile.id);
-    setState(() {
-      if (liked) {
-        _likedIds.remove(profile.id);
-      } else {
-        _likedIds.add(profile.id);
-      }
-    });
-    if (!liked) {
-      DatabaseService.instance.recordSwipe(
-        targetId: profile.id,
-        action: 'like',
-      );
-      _showSnack('Liked ${profile.name} ðŸ’–');
+    if (liked) {
+      setState(() => _likedIds.remove(profile.id));
+      return;
     }
+    setState(() {
+      _pendingLikeIds.add(profile.id);
+      _likedIds.add(profile.id);
+    });
+    final result = await DatabaseService.instance.recordSwipe(
+      targetId: profile.id,
+      action: 'like',
+    );
+    if (!mounted) return;
+    setState(() => _pendingLikeIds.remove(profile.id));
+    if (!result.success) {
+      setState(() => _likedIds.remove(profile.id));
+      _showSnack(
+        result.errorMessage ?? 'Could not send like. Please try again.',
+      );
+      return;
+    }
+    if (result.matched && result.conversationId != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SwipeMatchCelebrationScreen(
+            profile: SwipeProfile(
+              id: profile.id,
+              name: profile.name,
+              photoUrl: profile.imageUrl.trim().isEmpty
+                  ? null
+                  : profile.imageUrl,
+              age: profile.age > 0 ? profile.age : null,
+              city: profile.location.trim().isEmpty ? null : profile.location,
+              interests: profile.tags,
+            ),
+            conversationId: result.conversationId,
+          ),
+        ),
+      );
+      return;
+    }
+    _showSnack('Liked ${profile.name} 💖');
   }
 
   Future<void> _toggleConnect(ProfileModel profile) async {
@@ -1314,7 +1353,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
+                              horizontal: 12,
                               vertical: 10,
                             ),
                             color: tokens.primary.withValues(alpha: 0.12),
@@ -1339,11 +1378,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           ),
                         // Hero Banner Carousel + Indicator Dots
                         _buildHeroCarousel(),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
 
                         // Quick Explore 6-Category Row
                         _buildQuickCategoriesRow(),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
 
                         if (rc.isDiscoverSectionEnabled('recommended')) ...[
                           _buildSectionHeader(
@@ -1357,9 +1396,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.aiRecommended,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildRecommendedProfilesList(),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         if (_liveCreators.isNotEmpty &&
@@ -1377,9 +1416,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.explore,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeaturedCreatorsList(),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('dating_modes')) ...[
@@ -1394,12 +1433,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _datingModes,
                             imageAssets: _datingModeImages,
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('places_near_you')) ...[
@@ -1414,9 +1453,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.datePlanner,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildPlacesNearYouList(),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         if (_liveVibeMoments.isNotEmpty &&
@@ -1430,13 +1469,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             onSeeAll: () =>
                                 Navigator.pushNamed(context, RouteNames.vibe),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildVibeMomentsList(),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         _buildUpcomingEventsList(),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
 
                         if (rc.isDiscoverSectionEnabled('soulmatch')) ...[
                           _buildSectionHeader(
@@ -1451,7 +1490,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
                             child: Text(
                               'Explore your chemistry, personality, and shared signals.',
                               style: AppTextStyles.bodySm(
@@ -1459,12 +1498,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _soulMatchFeatures,
                             showFeatureArtwork: true,
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('communities')) ...[
@@ -1479,11 +1518,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.community,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildTrendingCommunitiesList(),
                         ],
                         if (_weeklyChallenges.isNotEmpty) ...[
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           _buildSectionHeader(
                             icon: Icons.emoji_events_rounded,
                             title: 'Weekly Challenges ✨',
@@ -1492,14 +1531,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.community,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildWeeklyChallengesList(),
                         ],
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
 
                         // Ask VYOM AI Banner
                         _buildAskVyomAiCard(),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 11),
 
                         if (rc.isDiscoverSectionEnabled(
                           'social_experiences',
@@ -1515,13 +1554,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.sharedInterestRooms,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _socialExperiences,
                             imageAssets: _socialExperienceImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 11),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1538,13 +1577,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.profileStudio,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _premiumExperiences,
                             imageAssets: _premiumExperienceImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 11),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1561,13 +1600,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.soulmatchHome,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _ecosystemIntelligence,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 11),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1584,13 +1623,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _ecosystemConnections,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 11),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1607,7 +1646,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             [
                               ..._ecosystemExperiences,
@@ -1624,7 +1663,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 11),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('ecosystem_trust')) ...[
@@ -1639,14 +1678,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.trustCenter,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           _buildFeatureCardsList(
                             _ecosystemTrust,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
                         ],
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                       ],
                     ),
                   );
@@ -2041,7 +2080,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }) {
     final tokens = context.vyomColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -2112,14 +2151,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final tokens = context.vyomColors;
     if (_isLoadingProfiles && _profiles.isEmpty) {
       return SizedBox(
-        height: 196,
+        height: 174,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           itemCount: 3,
           separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (context, index) => Container(
-            width: 142,
+            width: 136,
             decoration: BoxDecoration(
               color: context.vyomColors.surface,
               borderRadius: BorderRadius.circular(16),
@@ -2142,10 +2181,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
     if (_profiles.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           decoration: BoxDecoration(
             color: context.vyomColors.surface,
             borderRadius: BorderRadius.circular(16),
@@ -2190,10 +2229,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     }
 
     return SizedBox(
-      height: 196,
+      height: 174,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _profiles.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
@@ -2225,7 +2264,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 arguments: p,
               ),
               child: Container(
-                width: 142,
+                width: 136,
                 decoration: BoxDecoration(
                   color: p.hasGoldBadge
                       ? (ThemeController.isDark(context)
@@ -2249,7 +2288,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           ),
                         ],
                 ),
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2261,8 +2300,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           borderRadius: BorderRadius.circular(12),
                           child: VyomNetworkImage(
                             imageUrl: p.imageUrl,
-                            width: 130,
-                            height: 92,
+                            width: 126,
+                            height: 86,
                             fit: BoxFit.cover,
                             memCacheWidth: 320,
                           ),
@@ -2327,7 +2366,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
 
                     // Name, Age + Verified
                     Row(
@@ -2398,7 +2437,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       ),
                     ],
 
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
 
                     // Connect Button
                     InkWell(
@@ -2406,7 +2445,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
                         decoration: BoxDecoration(
                           color: isConnected
                               ? context.vyomColors.primary
@@ -2559,10 +2598,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       return _buildSectionEmptyMessage('No communities to recommend yet.');
     }
     return SizedBox(
-      height: 158,
+      height: 144,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
@@ -2574,7 +2613,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           return GestureDetector(
             onTap: () => Navigator.pushNamed(context, RouteNames.community),
             child: Container(
-              width: 118,
+              width: 112,
               decoration: BoxDecoration(
                 color: ThemeController.cardColor(context),
                 borderRadius: BorderRadius.circular(14),
@@ -2594,13 +2633,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 118,
-                    height: 60,
+                    width: 112,
+                    height: 57,
                     child: c['image']!.isNotEmpty
                         ? VyomNetworkImage(
                             imageUrl: c['image']!,
-                            width: 118,
-                            height: 60,
+                            width: 112,
+                            height: 57,
                             fit: BoxFit.cover,
                             memCacheWidth: 260,
                             errorWidget: _buildCommunityCoverFallback(context),
@@ -2609,7 +2648,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(7),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2639,7 +2678,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             borderRadius: BorderRadius.circular(8),
                             child: Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
                               decoration: BoxDecoration(
                                 color: isJoined
                                     ? tokens.primary
@@ -2733,10 +2772,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildWeeklyChallengesList() {
     return SizedBox(
-      height: 132,
+      height: 120,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _weeklyChallenges.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
@@ -2745,8 +2784,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           final joined = _joinedChallengeIds.contains(id);
 
           return Container(
-            width: 230,
-            padding: const EdgeInsets.all(12),
+            width: 216,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: context.vyomColors.surface,
               borderRadius: BorderRadius.circular(16),
@@ -2829,10 +2868,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildFeaturedCreatorsList() {
     return SizedBox(
-      height: 182,
+      height: 164,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _liveCreators.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
@@ -2867,7 +2906,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               ),
             ),
             child: Container(
-              width: 142,
+              width: 136,
               decoration: BoxDecoration(
                 color: ThemeController.cardColor(context),
                 borderRadius: BorderRadius.circular(16),
@@ -2890,8 +2929,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     children: [
                       VyomNetworkImage(
                         imageUrl: c['image']!,
-                        width: 142,
-                        height: 86,
+                        width: 136,
+                        height: 82,
                         fit: BoxFit.cover,
                         memCacheWidth: 300,
                       ),
@@ -2916,7 +2955,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2974,10 +3013,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildVibeMomentsList() {
     return SizedBox(
-      height: 186,
+      height: 166,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _liveVibeMoments.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
@@ -2986,7 +3025,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           return GestureDetector(
             onTap: () => Navigator.pushNamed(context, RouteNames.vibe),
             child: Container(
-              width: 142,
+              width: 136,
               decoration: BoxDecoration(
                 color: ThemeController.cardColor(context),
                 borderRadius: BorderRadius.circular(16),
@@ -3009,8 +3048,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     children: [
                       VyomNetworkImage(
                         imageUrl: v['image']!,
-                        width: 142,
-                        height: 116,
+                        width: 136,
+                        height: 111,
                         fit: BoxFit.cover,
                         memCacheWidth: 300,
                       ),
@@ -3057,7 +3096,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -3140,15 +3179,15 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         showFeatureArtwork;
     return SizedBox(
       height: compact
-          ? (hasImages ? 150 : 132)
+          ? (hasImages ? 136 : 120)
           : showFeatureArtwork
-          ? 188
+          ? 168
           : hasImages
-          ? 188
-          : 152,
+          ? 168
+          : 136,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: effectiveItems.length,
         separatorBuilder: (_, _) => SizedBox(width: compact ? 10 : 12),
         itemBuilder: (context, index) {
@@ -3160,9 +3199,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           return GestureDetector(
             onTap: () => Navigator.pushNamed(context, item.route),
             child: Container(
-              width: compact ? 142 : (showFeatureArtwork ? 176 : 174),
+              width: compact ? 136 : (showFeatureArtwork ? 168 : 164),
               clipBehavior: Clip.antiAlias,
-              padding: hasArtwork ? EdgeInsets.zero : const EdgeInsets.all(12),
+              padding: hasArtwork ? EdgeInsets.zero : const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: showFeatureArtwork
                     ? null
@@ -3205,7 +3244,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SizedBox(
-                          height: compact ? 64 : (showFeatureArtwork ? 84 : 82),
+                          height: compact ? 61 : (showFeatureArtwork ? 80 : 77),
                           child: showFeatureArtwork
                               ? DiscoverFeatureArtwork(
                                   featureTitle: item.title,
@@ -3278,8 +3317,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         Expanded(
                           child: Padding(
                             padding: compact
-                                ? const EdgeInsets.fromLTRB(8, 6, 8, 6)
-                                : const EdgeInsets.fromLTRB(10, 7, 10, 8),
+                                ? const EdgeInsets.fromLTRB(7, 5, 7, 5)
+                                : const EdgeInsets.fromLTRB(9, 6, 9, 7),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -3344,23 +3383,27 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                                     ),
                                   ),
                                   child: showFeatureArtwork
-                                      ? Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              item.cta,
-                                              style:
-                                                  AppTextStyles.labelInteractive(
-                                                    color: tokens.primary,
-                                                  ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Icon(
-                                              Icons.arrow_forward_rounded,
-                                              size: 14,
-                                              color: tokens.primary,
-                                            ),
-                                          ],
+                                      ? FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                item.cta,
+                                                style:
+                                                    AppTextStyles.labelInteractive(
+                                                      color: tokens.primary,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 14,
+                                                color: tokens.primary,
+                                              ),
+                                            ],
+                                          ),
                                         )
                                       : Text(
                                           item.cta,
@@ -3448,7 +3491,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final tokens = context.vyomColors;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,

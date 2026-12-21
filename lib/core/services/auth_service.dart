@@ -184,7 +184,8 @@ class AuthService {
     try {
       await client.auth.signOut();
     } catch (e) {
-      debugPrint('Supabase signout notice: $e');
+      debugPrint('Supabase signout failed: $e');
+      rethrow;
     }
     await _clearUserScopedPreferences();
   }

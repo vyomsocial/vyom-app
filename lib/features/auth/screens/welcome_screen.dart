@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/images/vyom_network_image.dart';
 
@@ -280,11 +281,33 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  TextButton.icon(
-                    onPressed: () =>
-                        Navigator.pushNamed(context, RouteNames.helpCenter),
-                    icon: const Icon(Icons.support_agent_rounded),
-                    label: const Text('Support & HelpDesk'),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () =>
+                            Navigator.pushNamed(context, RouteNames.helpCenter),
+                        icon: const Icon(Icons.support_agent_rounded),
+                        label: const Text('Support & HelpDesk'),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final uri = Uri.parse(
+                            'https://www.vyomsocial.com/privacy-policy.html',
+                          );
+                          final launched = await launchUrl(
+                            uri,
+                            mode: LaunchMode.externalApplication,
+                          );
+                          if (!launched && context.mounted) {
+                            Navigator.pushNamed(context, RouteNames.codex);
+                          }
+                        },
+                        icon: const Icon(Icons.privacy_tip_outlined),
+                        label: const Text('Privacy Policy'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
 

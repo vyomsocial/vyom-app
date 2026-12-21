@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'core/services/auth_service.dart';
+import 'core/services/billing_service.dart';
 import 'core/services/call_push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
@@ -36,6 +37,7 @@ class _VyomBootstrapState extends State<_VyomBootstrap> {
     try {
       await ThemeController.instance.init();
       await AuthService.initialize();
+      await BillingService.instance.initialize();
       await CallPushNotificationService.instance.initialize();
       if (mounted) setState(() => _isInitializing = false);
     } catch (error, stackTrace) {
@@ -70,9 +72,16 @@ class _VyomBootstrapState extends State<_VyomBootstrap> {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeController.instance.value,
       home: Scaffold(
+        backgroundColor: _isInitializing ? const Color(0xFFFFFFFF) : null,
         body: Center(
           child: _isInitializing
-              ? const CircularProgressIndicator()
+              ? const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Color(0xFF326DBB),
+                  ),
+                )
               : Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(

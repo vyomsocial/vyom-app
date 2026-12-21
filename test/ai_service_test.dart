@@ -40,14 +40,21 @@ void main() {
     VyomAiCore.instance.setProvider(_MockAiProvider());
   });
 
-  test('conversation fallback is labeled as not AI-generated', () async {
-    final reply = await AiService.instance.askWingman(
-      prompt: 'Suggest an opener',
-    );
-
-    expect(reply, startsWith('AI consent is required.'));
-    expect(reply, contains('Template suggestion (not AI-generated):'));
-  });
+  test(
+    'conversation does not return a scripted response without consent',
+    () async {
+      await expectLater(
+        AiService.instance.askWingman(prompt: 'Suggest an opener'),
+        throwsA(
+          isA<AiServiceException>().having(
+            (error) => error.message,
+            'message',
+            contains('AI consent is required'),
+          ),
+        ),
+      );
+    },
+  );
 
   test(
     'bio rewrite does not return a scripted fallback without consent',

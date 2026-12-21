@@ -38,6 +38,8 @@ class OnboardingData extends ChangeNotifier {
         // Step 2 — Age Eligibility
         case 'dateOfBirth':
           dateOfBirth = value as DateTime?;
+        case 'parentGuardianEmail':
+          parentGuardianEmail = value as String?;
         // Step 3 — Personal Info
         case 'gender':
           gender = value as String?;
@@ -256,6 +258,7 @@ class OnboardingData extends ChangeNotifier {
 
   // ── Step 2 — Age Eligibility ────────────────────────────────────────────
   DateTime? dateOfBirth;
+  String? parentGuardianEmail;
 
   int? get age {
     if (dateOfBirth == null) return null;

@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/onboarding/screens/onboarding_flow_screen.dart';
 import '../routes/route_names.dart';
 import '../services/auth_service.dart';
-import '../services/profile_service.dart';
 import '../utils/adult_eligibility.dart';
+import 'guardian_consent_screen.dart';
 
-enum _AdultGateStatus { allowed, dobRequired, ageRestricted, unavailable }
+enum _AdultGateStatus {
+  allowed,
+  dobRequired,
+  ageRestricted,
+  guardianConsentRequired,
+  guardianConsentDeclined,
+  unavailable,
+}
 
 /// Defense-in-depth UI gate. Database RLS and server-side DOB validation are
 /// authoritative; this gate prevents authenticated routes rendering first.
@@ -28,11 +36,38 @@ class AdultOnlyRouteGate extends StatefulWidget {
 
 class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
   late Future<_AdultGateStatus> _statusFuture;
+  RealtimeChannel? _eligibilityChannel;
 
   @override
   void initState() {
     super.initState();
     _statusFuture = _loadStatus();
+    _subscribeEligibilityChanges();
+  }
+
+  void _subscribeEligibilityChanges() {
+    final userId = AuthService.instance.currentUser?.id;
+    if (userId == null) return;
+    _eligibilityChannel = Supabase.instance.client
+        .channel('guardian_eligibility_$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'user_profiles',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: userId,
+          ),
+          callback: (_) => _retry(),
+        )
+        .subscribe();
+  }
+
+  @override
+  void dispose() {
+    _eligibilityChannel?.unsubscribe();
+    super.dispose();
   }
 
   Future<_AdultGateStatus> _loadStatus() async {
@@ -47,28 +82,43 @@ class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
       return _AdultGateStatus.unavailable;
     }
 
-    await ProfileService.instance.initialize();
-    final profile = ProfileService.instance.cachedProfile;
-    if (profile == null) {
-      return ProfileService.instance.lastError == null
-          ? _AdultGateStatus.dobRequired
-          : _AdultGateStatus.unavailable;
-    }
-
-    final dob = profile.userProfile?.dateOfBirthPrivate;
-    if (dob == null) return _AdultGateStatus.dobRequired;
-
-    final age = AdultEligibility.ageOn(dob);
-    if (age == null || age < AdultEligibility.minEligibleAge) {
+    final userId = AuthService.instance.currentUser?.id;
+    if (userId == null) return _AdultGateStatus.unavailable;
+    try {
+      final row = await Supabase.instance.client
+          .from('user_profiles')
+          .select('account_eligibility,parental_consent_status')
+          .eq('user_id', userId)
+          .maybeSingle();
+      final eligibility = row?['account_eligibility']?.toString();
+      if (eligibility == null) return _AdultGateStatus.dobRequired;
+      if (eligibility == 'eligible_adult') return _AdultGateStatus.allowed;
+      if (eligibility == 'teen_safeguarded') {
+        if (widget.requireAdultOnly) return _AdultGateStatus.ageRestricted;
+        switch (AdultEligibility.guardianConsentState(
+          row?['parental_consent_status']?.toString(),
+        )) {
+          case GuardianConsentState.pending:
+            return _AdultGateStatus.guardianConsentRequired;
+          case GuardianConsentState.verified:
+            return _AdultGateStatus.allowed;
+          case GuardianConsentState.declined:
+            return _AdultGateStatus.guardianConsentDeclined;
+          case GuardianConsentState.revoked:
+            return _AdultGateStatus.guardianConsentRequired;
+          case GuardianConsentState.unavailable:
+            return _AdultGateStatus.unavailable;
+        }
+      }
       return _AdultGateStatus.ageRestricted;
+    } catch (error) {
+      debugPrint('Server age eligibility lookup failed: $error');
+      return _AdultGateStatus.unavailable;
     }
-    if (widget.requireAdultOnly && age < AdultEligibility.adultAge) {
-      return _AdultGateStatus.ageRestricted;
-    }
-    return _AdultGateStatus.allowed;
   }
 
   void _retry() {
+    if (!mounted) return;
     setState(() => _statusFuture = _loadStatus());
   }
 
@@ -104,6 +154,9 @@ class _AdultOnlyRouteGateState extends State<AdultOnlyRouteGate> {
             return const OnboardingFlowScreen(initialStep: 2);
           case _AdultGateStatus.ageRestricted:
             return _AgeRestrictedScreen(onSignOut: () => _signOut());
+          case _AdultGateStatus.guardianConsentDeclined:
+          case _AdultGateStatus.guardianConsentRequired:
+            return GuardianConsentScreen(onStatusChanged: _retry);
           case _AdultGateStatus.unavailable:
           case null:
             return _EligibilityUnavailableScreen(onRetry: _retry);
@@ -136,7 +189,7 @@ class _AgeRestrictedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Users under 12 cannot create VYOM accounts, and Teen Mode (12–17) '
+                  'Users under 13 cannot create VYOM accounts, and Teen Mode (13–17) '
                   'accounts cannot access adult dating or romantic matching features.',
                   textAlign: TextAlign.center,
                 ),

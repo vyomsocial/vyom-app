@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DiscoverCustomizer } from "../components/DiscoverCustomizer";
+import AiProviderManagement from "../components/AiProviderManagement";
+import AdminModulesWorkspace from "../components/AdminModulesWorkspace";
 import {
   Activity,
   CheckCircle2,
@@ -31,6 +33,7 @@ import {
   YAxis,
 } from "recharts";
 import { getSupabaseBrowserClient } from "../lib/supabaseBrowser";
+import { validateAdminMutationResponse } from "../lib/adminMutation.mjs";
 
 const WINDOWS = [
   { id: "today", label: "Today" },
@@ -87,6 +90,41 @@ type AiConfigState = {
   api_key_masked?: string;
 };
 
+type SupportTicketRow = {
+  id: string;
+  ticket_number?: string;
+  user_id: string;
+  subject: string;
+  category: string;
+  account_context?: string;
+  age_band?: string;
+  message?: string;
+  priority: string;
+  status: string;
+  attachment_urls?: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+type SupportMessageRow = {
+  id: string;
+  sender_id?: string;
+  sender_type: "member" | "admin";
+  message: string;
+  attachment_url?: string;
+  is_internal_note: boolean;
+  created_at: string;
+};
+
+type SupportEventRow = {
+  id: string;
+  actor_id?: string;
+  event_type: string;
+  old_value?: string;
+  new_value?: string;
+  created_at: string;
+};
+
 export default function VyomCommandCenter() {
   const [authReady, setAuthReady] = useState(false);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -95,7 +133,7 @@ export default function VyomCommandCenter() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [windowKey, setWindowKey] = useState("7d");
-  const [tab, setTab] = useState<"analytics" | "users" | "claims" | "controls">("analytics");
+  const [tab, setTab] = useState<"analytics" | "users" | "claims" | "support" | "controls" | "ai_engine">("analytics");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<Record<string, unknown> | null>(null);
@@ -109,10 +147,23 @@ export default function VyomCommandCenter() {
   });
   const [aiApiKeyInput, setAiApiKeyInput] = useState("");
   const [savingAi, setSavingAi] = useState(false);
+  const [busyConfigKeys, setBusyConfigKeys] = useState<Set<string>>(new Set());
+  const [busyUserFlags, setBusyUserFlags] = useState<Set<string>>(new Set());
+  const [busyClaimIds, setBusyClaimIds] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [dossier, setDossier] = useState<Record<string, unknown> | null>(null);
   const [dossierLoading, setDossierLoading] = useState(false);
+  const [supportTickets, setSupportTickets] = useState<SupportTicketRow[]>([]);
+  const [supportStatusFilter, setSupportStatusFilter] = useState("");
+  const [supportSearch, setSupportSearch] = useState("");
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [selectedTicket, setSelectedTicket] = useState<SupportTicketRow | null>(null);
+  const [supportMessages, setSupportMessages] = useState<SupportMessageRow[]>([]);
+  const [supportEvents, setSupportEvents] = useState<SupportEventRow[]>([]);
+  const [supportReply, setSupportReply] = useState("");
+  const [supportNote, setSupportNote] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -216,52 +267,196 @@ export default function VyomCommandCenter() {
     }
   };
 
-  const toggleConfig = async (row: RemoteConfigRow, nextEnabled: boolean, nextText?: string) => {
-    setRemoteConfig((prev) =>
-      prev.map((r) =>
-        r.key === row.key
-          ? { ...r, enabled: nextEnabled, value_text: nextText ?? r.value_text }
-          : r,
-      ),
-    );
-    await adminFetch("/api/admin", {
+  const loadSupportTickets = useCallback(async () => {
+    setSupportLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({ action: "support_tickets" });
+      if (supportStatusFilter) params.set("status", supportStatusFilter);
+      if (supportSearch.trim()) params.set("search", supportSearch.trim());
+      const res = await adminFetch(`/api/admin?${params.toString()}`);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Could not load support tickets");
+      setSupportTickets(json.tickets ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load support tickets");
+    } finally {
+      setSupportLoading(false);
+    }
+  }, [adminFetch, supportStatusFilter, supportSearch]);
+
+  useEffect(() => {
+    if (tab === "support" && accessToken) void loadSupportTickets();
+  }, [tab, accessToken, loadSupportTickets]);
+
+  const openSupportTicket = async (ticketId: string) => {
+    setSelectedTicketId(ticketId);
+    setSelectedTicket(null);
+    setSupportMessages([]);
+    setSupportEvents([]);
+    try {
+      const res = await adminFetch(
+        `/api/admin?action=support_ticket_detail&ticketId=${encodeURIComponent(ticketId)}`,
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Could not load support ticket");
+      setSelectedTicket(json.ticket ?? null);
+      setSupportMessages(json.messages ?? []);
+      setSupportEvents(json.events ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load support ticket");
+    }
+  };
+
+  const sendSupportReply = async () => {
+    if (!selectedTicketId) return;
+    const res = await adminFetch("/api/admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action: "update_config",
-        key: row.key,
-        enabled: nextEnabled,
-        value_text: nextText ?? row.value_text,
+        action: "support_reply",
+        ticketId: selectedTicketId,
+        message: supportReply,
+        status: selectedTicket?.status === "resolved" ? "resolved" : "in_progress",
       }),
     });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Could not send support reply");
+      return;
+    }
+    setSupportReply("");
+    await openSupportTicket(selectedTicketId);
+    await loadSupportTickets();
+  };
+
+  const sendSupportNote = async () => {
+    if (!selectedTicketId) return;
+    const res = await adminFetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "support_note",
+        ticketId: selectedTicketId,
+        message: supportNote,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Could not add internal note");
+      return;
+    }
+    setSupportNote("");
+    await openSupportTicket(selectedTicketId);
+  };
+
+  const updateSupportStatus = async (status: string) => {
+    if (!selectedTicketId) return;
+    const res = await adminFetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "support_status",
+        ticketId: selectedTicketId,
+        status,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Could not update support status");
+      return;
+    }
+    await openSupportTicket(selectedTicketId);
+    await loadSupportTickets();
+  };
+
+  const toggleConfig = async (row: RemoteConfigRow, nextEnabled: boolean, nextText?: string) => {
+    if (busyConfigKeys.has(row.key)) return;
+    setBusyConfigKeys((prev) => new Set(prev).add(row.key));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_config",
+          key: row.key,
+          enabled: nextEnabled,
+          value_text: nextText ?? row.value_text,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "Remote config update failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Remote config update failed");
+    } finally {
+      setBusyConfigKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(row.key);
+        return next;
+      });
+    }
   };
 
   const toggleUserFlag = async (userId: string, field: string, value: boolean) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, [field]: value } : u)),
-    );
-    await adminFetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "update_user_flag", userId, field, value }),
-    });
+    const busyKey = `${userId}:${field}`;
+    if (busyUserFlags.has(busyKey)) return;
+    setBusyUserFlags((prev) => new Set(prev).add(busyKey));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_user_flag", userId, field, value }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "User update failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "User update failed");
+    } finally {
+      setBusyUserFlags((prev) => {
+        const next = new Set(prev);
+        next.delete(busyKey);
+        return next;
+      });
+    }
   };
 
   const reviewClaim = async (claimId: string, decision: "approved" | "rejected") => {
-    setClaims((prev) =>
-      prev.map((c) => (c.id === claimId ? { ...c, status: decision } : c)),
-    );
-    await adminFetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "review_claim", claimId, decision }),
-    });
+    if (busyClaimIds.has(claimId)) return;
+    setBusyClaimIds((prev) => new Set(prev).add(claimId));
+    setError(null);
+    try {
+      const res = await adminFetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "review_claim", claimId, decision }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "Claim review failed");
+      if (mutationError) throw new Error(mutationError);
+      await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Claim review failed");
+    } finally {
+      setBusyClaimIds((prev) => {
+        const next = new Set(prev);
+        next.delete(claimId);
+        return next;
+      });
+    }
   };
 
   const saveAiConfig = async () => {
+    if (savingAi) return;
     setSavingAi(true);
+    setError(null);
     try {
-      await adminFetch("/api/admin", {
+      const res = await adminFetch("/api/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -272,8 +467,13 @@ export default function VyomCommandCenter() {
           api_key: aiApiKeyInput,
         }),
       });
+      const json = await res.json().catch(() => ({}));
+      const mutationError = validateAdminMutationResponse(res.status, json, "AI configuration save failed");
+      if (mutationError) throw new Error(mutationError);
       setAiApiKeyInput("");
       await loadData(windowKey);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI configuration save failed");
     } finally {
       setSavingAi(false);
     }
@@ -380,13 +580,15 @@ export default function VyomCommandCenter() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(["analytics", "users", "claims", "controls"] as const).map((t) => (
+            {(["analytics", "users", "claims", "support", "ai_engine", "controls"] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition ${
                   tab === t
-                    ? "bg-violet-600 text-white shadow-lg shadow-violet-600/30"
+                    ? t === "ai_engine"
+                      ? "bg-[#326DBB] text-white shadow-lg shadow-[#326DBB]/30"
+                      : "bg-violet-600 text-white shadow-lg shadow-violet-600/30"
                     : "bg-white/5 text-slate-300 hover:bg-white/10"
                 }`}
               >
@@ -394,7 +596,11 @@ export default function VyomCommandCenter() {
                   ? "Live App Control"
                   : t === "claims"
                     ? "BARG Claims"
-                    : t}
+                    : t === "support"
+                      ? "Support"
+                      : t === "ai_engine"
+                        ? "AI Engine"
+                        : t}
               </button>
             ))}
             <button
@@ -591,12 +797,14 @@ export default function VyomCommandCenter() {
                       </button>
                       <button
                         onClick={() => toggleUserFlag(u.id, "is_verified", !u.is_verified)}
+                        disabled={busyUserFlags.has(`${u.id}:is_verified`)}
                         className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 hover:bg-white/20"
                       >
                         {u.is_verified ? "Unverify" : "Verify"}
                       </button>
                       <button
                         onClick={() => toggleUserFlag(u.id, "is_suspended", !u.is_suspended)}
+                        disabled={busyUserFlags.has(`${u.id}:is_suspended`)}
                         className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
                       >
                         {u.is_suspended ? "Unsuspend" : "Suspend"}
@@ -644,12 +852,14 @@ export default function VyomCommandCenter() {
                     <div className="pt-2 flex gap-2">
                       <button
                         onClick={() => reviewClaim(c.id, "approved")}
+                        disabled={busyClaimIds.has(c.id)}
                         className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400"
                       >
                         Approve &amp; Grant Access
                       </button>
                       <button
                         onClick={() => reviewClaim(c.id, "rejected")}
+                        disabled={busyClaimIds.has(c.id)}
                         className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 font-bold hover:bg-rose-500/30"
                       >
                         Decline
@@ -663,60 +873,208 @@ export default function VyomCommandCenter() {
         </motion.div>
       )}
 
-      {tab === "controls" && (
-        <motion.div key="controls" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-          {/* VYOM AI Provider & API Key Control */}
-          <div className="rounded-2xl border border-violet-500/25 bg-slate-900/70 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-violet-400" />
-                <h3 className="text-sm font-bold text-white">VYOM AI Provider &amp; API Key (Server-Side)</h3>
+      {tab === "support" && (
+        <motion.div key="support" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+          <div className="grid md:grid-cols-[360px_1fr] gap-4">
+            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 space-y-3">
+              <div className="flex gap-2">
+                <input
+                  value={supportSearch}
+                  onChange={(e) => setSupportSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void loadSupportTickets();
+                  }}
+                  placeholder="Search ticket number or subject"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none"
+                />
+                <select
+                  value={supportStatusFilter}
+                  onChange={(e) => {
+                    setSupportStatusFilter(e.target.value);
+                  }}
+                  className="rounded-xl border border-white/10 bg-black/30 px-2 py-2 text-xs text-white"
+                >
+                  <option value="">All</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="waiting_for_user">Waiting</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
               </div>
               <button
-                onClick={saveAiConfig}
-                disabled={savingAi}
-                className="px-4 py-1.5 rounded-xl bg-violet-600 text-xs font-bold text-white hover:bg-violet-500 disabled:opacity-50"
+                onClick={() => void loadSupportTickets()}
+                className="w-full rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white"
               >
-                {savingAi ? "Saving..." : "Save AI Config"}
+                {supportLoading ? "Loading…" : "Refresh tickets"}
               </button>
+              <div className="max-h-[620px] space-y-2 overflow-y-auto">
+                {supportTickets.map((ticket) => (
+                  <button
+                    key={ticket.id}
+                    onClick={() => void openSupportTicket(ticket.id)}
+                    className={`w-full rounded-xl border p-3 text-left transition ${
+                      selectedTicketId === ticket.id
+                        ? "border-violet-400 bg-violet-500/15"
+                        : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">
+                        {ticket.ticket_number || ticket.id.slice(0, 8)}
+                      </span>
+                      <span className="text-[10px] uppercase text-violet-300">{ticket.status}</span>
+                    </div>
+                    <div className="mt-1 truncate text-xs text-slate-300">{ticket.subject}</div>
+                    <div className="mt-1 text-[10px] text-slate-500">
+                      {ticket.category} · {ticket.priority}
+                    </div>
+                  </button>
+                ))}
+                {!supportLoading && supportTickets.length === 0 && (
+                  <p className="p-4 text-center text-xs text-slate-500">No support tickets found.</p>
+                )}
+              </div>
             </div>
-            <div className="grid md:grid-cols-4 gap-3 text-xs">
-              <select
-                value={aiConfig.provider}
-                onChange={(e) => setAiConfig((p) => ({ ...p, provider: e.target.value }))}
-                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none"
-              >
-                <option value="gemini">Google Gemini</option>
-                <option value="openai">OpenAI</option>
-                <option value="openrouter">OpenRouter</option>
-                <option value="groq">Groq</option>
-                <option value="anthropic">Anthropic Claude</option>
-                <option value="custom_openai">Custom OpenAI-Compatible</option>
-              </select>
-              <input
-                value={aiConfig.model}
-                onChange={(e) => setAiConfig((p) => ({ ...p, model: e.target.value }))}
-                placeholder="Model (e.g. gemini-2.0-flash, gpt-4o-mini)"
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-white outline-none"
-              />
-              <input
-                value={aiConfig.base_url}
-                onChange={(e) => setAiConfig((p) => ({ ...p, base_url: e.target.value }))}
-                placeholder="Custom Base URL (optional)"
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-cyan-300 outline-none"
-              />
-              <input
-                type="password"
-                value={aiApiKeyInput}
-                onChange={(e) => setAiApiKeyInput(e.target.value)}
-                placeholder={
-                  aiConfig.has_api_key
-                    ? `Saved (${aiConfig.api_key_masked}) — enter to replace`
-                    : "Enter API Key..."
-                }
-                className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-white outline-none"
-              />
+
+            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+              {!selectedTicket ? (
+                <div className="p-10 text-center text-sm text-slate-500">
+                  Select a support ticket to view replies and internal notes.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-white">{selectedTicket.subject}</h2>
+                      <p className="text-xs text-slate-400">
+                        {selectedTicket.ticket_number} · {selectedTicket.category} · {selectedTicket.priority}
+                      </p>
+                    </div>
+                    <select
+                      value={selectedTicket.status}
+                      onChange={(e) => void updateSupportStatus(e.target.value)}
+                      className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white"
+                    >
+                      <option value="open">Open</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="waiting_for_user">Waiting for user</option>
+                      <option value="resolved">Resolved</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </div>
+
+                  {selectedTicket.message && (
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-300">
+                      {selectedTicket.message}
+                    </div>
+                  )}
+
+                  <div className="max-h-[320px] space-y-2 overflow-y-auto">
+                    {supportMessages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={`rounded-xl p-3 text-xs ${
+                          message.is_internal_note
+                            ? "border border-amber-500/30 bg-amber-500/10 text-amber-100"
+                            : message.sender_type === "admin"
+                              ? "ml-8 border border-violet-500/30 bg-violet-500/10 text-violet-100"
+                              : "mr-8 border border-white/10 bg-white/[0.03] text-slate-200"
+                        }`}
+                      >
+                        <div className="mb-1 text-[10px] font-bold uppercase">
+                          {message.is_internal_note
+                            ? "Internal note"
+                            : message.sender_type === "admin"
+                              ? "Admin"
+                              : "Member"}
+                        </div>
+                        {message.message}
+                      </div>
+                    ))}
+                  </div>
+
+                  {supportEvents.length > 0 && (
+                    <details className="rounded-xl border border-white/10 p-3 text-xs text-slate-400">
+                      <summary className="cursor-pointer text-slate-300">Ticket audit events</summary>
+                      <div className="mt-2 space-y-1">
+                        {supportEvents.map((event) => (
+                          <div key={event.id}>
+                            {event.event_type}: {event.old_value || "—"} → {event.new_value || "—"}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+
+                  <div className="grid md:grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <textarea
+                        value={supportReply}
+                        onChange={(e) => setSupportReply(e.target.value)}
+                        rows={4}
+                        maxLength={2000}
+                        placeholder="Member-visible reply"
+                        className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <button
+                        onClick={() => void sendSupportReply()}
+                        disabled={supportReply.trim().length < 2}
+                        className="w-full rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                      >
+                        Send member reply
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      <textarea
+                        value={supportNote}
+                        onChange={(e) => setSupportNote(e.target.value)}
+                        rows={4}
+                        maxLength={2000}
+                        placeholder="Internal admin note"
+                        className="w-full rounded-xl border border-amber-500/20 bg-black/30 px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <button
+                        onClick={() => void sendSupportNote()}
+                        disabled={supportNote.trim().length < 2}
+                        className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 disabled:opacity-50"
+                      >
+                        Add internal note
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+          </div>
+        </motion.div>
+      )}
+
+      {tab === "ai_engine" && (
+        <motion.div key="ai_engine" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <AiProviderManagement adminFetch={adminFetch} />
+        </motion.div>
+      )}
+
+      {tab === "controls" && (
+        <motion.div key="controls" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+          {/* VYOM AI Engine Shortcut (No raw keys stored or displayed) */}
+          <div className="rounded-2xl border border-[#326DBB]/35 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Sparkles className="h-5 w-5 text-[#6ba4f0]" />
+              <div>
+                <h3 className="text-sm font-bold text-white">VYOM Smart Multi-Provider AI Engine</h3>
+                <p className="text-xs text-slate-400">
+                  Manage Gemini &amp; OpenAI routing, key-slot rotation, circuit breakers, and cost limits in the AI Engine tab.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setTab("ai_engine")}
+              className="px-4 py-2 rounded-xl bg-[#326DBB] text-xs font-bold text-white hover:opacity-90"
+            >
+              Open AI Engine
+            </button>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -738,6 +1096,7 @@ export default function VyomCommandCenter() {
                     </div>
                     <button
                       onClick={() => toggleConfig(row, !row.enabled)}
+                      disabled={busyConfigKeys.has(row.key)}
                       className={`px-3 py-1 rounded-full text-xs font-bold ${
                         row.enabled ? "bg-emerald-500 text-slate-950" : "bg-slate-700 text-slate-300"
                       }`}
@@ -764,6 +1123,8 @@ export default function VyomCommandCenter() {
           />
         </motion.div>
       )}
+
+      {accessToken && <AdminModulesWorkspace accessToken={accessToken} />}
 
       {/* 360° User Dossier Drawer */}
       <AnimatePresence>

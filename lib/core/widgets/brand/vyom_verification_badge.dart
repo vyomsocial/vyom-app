@@ -56,10 +56,11 @@ class VyomVerificationBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasGold = isOfficial || isPremium;
-    if (!isVerified && !hasGold) return const SizedBox.shrink();
+    if (isOfficial) {
+      return _buildGoldBadge();
+    }
 
-    if (!hasGold) {
+    if (isVerified) {
       return Icon(
         Icons.verified_rounded,
         size: size,
@@ -67,6 +68,14 @@ class VyomVerificationBadge extends StatelessWidget {
       );
     }
 
+    if (isPremium && showOfficialLabel) {
+      return VyomOfficialPill(label: 'VYOM PREMIUM');
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildGoldBadge() {
     final goldTick = Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -93,7 +102,7 @@ class VyomVerificationBadge extends StatelessWidget {
       children: [
         goldTick,
         const SizedBox(width: 6),
-        VyomOfficialPill(label: isOfficial ? 'VYOM OFFICIAL' : 'VYOM PREMIUM'),
+        const VyomOfficialPill(label: 'VYOM OFFICIAL'),
       ],
     );
   }

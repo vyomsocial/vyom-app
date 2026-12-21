@@ -575,9 +575,7 @@ class _VibeScreenState extends State<VibeScreen> with WidgetsBindingObserver {
                   compatibilityMatch: 0,
                   distanceMiles: 2.0,
                   isVerified:
-                      r['is_verified'] == true ||
-                      r['is_official'] == true ||
-                      r['is_premium'] == true,
+                      r['is_verified'] == true || r['is_official'] == true,
                   tags: const ['Vibe', 'Creator'],
                   whyYouMatch: prompt,
                   bio: prompt,

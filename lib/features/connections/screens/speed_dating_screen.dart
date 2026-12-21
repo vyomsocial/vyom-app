@@ -54,9 +54,7 @@ class _SpeedDatingScreenState extends State<SpeedDatingScreen> {
   List<ProfileModel> get _candidates {
     switch (_roomFilter) {
       case 1:
-        return _allCandidates
-            .where((p) => p.isVerified || p.hasGoldBadge)
-            .toList();
+        return _allCandidates.where((p) => p.hasVerifiedBadge).toList();
       case 2:
         return _allCandidates.where((p) => p.distanceMiles <= 25).toList();
       default:

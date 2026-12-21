@@ -1,13 +1,15 @@
-/// Age-eligibility helpers for VYOM's 12+ platform with Teen Mode (12-17)
+/// Age-eligibility helpers for VYOM's 13+ platform with Teen Mode (13-17)
 /// and Adult Mode (18+).
 ///
 /// This is a UX guard only. Server authorization (`verify_my_dob_v2` & RLS)
 /// independently validates the private date of birth; client values are never
 /// trusted as proof.
-enum VyomAgeTier { under12, teen12To17, adult18Plus }
+enum VyomAgeTier { under13, teen13To17, adult18Plus }
+
+enum GuardianConsentState { pending, verified, declined, revoked, unavailable }
 
 abstract final class AdultEligibility {
-  static const int minEligibleAge = 12;
+  static const int minEligibleAge = 13;
   static const int adultAge = 18;
 
   static int? ageOn(DateTime? dateOfBirth, {DateTime? asOf}) {
@@ -35,16 +37,16 @@ abstract final class AdultEligibility {
   static VyomAgeTier? tierOn(DateTime? dateOfBirth, {DateTime? asOf}) {
     final age = ageOn(dateOfBirth, asOf: asOf);
     if (age == null) return null;
-    if (age < minEligibleAge) return VyomAgeTier.under12;
-    if (age < adultAge) return VyomAgeTier.teen12To17;
+    if (age < minEligibleAge) return VyomAgeTier.under13;
+    if (age < adultAge) return VyomAgeTier.teen13To17;
     return VyomAgeTier.adult18Plus;
   }
 
-  /// True for all eligible VYOM members (12+).
+  /// True for all eligible VYOM members (13+).
   static bool isEligibleMember(DateTime? dateOfBirth, {DateTime? asOf}) =>
       (ageOn(dateOfBirth, asOf: asOf) ?? 0) >= minEligibleAge;
 
-  /// True for safeguarded Teen Mode accounts (12-17).
+  /// True for safeguarded Teen Mode accounts (13-17).
   static bool isTeen(DateTime? dateOfBirth, {DateTime? asOf}) {
     final age = ageOn(dateOfBirth, asOf: asOf);
     return age != null && age >= minEligibleAge && age < adultAge;
@@ -54,7 +56,22 @@ abstract final class AdultEligibility {
   static bool isAdult(DateTime? dateOfBirth, {DateTime? asOf}) =>
       (ageOn(dateOfBirth, asOf: asOf) ?? 0) >= adultAge;
 
-  /// Latest selectable birth date that is at least 12 on [asOf].
+  static GuardianConsentState guardianConsentState(String? status) {
+    switch (status?.trim().toLowerCase()) {
+      case 'pending_verification':
+        return GuardianConsentState.pending;
+      case 'verified':
+        return GuardianConsentState.verified;
+      case 'declined':
+        return GuardianConsentState.declined;
+      case 'revoked':
+        return GuardianConsentState.revoked;
+      default:
+        return GuardianConsentState.unavailable;
+    }
+  }
+
+  /// Latest selectable birth date that is at least 13 on [asOf].
   static DateTime latestEligibleBirthDate({DateTime? asOf}) {
     final today = asOf ?? DateTime.now();
     final year = today.year - minEligibleAge;

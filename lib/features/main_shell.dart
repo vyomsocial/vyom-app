@@ -13,9 +13,11 @@ import '../core/services/remote_config_service.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/feedback/offline_banner.dart';
 import '../core/widgets/images/vyom_network_image.dart';
+import '../core/widgets/adult_only_route_gate.dart';
 import '../core/widgets/navigation/custom_bottom_nav_bar.dart';
 import 'call/services/call_signaling_service.dart';
 import 'chat/screens/chats_screen.dart';
+import 'chat/services/unread_message_subscription_policy.dart';
 import 'community/screens/community_screen.dart';
 import 'discover/screens/discover_screen.dart';
 import 'explore/screens/explore_screen.dart';
@@ -357,9 +359,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshUnreadCount() async {
-    final count = await DatabaseService.instance.fetchUnreadMessagesCount();
-    if (mounted && count != _unreadChatsCount) {
-      setState(() => _unreadChatsCount = count);
+    try {
+      final count = await DatabaseService.instance.fetchUnreadMessagesCount();
+      if (mounted && count != _unreadChatsCount) {
+        setState(() => _unreadChatsCount = count);
+      }
+    } catch (error) {
+      debugPrint('Unread chat count refresh failed (${error.runtimeType}).');
     }
   }
 
@@ -376,29 +382,31 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         });
       }
 
+      void scheduleIncomingMessageRefresh(PostgresChangePayload payload) {
+        if (!UnreadMessageSubscriptionPolicy.isIncomingSender(
+          senderId: payload.newRecord['sender_id']?.toString(),
+          userId: uid,
+        )) {
+          return;
+        }
+        scheduleRefresh(payload);
+      }
+
       _unreadChannel = Supabase.instance.client
           .channel('vyom_unread_$uid')
           .onPostgresChanges(
-            event: PostgresChangeEvent.all,
+            event: PostgresChangeEvent.insert,
             schema: 'public',
             table: 'messages',
-            filter: PostgresChangeFilter(
-              type: PostgresChangeFilterType.eq,
-              column: 'receiver_id',
-              value: uid,
-            ),
-            callback: scheduleRefresh,
+            filter: UnreadMessageSubscriptionPolicy.incomingFilter(uid),
+            callback: scheduleIncomingMessageRefresh,
           )
           .onPostgresChanges(
             event: PostgresChangeEvent.update,
             schema: 'public',
             table: 'messages',
-            filter: PostgresChangeFilter(
-              type: PostgresChangeFilterType.eq,
-              column: 'sender_id',
-              value: uid,
-            ),
-            callback: scheduleRefresh,
+            filter: UnreadMessageSubscriptionPolicy.incomingFilter(uid),
+            callback: scheduleIncomingMessageRefresh,
           )
           .onPostgresChanges(
             event: PostgresChangeEvent.all,
@@ -507,7 +515,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     switch (index) {
       case 0:
-        return const DiscoverScreen();
+        return AdultOnlyRouteGate(
+          requireAdultOnly: true,
+          child: DiscoverScreen(),
+        );
       case 1:
         return ExploreScreen(isTabActive: _currentIndex == 1);
       case 2:

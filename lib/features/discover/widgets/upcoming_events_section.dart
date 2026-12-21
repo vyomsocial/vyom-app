@@ -31,15 +31,15 @@ class UpcomingEventsSection extends StatelessWidget {
     final textColor = tokens.textPrimary;
     final mutedColor = tokens.textSecondary;
     final cardColor = tokens.surface;
-    final cardWidth = (MediaQuery.sizeOf(context).width * 0.78)
-        .clamp(278.0, 330.0)
+    final cardWidth = (MediaQuery.sizeOf(context).width * 0.70)
+        .clamp(256.0, 292.0)
         .toDouble();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               Container(
@@ -91,13 +91,13 @@ class UpcomingEventsSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         if (isLoading)
           SizedBox(
-            height: 292,
+            height: 258,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: 2,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (_, _) => Container(
@@ -112,10 +112,10 @@ class UpcomingEventsSection extends StatelessWidget {
           )
         else if (events.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
                 color: cardColor,
                 borderRadius: BorderRadius.circular(20),
@@ -137,11 +137,11 @@ class UpcomingEventsSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 292,
+            height: 258,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: events.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, index) => _EventCard(
@@ -205,7 +205,7 @@ class _EventCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: 126,
+                height: 112,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -278,7 +278,7 @@ class _EventCard extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

@@ -5,19 +5,78 @@ export interface R2MediaConfig {
   accessKeyId: string;
   secretAccessKey: string;
   bucketName: string;
+  privateBucketName: string | null;
 }
+
+const PRIVATE_MEDIA_PURPOSES = new Set([
+  "profile_avatar",
+  "profile_gallery",
+  "profile_cover",
+  "community_post",
+  "reel",
+  "story",
+  "chat_attachment",
+  "voice_intro",
+  "verification",
+]);
 
 export function readR2MediaConfig(
   env: (name: string) => string | undefined,
 ): R2MediaConfig | null {
-  const accountId = env("R2_ACCOUNT_ID");
-  const accessKeyId = env("R2_ACCESS_KEY_ID");
-  const secretAccessKey = env("R2_SECRET_ACCESS_KEY");
-  const bucketName = env("R2_BUCKET_NAME");
+  const accountId = env("R2_ACCOUNT_ID")?.trim();
+  const accessKeyId = env("R2_ACCESS_KEY_ID")?.trim();
+  const secretAccessKey = env("R2_SECRET_ACCESS_KEY")?.trim();
+  const bucketName = env("R2_BUCKET_NAME")?.trim();
+  const rawPrivateBucket = env("R2_PRIVATE_BUCKET_NAME")?.trim();
+  const privateBucketName = rawPrivateBucket && rawPrivateBucket.length > 0
+    ? rawPrivateBucket
+    : null;
   if (!accountId || !accessKeyId || !secretAccessKey || !bucketName) {
     return null;
   }
-  return { accountId, accessKeyId, secretAccessKey, bucketName };
+  return { accountId, accessKeyId, secretAccessKey, bucketName, privateBucketName };
+}
+
+export function getAllowedR2Buckets(config: R2MediaConfig): ReadonlySet<string> {
+  const allowed = new Set<string>([config.bucketName]);
+  if (config.privateBucketName) {
+    allowed.add(config.privateBucketName);
+  }
+  return allowed;
+}
+
+export function isAllowedR2Bucket(
+  config: R2MediaConfig,
+  bucketName: string,
+): boolean {
+  return getAllowedR2Buckets(config).has(bucketName.trim());
+}
+
+export function resolveTargetBucketForPurpose(
+  config: R2MediaConfig,
+  purpose: string,
+): string {
+  if (PRIVATE_MEDIA_PURPOSES.has(purpose)) {
+    if (!config.privateBucketName) {
+      throw new Error("private_bucket_not_configured");
+    }
+    return config.privateBucketName;
+  }
+  throw new Error("unsupported_media_purpose");
+}
+
+export function r2ConfigForBucket(
+  config: R2MediaConfig,
+  bucketName?: string | null,
+): R2MediaConfig {
+  const resolved = bucketName?.trim();
+  if (!resolved || resolved === config.bucketName) {
+    return config;
+  }
+  if (!isAllowedR2Bucket(config, resolved)) {
+    throw new Error("invalid_bucket_name");
+  }
+  return { ...config, bucketName: resolved };
 }
 
 function createAwsClient(config: R2MediaConfig): AwsClient {

@@ -4,7 +4,10 @@ import {
   createPresignedR2Url,
   deleteR2Object,
   inspectR2Object,
+  isAllowedR2Bucket,
+  r2ConfigForBucket,
   readR2MediaConfig,
+  resolveTargetBucketForPurpose,
 } from "../_shared/r2_media_storage.ts";
 
 type MediaPurpose =
@@ -149,6 +152,9 @@ function isUuid(value: string): boolean {
 
 const safeErrorMessages = new Set([
   "unsupported_content_type",
+  "unsupported_media_purpose",
+  "private_bucket_not_configured",
+  "invalid_bucket_name",
   "invalid_json_body",
   "media_asset_lookup_failed",
   "media_asset_delete_state_failed",
@@ -240,7 +246,7 @@ serve(async (request) => {
       for (;;) {
         const { data: assets, error } = await adminClient
           .from("media_assets")
-          .select("id,object_key")
+          .select("id,object_key,bucket_name")
           .eq("owner_id", userId)
           .neq("status", "deleted")
           .range(0, 99);
@@ -248,7 +254,10 @@ serve(async (request) => {
         if (!assets?.length) break;
 
         for (const asset of assets) {
-          await deleteR2Object(r2Config, asset.object_key);
+          await deleteR2Object(
+            r2ConfigForBucket(r2Config, asset.bucket_name),
+            asset.object_key,
+          );
         }
         const ids = assets.map((asset) => asset.id);
         const { error: updateError } = await adminClient
@@ -317,7 +326,7 @@ serve(async (request) => {
 
         let { data: asset, error: lookupError } = await adminClient
           .from("media_assets")
-          .select("id,owner_id,purpose,object_key,content_type,byte_size,status")
+          .select("id,owner_id,purpose,object_key,bucket_name,content_type,byte_size,status")
           .eq("owner_id", userId)
           .eq("idempotency_key", idempotencyKey)
           .maybeSingle();
@@ -328,6 +337,22 @@ serve(async (request) => {
           const extension = fileExtension(contentType);
           const objectKey =
             `users/${userId}/${typedPurpose}/${mediaId}.${extension}`;
+          let targetBucket: string;
+          try {
+            targetBucket = resolveTargetBucketForPurpose(r2Config, typedPurpose);
+          } catch (error) {
+            if (
+              error instanceof Error &&
+              error.message === "private_bucket_not_configured"
+            ) {
+              return jsonResponse(
+                503,
+                { error: "Private R2 media bucket is not configured" },
+                origin,
+              );
+            }
+            throw error;
+          }
           const { data: createdAsset, error: insertError } = await adminClient
             .from("media_assets")
             .insert({
@@ -335,13 +360,14 @@ serve(async (request) => {
               owner_id: userId,
               purpose: typedPurpose,
               object_key: objectKey,
+              bucket_name: targetBucket,
               content_type: contentType,
               byte_size: byteSize,
               idempotency_key: idempotencyKey,
               status: "pending",
             })
             .select(
-              "id,owner_id,purpose,object_key,content_type,byte_size,status",
+              "id,owner_id,purpose,object_key,bucket_name,content_type,byte_size,status",
             )
             .single();
           if (insertError) {
@@ -349,7 +375,7 @@ serve(async (request) => {
               const retry = await adminClient
                 .from("media_assets")
                 .select(
-                  "id,owner_id,purpose,object_key,content_type,byte_size,status",
+                  "id,owner_id,purpose,object_key,bucket_name,content_type,byte_size,status",
                 )
                 .eq("owner_id", userId)
                 .eq("idempotency_key", idempotencyKey)
@@ -376,10 +402,11 @@ serve(async (request) => {
           return jsonResponse(409, { error: "Upload retry does not match" }, origin);
         }
 
+        const assetR2Config = r2ConfigForBucket(r2Config, asset.bucket_name);
         const reference = mediaReference(userId, asset.id);
         if (asset.status === "ready") {
           const readyObject = await inspectR2Object(
-            r2Config,
+            assetR2Config,
             asset.object_key,
             contentType,
           );
@@ -405,7 +432,7 @@ serve(async (request) => {
         }
 
         const existingObject = await inspectR2Object(
-          r2Config,
+          assetR2Config,
           asset.object_key,
           contentType,
         );
@@ -428,7 +455,7 @@ serve(async (request) => {
           }, origin);
         }
 
-        const uploadUrl = await createPresignedR2Url(r2Config, {
+        const uploadUrl = await createPresignedR2Url(assetR2Config, {
           key: asset.object_key,
           method: "PUT",
           expiresInSeconds: 300,
@@ -449,7 +476,7 @@ serve(async (request) => {
         }
         const { data: asset, error: lookupError } = await adminClient
           .from("media_assets")
-          .select("id,owner_id,object_key,content_type,byte_size,status")
+          .select("id,owner_id,object_key,bucket_name,content_type,byte_size,status")
           .eq("id", mediaId)
           .eq("owner_id", userId)
           .maybeSingle();
@@ -457,8 +484,9 @@ serve(async (request) => {
         if (!asset || asset.status === "deleted") {
           return jsonResponse(404, { error: "Media upload not found" }, origin);
         }
+        const assetR2Config = r2ConfigForBucket(r2Config, asset.bucket_name);
         const object = await inspectR2Object(
-          r2Config,
+          assetR2Config,
           asset.object_key,
           asset.content_type,
         );
@@ -470,7 +498,7 @@ serve(async (request) => {
           object.contentType !== asset.content_type ||
           !object.signatureValid
         ) {
-          await deleteR2Object(r2Config, asset.object_key);
+          await deleteR2Object(assetR2Config, asset.object_key);
           const { error: updateError } = await adminClient
             .from("media_assets")
             .update({ status: "deleted", updated_at: new Date().toISOString() })
@@ -498,7 +526,7 @@ serve(async (request) => {
         }
         const { data: asset, error: lookupError } = await adminClient
           .from("media_assets")
-          .select("owner_id,purpose,object_key,status")
+          .select("owner_id,purpose,object_key,bucket_name,status")
           .eq("id", mediaId)
           .maybeSingle();
         if (lookupError) throw new Error("media_asset_lookup_failed");
@@ -518,11 +546,14 @@ serve(async (request) => {
         if (canRead !== true) {
           return jsonResponse(403, { error: "Media access denied" }, origin);
         }
-        const url = await createPresignedR2Url(r2Config, {
-          key: asset.object_key,
-          method: "GET",
-          expiresInSeconds: 60,
-        });
+        const url = await createPresignedR2Url(
+          r2ConfigForBucket(r2Config, asset.bucket_name),
+          {
+            key: asset.object_key,
+            method: "GET",
+            expiresInSeconds: 60,
+          },
+        );
         return jsonResponse(200, { url }, origin);
       }
 
@@ -558,7 +589,7 @@ serve(async (request) => {
         for (const queuedAsset of queuedAssets ?? []) {
           const { data: asset, error: assetError } = await adminClient
             .from("media_assets")
-            .select("id,owner_id,object_key,status")
+            .select("id,owner_id,object_key,bucket_name,status")
             .eq("id", queuedAsset.media_id)
             .eq("purpose", "chat_attachment")
             .maybeSingle();
@@ -579,7 +610,10 @@ serve(async (request) => {
             continue;
           }
           if (asset.status !== "deleted") {
-            await deleteR2Object(r2Config, asset.object_key);
+            await deleteR2Object(
+              r2ConfigForBucket(r2Config, asset.bucket_name),
+              asset.object_key,
+            );
             const { error: mediaUpdateError } = await adminClient
               .from("media_assets")
               .update({
@@ -619,14 +653,17 @@ serve(async (request) => {
         }
         const { data: asset, error: lookupError } = await adminClient
           .from("media_assets")
-          .select("id,object_key,status")
+          .select("id,object_key,bucket_name,status")
           .eq("id", mediaId)
           .eq("owner_id", userId)
           .maybeSingle();
         if (lookupError) throw new Error("media_asset_lookup_failed");
         if (!asset) return jsonResponse(200, { success: true }, origin);
         if (asset.status !== "deleted") {
-          await deleteR2Object(r2Config, asset.object_key);
+          await deleteR2Object(
+            r2ConfigForBucket(r2Config, asset.bucket_name),
+            asset.object_key,
+          );
           const { error: updateError } = await adminClient
             .from("media_assets")
             .update({ status: "deleted", updated_at: new Date().toISOString() })
@@ -649,23 +686,98 @@ serve(async (request) => {
             return jsonResponse(403, { error: "SUPER_ADMIN required" }, origin);
           }
           const keys = Array.isArray(body.objectKeys)
-            ? body.objectKeys.filter(
-                (k): k is string =>
-                  typeof k === "string" &&
-                  k.trim().length > 0 &&
-                  !k.includes("..") &&
-                  k.includes("/"),
-              )
+            ? [...new Set(
+              body.objectKeys
+                .filter(
+                  (k): k is string =>
+                    typeof k === "string" &&
+                    k.trim().length > 0 &&
+                    !k.includes("..") &&
+                    k.includes("/") &&
+                    !k.startsWith("/") &&
+                    !k.includes("\\"),
+                )
+                .map((k) => k.trim()),
+            )]
             : [];
           if (keys.length === 0) {
             return jsonResponse(400, { error: "objectKeys required" }, origin);
           }
-          let deletedCount = 0;
-          for (const key of keys) {
-            await deleteR2Object(r2Config, key);
-            deletedCount++;
+          const requestedBucket = typeof body.bucketName === "string"
+            ? body.bucketName.trim()
+            : null;
+          if (requestedBucket && !isAllowedR2Bucket(r2Config, requestedBucket)) {
+            return jsonResponse(400, { error: "Invalid bucket name" }, origin);
           }
-          return jsonResponse(200, { success: true, deletedCount }, origin);
+          let deletedCount = 0;
+          let registryUpdatedCount = 0;
+          for (const key of keys) {
+            const { data: matchingAssets, error: lookupError } = await adminClient
+              .from("media_assets")
+              .select("id,bucket_name")
+              .eq("object_key", key)
+              .neq("status", "deleted");
+            if (lookupError) throw new Error("media_asset_lookup_failed");
+            const targetBucket = requestedBucket ??
+              matchingAssets?.[0]?.bucket_name ??
+              r2Config.bucketName;
+            await deleteR2Object(r2ConfigForBucket(r2Config, targetBucket), key);
+            deletedCount++;
+            if (matchingAssets?.length) {
+              const ids = matchingAssets.map((asset) => asset.id);
+              const { error: updateError } = await adminClient
+                .from("media_assets")
+                .update({
+                  status: "deleted",
+                  updated_at: new Date().toISOString(),
+                })
+                .in("id", ids)
+                .eq("object_key", key);
+              if (updateError) {
+                throw new Error("media_asset_delete_state_failed");
+              }
+              registryUpdatedCount += ids.length;
+            }
+          }
+          return jsonResponse(
+            200,
+            { success: true, deletedCount, registryUpdatedCount },
+            origin,
+          );
+        }
+        if (body.action === "admin-sign-read") {
+          const { data: roleRow } = await adminClient
+            .from("admin_role_assignments")
+            .select("role")
+            .eq("user_id", userId)
+            .in("role", ["SUPER_ADMIN", "ADMIN"])
+            .limit(1)
+            .maybeSingle();
+          if (!roleRow) {
+            return jsonResponse(403, { error: "Admin access required" }, origin);
+          }
+          const mediaId = requiredString(body, "mediaId");
+          if (!isUuid(mediaId)) {
+            return jsonResponse(400, { error: "Invalid media id" }, origin);
+          }
+          const { data: asset, error: lookupError } = await adminClient
+            .from("media_assets")
+            .select("object_key,bucket_name,status")
+            .eq("id", mediaId)
+            .maybeSingle();
+          if (lookupError) throw new Error("media_asset_lookup_failed");
+          if (!asset || asset.status !== "ready") {
+            return jsonResponse(404, { error: "Media not found" }, origin);
+          }
+          const url = await createPresignedR2Url(
+            r2ConfigForBucket(r2Config, asset.bucket_name),
+            {
+              key: asset.object_key,
+              method: "GET",
+              expiresInSeconds: 60,
+            },
+          );
+          return jsonResponse(200, { url }, origin);
         }
         return jsonResponse(400, { error: "Unsupported media action" }, origin);
     }

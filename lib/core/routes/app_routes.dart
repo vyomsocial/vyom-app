@@ -32,6 +32,8 @@ import '../../features/discover/screens/ai_recommended_matches_screen.dart';
 import '../../features/discover/screens/blind_match_screen.dart';
 import '../../features/discover/screens/secret_crush_screen.dart';
 import '../../features/discover/screens/travel_mode_screen.dart';
+import '../../features/swipe/screens/vyom_swipe_matches_screen.dart';
+import '../../features/swipe/screens/vyom_swipe_screen.dart';
 import '../../features/elite/screens/experiences_hub_screen.dart';
 import '../../features/experiences/screens/advanced_match_insights_screen.dart';
 import '../../features/experiences/screens/concierge_screen.dart';
@@ -96,6 +98,10 @@ abstract class AppRoutes {
   @visibleForTesting
   static bool? testAdultEligibilityOverride;
 
+  @visibleForTesting
+  static bool requiresAdultOnlyRoute(String? name) =>
+      _adultOnlyDatingRoutes.contains(name);
+
   static const Set<String> _publicRoutes = {
     RouteNames.initial,
     RouteNames.splash,
@@ -109,10 +115,32 @@ abstract class AppRoutes {
   // These routes are needed to establish eligibility or reach safety/help
   // information. Every dating/social feature route is gated below.
   static const Set<String> _adultOnlyDatingRoutes = {
+    RouteNames.discover,
+    RouteNames.subscriptions,
+    RouteNames.subscriptionTiers,
+    RouteNames.chemistryQuiz,
+    RouteNames.synastryHeatmap,
+    RouteNames.callHistory,
+    RouteNames.voiceCall,
+    RouteNames.videoCall,
+    RouteNames.discreetExit,
     RouteNames.voicePersonality,
+    RouteNames.vipEvents,
+    RouteNames.dateConfirmation,
+    RouteNames.dateVault,
+    RouteNames.dateDebrief,
+    RouteNames.liveDateMode,
+    RouteNames.postDateDebrief,
+    RouteNames.aiRecommended,
+    RouteNames.matchComparison,
+    RouteNames.soulmatchPreferences,
     RouteNames.blindMatch,
     RouteNames.secretCrush,
+    RouteNames.travelMode,
+    RouteNames.travelWishlist,
     RouteNames.speedDating,
+    RouteNames.vyomSwipe,
+    RouteNames.vyomSwipeMatches,
     RouteNames.doubleDate,
     RouteNames.datePlanner,
     RouteNames.slowDating,
@@ -122,6 +150,12 @@ abstract class AppRoutes {
     RouteNames.questionBeforeLike,
     RouteNames.virtualDateHome,
     RouteNames.sharedDreams,
+    RouteNames.dateJournal,
+    RouteNames.loveLanguages,
+    RouteNames.concierge,
+    RouteNames.experiencesHub,
+    RouteNames.advancedMatchInsights,
+    RouteNames.privateDiscoveryMode,
   };
 
   static const Set<String> _adultGateExemptRoutes = {
@@ -522,6 +556,12 @@ abstract class AppRoutes {
       case RouteNames.speedDating:
         return _buildRoute(const SpeedDatingScreen(), settings);
 
+      case RouteNames.vyomSwipe:
+        return _buildRoute(const VyomSwipeScreen(), settings);
+
+      case RouteNames.vyomSwipeMatches:
+        return _buildRoute(const VyomSwipeMatchesScreen(), settings);
+
       case RouteNames.mysteryMatch:
         return _buildRoute(const MysteryMatchScreen(), settings);
 
@@ -610,7 +650,7 @@ abstract class AppRoutes {
         testAuthOverride ?? AuthService.instance.isAuthenticated;
     final requiresAdultEligibility =
         isAuthenticated && !_adultGateExemptRoutes.contains(settings.name);
-    final requiresAdultOnly = _adultOnlyDatingRoutes.contains(settings.name);
+    final requiresAdultOnly = requiresAdultOnlyRoute(settings.name);
     return MaterialPageRoute(
       builder: (_) => requiresAdultEligibility
           ? AdultOnlyRouteGate(

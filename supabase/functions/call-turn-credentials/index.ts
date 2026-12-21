@@ -358,7 +358,7 @@ serve(async (req) => {
     }
 
     const rateServiceClient = createServiceClient();
-    const { data: rateAllowed } = await rateServiceClient.rpc(
+    const { data: rateAllowed, error: rateLimitError } = await rateServiceClient.rpc(
       "vyom_check_edge_rate_limit_v1",
       {
         p_user_id: data.user.id,
@@ -367,12 +367,19 @@ serve(async (req) => {
         p_max_requests: 20,
       },
     );
+    if (rateLimitError) {
+      console.error("Could not check TURN credential rate limit:", rateLimitError.code);
+      throw new HttpError(503, "Call credentials are temporarily unavailable.");
+    }
     if (rateAllowed === false) {
       return jsonResponse(
         429,
         { error: "Too many TURN credential requests. Please retry shortly." },
         { "Retry-After": "60" },
       );
+    }
+    if (rateAllowed !== true) {
+      throw new HttpError(503, "Call credentials are temporarily unavailable.");
     }
 
     const contentLength = Number(req.headers.get("content-length") ?? "0");

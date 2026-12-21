@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start -p 3001"
+    "start": "next start -p 3001",
+    "test": "node --test src/lib/adminMutation.test.mjs src/lib/r2AdminMedia.test.mjs src/lib/adminModulesHelpers.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

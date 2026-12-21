@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/adult_eligibility.dart';
 import '../data/onboarding_data.dart';
 import '../widgets/onboarding_scaffold.dart';
 
@@ -178,6 +179,11 @@ class _Step08RelationshipPrefsScreenState
   }
 
   void _handleContinue() {
+    if (AdultEligibility.isTeen(widget.data?.dateOfBirth)) {
+      widget.data?.setStepData(8, {'relationshipIntention': null});
+      widget.onNext?.call();
+      return;
+    }
     widget.data?.setStepData(8, {
       'relationshipIntention': _relationshipIntention,
       'preferredAgeMin': _preferredAgeRange.start.round(),
@@ -265,325 +271,336 @@ class _Step08RelationshipPrefsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isTeen = AdultEligibility.isTeen(widget.data?.dateOfBirth);
     return OnboardingScaffold(
       stepNumber: 8,
-      title: 'Relationship Preferences',
-      subtitle: 'Clarify what you are seeking. Sensitive details are kept strictly private by default.',
+      title: isTeen ? 'Social Preferences' : 'Relationship Preferences',
+      subtitle: isTeen ? 'Dating preferences are unavailable in Teen Mode.' : 'Clarify what you are seeking. Sensitive details are kept strictly private by default.',
       onNext: _handleContinue,
       onBack: widget.onBack,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Privacy Note Banner
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.outlineVariant.withValues(alpha: 0.5),
+      child: isTeen
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'Teen Mode includes social features only. Continue to choose approved social discovery options.',
               ),
-            ),
-            child: Row(
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.lock_outline_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Private by Default: Your age preferences, distance filters, and deal-breakers are never shown on your public profile.',
-                    style: AppTextStyles.bodySm(
-                      color: AppColors.onSurfaceVariant,
+                // Privacy Note Banner
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Private by Default: Your age preferences, distance filters, and deal-breakers are never shown on your public profile.',
+                          style: AppTextStyles.bodySm(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 24),
+
+                Text(
+                  'Relationship Intention',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 12),
+                ..._intentions.map(_buildIntentionCard),
+
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Preferred Age Range',
+                      style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                    ),
+                    Text(
+                      '${_preferredAgeRange.start.round()} – ${_preferredAgeRange.end.round()} yrs',
+                      style: AppTextStyles.titleSm(color: AppColors.primary),
+                    ),
+                  ],
+                ),
+                RangeSlider(
+                  values: _preferredAgeRange,
+                  min: 18,
+                  max: 65,
+                  divisions: 47,
+                  activeColor: AppColors.primary,
+                  inactiveColor: AppColors.surfaceDim,
+                  onChanged: (vals) =>
+                      setState(() => _preferredAgeRange = vals),
+                ),
+
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Maximum Distance',
+                      style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                    ),
+                    Text(
+                      '${_preferredDistanceKm.round()} km',
+                      style: AppTextStyles.titleSm(color: AppColors.primary),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: _preferredDistanceKm,
+                  min: 5,
+                  max: 200,
+                  divisions: 39,
+                  activeColor: AppColors.primary,
+                  inactiveColor: AppColors.surfaceDim,
+                  onChanged: (v) => setState(() => _preferredDistanceKm = v),
+                ),
+
+                const SizedBox(height: 16),
+                Text(
+                  'Interested in Meeting',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: _genders.map((g) {
+                    final isSel = _preferredGenders.contains(g);
+                    return FilterChip(
+                      label: Text(g),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryFixed,
+                      checkmarkColor: AppColors.primary,
+                      onSelected: (s) {
+                        setState(() {
+                          if (s) {
+                            _preferredGenders.add(g);
+                          } else {
+                            _preferredGenders.remove(g);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Preferred Relationship Pace',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _paces.map((p) {
+                    final isSel = _relationshipPace == p;
+                    return ChoiceChip(
+                      label: Text(p),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryContainer,
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.onSurface,
+                      ),
+                      onSelected: (s) =>
+                          setState(() => _relationshipPace = s ? p : null),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Communication Preference',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _communicationPreferences.map((c) {
+                    final isSel = _communicationPreference == c;
+                    return ChoiceChip(
+                      label: Text(c),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryContainer,
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.onSurface,
+                      ),
+                      onSelected: (s) => setState(
+                        () => _communicationPreference = s ? c : null,
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Ideal First Date Setting',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _firstDates.map((f) {
+                    final isSel = _idealFirstDate == f;
+                    return ChoiceChip(
+                      label: Text(f),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryContainer,
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.onSurface,
+                      ),
+                      onSelected: (s) =>
+                          setState(() => _idealFirstDate = s ? f : null),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Non-Negotiable Core Values (Max 3)',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _coreValues.map((v) {
+                    final isSel = _relationshipValues.contains(v);
+                    return FilterChip(
+                      label: Text(v),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryFixed,
+                      checkmarkColor: AppColors.primary,
+                      onSelected: (s) {
+                        setState(() {
+                          if (s) {
+                            if (_relationshipValues.length < 3) {
+                              _relationshipValues.add(v);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'You can choose up to 3 core relationship values',
+                                  ),
+                                ),
+                              );
+                            }
+                          } else {
+                            _relationshipValues.remove(v);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Qualities Admired in a Partner (Max 4)',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _qualities.map((q) {
+                    final isSel = _partnerQualities.contains(q);
+                    return FilterChip(
+                      label: Text(q),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryFixed,
+                      checkmarkColor: AppColors.primary,
+                      onSelected: (s) {
+                        setState(() {
+                          if (s) {
+                            if (_partnerQualities.length < 4) {
+                              _partnerQualities.add(q);
+                            }
+                          } else {
+                            _partnerQualities.remove(q);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Potential Deal-Breakers (Optional)',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _dealBreakersList.map((db) {
+                    final isSel = _dealBreakers.contains(db);
+                    return FilterChip(
+                      label: Text(db),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryFixed,
+                      checkmarkColor: AppColors.primary,
+                      onSelected: (s) {
+                        setState(() {
+                          if (s) {
+                            _dealBreakers.add(db);
+                          } else {
+                            _dealBreakers.remove(db);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Future Family & Life Goals',
+                  style: AppTextStyles.titleSm(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _futureGoalsList.map((fg) {
+                    final isSel = _futureGoals == fg;
+                    return ChoiceChip(
+                      label: Text(fg),
+                      selected: isSel,
+                      selectedColor: AppColors.primaryContainer,
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : AppColors.onSurface,
+                      ),
+                      onSelected: (s) =>
+                          setState(() => _futureGoals = s ? fg : null),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-
-          Text(
-            'Relationship Intention',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 12),
-          ..._intentions.map(_buildIntentionCard),
-
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Preferred Age Range',
-                style: AppTextStyles.titleSm(color: AppColors.onSurface),
-              ),
-              Text(
-                '${_preferredAgeRange.start.round()} – ${_preferredAgeRange.end.round()} yrs',
-                style: AppTextStyles.titleSm(color: AppColors.primary),
-              ),
-            ],
-          ),
-          RangeSlider(
-            values: _preferredAgeRange,
-            min: 18,
-            max: 65,
-            divisions: 47,
-            activeColor: AppColors.primary,
-            inactiveColor: AppColors.surfaceDim,
-            onChanged: (vals) => setState(() => _preferredAgeRange = vals),
-          ),
-
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Maximum Distance',
-                style: AppTextStyles.titleSm(color: AppColors.onSurface),
-              ),
-              Text(
-                '${_preferredDistanceKm.round()} km',
-                style: AppTextStyles.titleSm(color: AppColors.primary),
-              ),
-            ],
-          ),
-          Slider(
-            value: _preferredDistanceKm,
-            min: 5,
-            max: 200,
-            divisions: 39,
-            activeColor: AppColors.primary,
-            inactiveColor: AppColors.surfaceDim,
-            onChanged: (v) => setState(() => _preferredDistanceKm = v),
-          ),
-
-          const SizedBox(height: 16),
-          Text(
-            'Interested in Meeting',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: _genders.map((g) {
-              final isSel = _preferredGenders.contains(g);
-              return FilterChip(
-                label: Text(g),
-                selected: isSel,
-                selectedColor: AppColors.primaryFixed,
-                checkmarkColor: AppColors.primary,
-                onSelected: (s) {
-                  setState(() {
-                    if (s) {
-                      _preferredGenders.add(g);
-                    } else {
-                      _preferredGenders.remove(g);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Preferred Relationship Pace',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _paces.map((p) {
-              final isSel = _relationshipPace == p;
-              return ChoiceChip(
-                label: Text(p),
-                selected: isSel,
-                selectedColor: AppColors.primaryContainer,
-                labelStyle: TextStyle(
-                  color: isSel ? Colors.white : AppColors.onSurface,
-                ),
-                onSelected: (s) =>
-                    setState(() => _relationshipPace = s ? p : null),
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Communication Preference',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _communicationPreferences.map((c) {
-              final isSel = _communicationPreference == c;
-              return ChoiceChip(
-                label: Text(c),
-                selected: isSel,
-                selectedColor: AppColors.primaryContainer,
-                labelStyle: TextStyle(
-                  color: isSel ? Colors.white : AppColors.onSurface,
-                ),
-                onSelected: (s) =>
-                    setState(() => _communicationPreference = s ? c : null),
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Ideal First Date Setting',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _firstDates.map((f) {
-              final isSel = _idealFirstDate == f;
-              return ChoiceChip(
-                label: Text(f),
-                selected: isSel,
-                selectedColor: AppColors.primaryContainer,
-                labelStyle: TextStyle(
-                  color: isSel ? Colors.white : AppColors.onSurface,
-                ),
-                onSelected: (s) =>
-                    setState(() => _idealFirstDate = s ? f : null),
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Non-Negotiable Core Values (Max 3)',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _coreValues.map((v) {
-              final isSel = _relationshipValues.contains(v);
-              return FilterChip(
-                label: Text(v),
-                selected: isSel,
-                selectedColor: AppColors.primaryFixed,
-                checkmarkColor: AppColors.primary,
-                onSelected: (s) {
-                  setState(() {
-                    if (s) {
-                      if (_relationshipValues.length < 3) {
-                        _relationshipValues.add(v);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'You can choose up to 3 core relationship values',
-                            ),
-                          ),
-                        );
-                      }
-                    } else {
-                      _relationshipValues.remove(v);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Qualities Admired in a Partner (Max 4)',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _qualities.map((q) {
-              final isSel = _partnerQualities.contains(q);
-              return FilterChip(
-                label: Text(q),
-                selected: isSel,
-                selectedColor: AppColors.primaryFixed,
-                checkmarkColor: AppColors.primary,
-                onSelected: (s) {
-                  setState(() {
-                    if (s) {
-                      if (_partnerQualities.length < 4) {
-                        _partnerQualities.add(q);
-                      }
-                    } else {
-                      _partnerQualities.remove(q);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Potential Deal-Breakers (Optional)',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _dealBreakersList.map((db) {
-              final isSel = _dealBreakers.contains(db);
-              return FilterChip(
-                label: Text(db),
-                selected: isSel,
-                selectedColor: AppColors.primaryFixed,
-                checkmarkColor: AppColors.primary,
-                onSelected: (s) {
-                  setState(() {
-                    if (s) {
-                      _dealBreakers.add(db);
-                    } else {
-                      _dealBreakers.remove(db);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 20),
-          Text(
-            'Future Family & Life Goals',
-            style: AppTextStyles.titleSm(color: AppColors.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _futureGoalsList.map((fg) {
-              final isSel = _futureGoals == fg;
-              return ChoiceChip(
-                label: Text(fg),
-                selected: isSel,
-                selectedColor: AppColors.primaryContainer,
-                labelStyle: TextStyle(
-                  color: isSel ? Colors.white : AppColors.onSurface,
-                ),
-                onSelected: (s) => setState(() => _futureGoals = s ? fg : null),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
     );
   }
 }

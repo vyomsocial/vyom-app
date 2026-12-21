@@ -11,6 +11,8 @@ import '../../../core/widgets/brand/vyom_verification_badge.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
 import '../../../models/chat_model.dart';
 import '../../../models/profile_model.dart';
+import '../../swipe/models/swipe_profile.dart';
+import '../../swipe/screens/swipe_match_celebration_screen.dart';
 
 /// People & Recommended Matches Screen ("People" quick icon & "See All" on Discover)
 /// Displays live Supabase member profiles and incoming Connect Requests.
@@ -34,6 +36,7 @@ class _AiRecommendedMatchesScreenState
   List<ProfileModel> _profiles = [];
   List<ProfileModel> _incomingRequests = [];
   final Set<String> _likedIds = {};
+  final Set<String> _pendingLikeIds = {};
   final Set<String> _connectedIds = {};
   final Set<String> _requestedIds = {};
   final Set<String> _rejectedIds = {};
@@ -158,7 +161,7 @@ class _AiRecommendedMatchesScreenState
         );
         break;
       case 4: // Verified
-        list = active.where((p) => p.isVerified || p.hasGoldBadge);
+        list = active.where((p) => p.hasVerifiedBadge);
         break;
       default:
         list = active;
@@ -229,31 +232,63 @@ class _AiRecommendedMatchesScreenState
 
   Future<void> _toggleLike(ProfileModel p) async {
     if (!DatabaseService.instance.isFollowableUserId(p.id)) return;
+    if (_pendingLikeIds.contains(p.id)) return;
     final alreadyLiked = _likedIds.contains(p.id);
-    setState(() {
-      if (alreadyLiked) {
-        _likedIds.remove(p.id);
-      } else {
-        _likedIds.add(p.id);
-      }
-    });
-    if (!alreadyLiked) {
-      await DatabaseService.instance.recordSwipe(
-        targetId: p.id,
-        action: 'like',
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Liked ${p.name} ❤️'),
-            backgroundColor: AppColors.primaryRose,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
+    if (alreadyLiked) {
+      setState(() => _likedIds.remove(p.id));
+      return;
     }
+    setState(() {
+      _pendingLikeIds.add(p.id);
+      _likedIds.add(p.id);
+    });
+    final result = await DatabaseService.instance.recordSwipe(
+      targetId: p.id,
+      action: 'like',
+    );
+    if (!mounted) return;
+    setState(() => _pendingLikeIds.remove(p.id));
+    if (!result.success) {
+      setState(() => _likedIds.remove(p.id));
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.errorMessage ?? 'Could not send like. Please try again.',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    if (result.matched && result.conversationId != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SwipeMatchCelebrationScreen(
+            profile: SwipeProfile(
+              id: p.id,
+              name: p.name,
+              photoUrl: p.imageUrl.trim().isEmpty ? null : p.imageUrl,
+              age: p.age > 0 ? p.age : null,
+              city: p.location.trim().isEmpty ? null : p.location,
+              interests: p.tags,
+            ),
+            conversationId: result.conversationId,
+          ),
+        ),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Liked ${p.name} ❤️'),
+        backgroundColor: AppColors.primaryRose,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> _sendConnectRequest(ProfileModel p) async {

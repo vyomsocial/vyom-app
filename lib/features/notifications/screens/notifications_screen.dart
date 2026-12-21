@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/routes/route_names.dart';
 import '../../../core/services/database_service.dart';
@@ -6,9 +9,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/images/vyom_network_image.dart';
+import '../../help/screens/support_helpdesk_screen.dart';
+import '../../help/services/support_ticket_service.dart';
 import '../../../models/chat_model.dart';
 import '../../../models/profile_model.dart';
+import '../../community/screens/circle_detail_screen.dart';
 import '../../community/screens/post_detail_screen.dart';
+import '../models/notification_payload.dart';
 
 /// Notifications & Connect Requests Hub Screen (edge-to-edge unboxed layout)
 class NotificationsScreen extends StatefulWidget {
@@ -22,6 +29,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   int _selectedFilter = 0; // 0: All, 1: Likes & Requests, 2: Messages, 3: Posts
   bool _isLoading = true;
   bool _isOpeningTarget = false;
+  RealtimeChannel? _notificationChannel;
+  String? _loadError;
   final List<Map<String, dynamic>> _notifications = [];
   List<ProfileModel> _incomingRequests = [];
 
@@ -29,10 +38,48 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _loadLiveNotifications();
+    _subscribeToNotifications();
+  }
+
+  void _subscribeToNotifications() {
+    final userId = DatabaseService.instance.currentUserId;
+    if (userId == null || userId.isEmpty) return;
+    try {
+      _notificationChannel = Supabase.instance.client
+          .channel('vyom_notifications_$userId')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'user_notifications',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) {
+              if (mounted) unawaited(_loadLiveNotifications());
+            },
+          )
+          .subscribe();
+    } catch (error) {
+      debugPrint(
+        'Notification realtime subscription failed (${error.runtimeType}).',
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_notificationChannel?.unsubscribe());
+    super.dispose();
   }
 
   Future<void> _loadLiveNotifications() async {
-    if (mounted) setState(() => _isLoading = true);
+    if (mounted)
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
     try {
       final results = await Future.wait([
         DatabaseService.instance.fetchNotifications(),
@@ -43,56 +90,46 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
       if (!mounted) return;
       final mapped = rows.map((r) {
-        final baseType =
-            (r['base_type']?.toString() ?? r['type']?.toString() ?? 'general')
-                .toLowerCase();
+        final notification = NotificationPayload.fromRow(r);
+        final baseType = notification.eventType;
+        final destination = notification.destination;
         final actorName = r['actor_name']?.toString().trim() ?? '';
         final actorAvatar = r['actor_avatar']?.toString().trim() ?? '';
-        final actorId = r['actor_id']?.toString().trim() ?? '';
-        final targetId = r['target_id']?.toString().trim() ?? '';
+        final actorId = notification.actorId ?? '';
+        final targetId = notification.entityId ?? '';
 
         IconData icon = Icons.notifications_rounded;
         Color badgeColor = context.vyomColors.primary;
-        String fallbackRoute = RouteNames.discover;
 
         if (baseType.contains('message') || baseType.contains('chat')) {
           icon = Icons.chat_bubble_rounded;
           badgeColor = context.vyomColors.info;
-          fallbackRoute = RouteNames.chats;
         } else if (baseType.contains('post_like')) {
           icon = Icons.favorite_rounded;
           badgeColor = context.vyomColors.error;
-          fallbackRoute = RouteNames.community;
         } else if (baseType.contains('post_comment') ||
             baseType.contains('comment')) {
           icon = Icons.mode_comment_rounded;
           badgeColor = context.vyomColors.secondaryAccent;
-          fallbackRoute = RouteNames.community;
         } else if (baseType.contains('profile_like') ||
             baseType.contains('like')) {
           icon = Icons.favorite_rounded;
           badgeColor = context.vyomColors.error;
-          fallbackRoute = RouteNames.aiRecommended;
         } else if (baseType.contains('connect') || baseType.contains('match')) {
           icon = Icons.person_add_alt_1_rounded;
           badgeColor = context.vyomColors.primary;
-          fallbackRoute = RouteNames.aiRecommended;
         } else if (baseType.contains('follow')) {
           icon = Icons.person_add_rounded;
           badgeColor = context.vyomColors.success;
-          fallbackRoute = RouteNames.discover;
         } else if (baseType.contains('date')) {
           icon = Icons.wine_bar_rounded;
           badgeColor = context.vyomColors.warning;
-          fallbackRoute = RouteNames.virtualDateHome;
         } else if (baseType.contains('safety') || baseType.contains('verify')) {
           icon = Icons.verified_user_rounded;
           badgeColor = context.vyomColors.success;
-          fallbackRoute = RouteNames.trustCenter;
         } else if (baseType.contains('community')) {
           icon = Icons.groups_rounded;
           badgeColor = context.vyomColors.primary;
-          fallbackRoute = RouteNames.community;
         }
 
         final rawTitle = r['title']?.toString().trim() ?? 'VYOM Notification';
@@ -101,6 +138,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return <String, dynamic>{
           'id': r['id']?.toString() ?? '',
           'baseType': baseType,
+          'destination': destination,
           'targetId': targetId,
           'actorId': actorId,
           'actorName': actorName,
@@ -109,7 +147,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           'body': rawBody,
           'time': _formatRelativeTime(r['created_at']?.toString()),
           'isRead': r['is_read'] == true || r['read_at'] != null,
-          'fallbackRoute': fallbackRoute,
+          'fallbackRoute': notification.fallbackRoute,
           'icon': icon,
           'badgeColor': badgeColor,
         };
@@ -122,15 +160,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _incomingRequests = requests;
         _isLoading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+    } catch (error) {
+      debugPrint('Could not load notifications: $error');
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+          _loadError = 'Could not load notifications. Please retry.';
+        });
     }
   }
 
   Future<void> _openNotificationTarget(Map<String, dynamic> item) async {
     final id = item['id']?.toString() ?? '';
     if (id.isNotEmpty) {
-      DatabaseService.instance.markNotificationRead(id);
+      try {
+        await DatabaseService.instance.markNotificationRead(id);
+      } catch (error) {
+        debugPrint('Could not mark notification read: $error');
+      }
     }
     setState(() => item['isRead'] = true);
 
@@ -141,59 +188,120 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       final baseType = item['baseType']?.toString() ?? '';
       final targetId = item['targetId']?.toString() ?? '';
       final actorId = item['actorId']?.toString() ?? '';
+      final destination =
+          item['destination'] as NotificationDestination? ??
+          NotificationPayload.fromRow({'event_type': baseType}).destination;
       final fallbackRoute = item['fallbackRoute']?.toString();
 
-      // 1. Post like / comment -> open that exact post
-      if ((baseType.contains('post_like') ||
-              baseType.contains('post_comment') ||
-              baseType.contains('comment')) &&
-          targetId.isNotEmpty) {
-        if (!mounted) return;
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => PostDetailScreen(postId: targetId)),
-        );
-        return;
-      }
-
-      // 2. Message -> open that exact conversation
-      if ((baseType.contains('message') || baseType.contains('chat')) &&
-          targetId.isNotEmpty) {
-        final thread = await DatabaseService.instance
-            .fetchChatThreadByConversationId(
-              targetId,
-              partnerId: actorId.isNotEmpty ? actorId : null,
+      switch (destination) {
+        case NotificationDestination.post:
+          if (NotificationPayload.isValidUuid(targetId)) {
+            if (!mounted) return;
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PostDetailScreen(postId: targetId),
+              ),
             );
-        if (!mounted) return;
-        if (thread != null) {
-          await Navigator.pushNamed(
-            context,
-            RouteNames.chatConversation,
-            arguments: thread,
-          );
-          return;
-        }
-      }
-
-      // 3. Connect request / profile like / follow / match -> open user profile
-      if ((baseType.contains('connect') ||
-              baseType.contains('profile_like') ||
-              baseType.contains('follow') ||
-              baseType.contains('match') ||
-              baseType.contains('like')) &&
-          actorId.isNotEmpty) {
-        final profile = await DatabaseService.instance.fetchProfileById(
-          actorId,
-        );
-        if (!mounted) return;
-        if (profile != null) {
-          await Navigator.pushNamed(
-            context,
-            RouteNames.profileDetail,
-            arguments: profile,
-          );
-          return;
-        }
+            return;
+          }
+          break;
+        case NotificationDestination.chat:
+          if (NotificationPayload.isValidUuid(targetId)) {
+            final thread = await DatabaseService.instance
+                .fetchChatThreadByConversationId(
+                  targetId,
+                  partnerId: actorId.isNotEmpty ? actorId : null,
+                );
+            if (!mounted) return;
+            if (thread != null) {
+              await Navigator.pushNamed(
+                context,
+                RouteNames.chatConversation,
+                arguments: thread,
+              );
+              return;
+            }
+          }
+          break;
+        case NotificationDestination.profile:
+          if (NotificationPayload.isValidUuid(actorId)) {
+            final profile = await DatabaseService.instance.fetchProfileById(
+              actorId,
+            );
+            if (!mounted) return;
+            if (profile != null) {
+              await Navigator.pushNamed(
+                context,
+                RouteNames.profileDetail,
+                arguments: profile,
+              );
+              return;
+            }
+          }
+          break;
+        case NotificationDestination.community:
+          break;
+        case NotificationDestination.communityInvite:
+          if (NotificationPayload.isValidUuid(targetId)) {
+            final community = NotificationCommunityDetails.fromRow(
+              requestedId: targetId,
+              row: await DatabaseService.instance.fetchCommunityById(targetId),
+            );
+            if (!mounted) return;
+            if (community != null) {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CircleDetailScreen(
+                    communityId: community.id,
+                    circleName: community.name,
+                    category: community.category,
+                    description: community.description,
+                  ),
+                ),
+              );
+              return;
+            }
+          }
+          break;
+        case NotificationDestination.supportTicket:
+          if (NotificationPayload.isValidUuid(targetId)) {
+            try {
+              final ticket = await SupportTicketService.instance.loadMyTicket(
+                targetId,
+              );
+              if (!mounted) return;
+              if (ticket != null) {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        SupportTicketConversationScreen(ticket: ticket),
+                  ),
+                );
+                return;
+              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('This support ticket is no longer available.'),
+                ),
+              );
+            } catch (error) {
+              debugPrint('Could not open support notification: $error');
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Could not open this support ticket.'),
+                ),
+              );
+            }
+          }
+          break;
+        case NotificationDestination.virtualDate ||
+            NotificationDestination.trustCenter ||
+            NotificationDestination.discover:
+          break;
       }
 
       if (!mounted) return;
@@ -302,18 +410,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (_notifications.isNotEmpty)
             TextButton(
-              onPressed: () {
-                DatabaseService.instance.markAllNotificationsRead();
-                setState(() {
-                  for (var n in _notifications) {
-                    n['isRead'] = true;
-                  }
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All notifications marked as read'),
-                  ),
-                );
+              onPressed: () async {
+                try {
+                  await DatabaseService.instance.markAllNotificationsRead();
+                  if (!mounted) return;
+                  setState(() {
+                    for (var n in _notifications) {
+                      n['isRead'] = true;
+                    }
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('All notifications marked as read'),
+                    ),
+                  );
+                } catch (error) {
+                  debugPrint('Could not mark notifications read: $error');
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Could not update notifications. Try again.',
+                      ),
+                    ),
+                  );
+                }
               },
               child: Text(
                 'Mark all read',
@@ -336,6 +457,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 _buildFilterChip(2, 'Messages'),
                 _buildFilterChip(3, 'Posts'),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.primary,
+                    size: 18,
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Some social activity alerts may be delayed until secure server notification delivery is available. This does not affect incoming requests or support updates shown here.',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Divider(height: 1, color: borderCol),
@@ -368,6 +515,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (_isLoading) {
                   return const Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                if (_loadError != null) {
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: _loadLiveNotifications,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        const SizedBox(height: 64),
+                        Center(
+                          child: Text(
+                            _loadError!,
+                            style: AppTextStyles.titleSm(color: textCol),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton(
+                          onPressed: _loadLiveNotifications,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
                   );
                 }
 

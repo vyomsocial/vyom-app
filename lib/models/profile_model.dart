@@ -31,6 +31,7 @@ class ProfileModel {
   String get occupation => profession;
   List<String> get passions => tags;
   bool get hasGoldBadge => isOfficial || isPremium;
+  bool get hasVerifiedBadge => isVerified || isOfficial;
 
   const ProfileModel({
     required this.id,

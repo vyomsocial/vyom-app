@@ -16,16 +16,16 @@ VALUES
    '{}'::jsonb, '{}'::jsonb, now(), now())
 ON CONFLICT (id) DO NOTHING;
 
--- 1. Reject 17-year-old DOB via verify_my_adult_dob_v1 and mark restricted_minor.
+-- 1. The legacy RPC follows v2 rules and requires a guardian email for teens.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000801', true);
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000801","role":"authenticated"}', true);
 
 SELECT extensions.throws_ok(
   $$SELECT public.verify_my_adult_dob_v1((CURRENT_DATE - interval '17 years')::date)$$,
-  '42501',
+  '22023',
   NULL,
-  '17-year-old DOB is rejected by verify_my_adult_dob_v1'
+  '17-year-old DOB via the legacy RPC requires guardian details'
 );
 
 -- 2. Reject 13-year-old DOB.
@@ -33,7 +33,7 @@ SELECT extensions.throws_ok(
   $$SELECT public.verify_my_adult_dob_v1((CURRENT_DATE - interval '13 years')::date)$$,
   '42501',
   NULL,
-  '13-year-old DOB is rejected'
+  '13-year-old DOB via the legacy RPC is rejected'
 );
 
 -- 3. Reject future DOB.

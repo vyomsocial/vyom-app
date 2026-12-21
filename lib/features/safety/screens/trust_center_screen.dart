@@ -237,7 +237,7 @@ class _TrustCenterScreenState extends State<TrustCenterScreen> {
           const SizedBox(height: 20),
 
           Text(
-            '18+ & CHILD SAFETY STANDARDS',
+            'AGE-TIER & CHILD SAFETY STANDARDS',
             style: AppTextStyles.labelCaps(color: AppColors.primary),
           ),
           const SizedBox(height: 8),
@@ -254,7 +254,7 @@ class _TrustCenterScreenState extends State<TrustCenterScreen> {
                       color: ThemeController.accentColor(context),
                     ),
                     title: Text(
-                      '18+ Policy & Child Safety Standards',
+                      'Age-Tier Policy & Child Safety Standards',
                       style: AppTextStyles.bodySm(
                         color: ThemeController.textColor(context),
                       ).copyWith(fontWeight: FontWeight.w600),
@@ -306,10 +306,10 @@ class _TrustCenterScreenState extends State<TrustCenterScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('18+ & Child Safety Standards'),
+        title: const Text('Age-Tier & Child Safety Standards'),
         content: const SingleChildScrollView(
           child: Text(
-            '• VYOM is strictly an 18+ adult platform. Individuals under 18 are not permitted to register or use VYOM.\n\n'
+            '• VYOM is for users aged 12 and older. Ages 12–17 receive safeguarded social features only; dating, matchmaking, and dating calls are restricted to users aged 18 and older.\n\n'
             '• Zero Tolerance for CSAM/CSAE: Child sexual abuse material or child sexual exploitation and abuse is strictly prohibited. Any suspected account or content is immediately restricted, escalated for human moderation, and reported to relevant authorities as required by law.\n\n'
             '• Data Minimization & Privacy: Date of birth is stored privately for age eligibility enforcement and never displayed publicly.\n\n'
             '• Child Safety Contact: safety@vyom.app (or use Help & Support / Report Account in-app).',

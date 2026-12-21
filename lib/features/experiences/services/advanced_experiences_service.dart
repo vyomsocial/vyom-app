@@ -129,11 +129,17 @@ class AdvancedExperiencesService {
     final uid = currentUserId;
     if (uid == null) return;
     if (objectPath != null && objectPath.isNotEmpty) {
-      if (objectPath.startsWith('r2://') ||
-          objectPath.startsWith('vyom-private://')) {
-        await StorageMediaService.instance.removeObjectQuietly(
-          reference: objectPath,
-        );
+      if (objectPath.startsWith('r2://')) {
+        await StorageMediaService.instance.deleteObject(reference: objectPath);
+      } else if (objectPath.startsWith('vyom-private://')) {
+        final reference = Uri.tryParse(objectPath);
+        final path = reference?.pathSegments.join('/');
+        if (reference?.host != 'voice-intros' || path == null || path.isEmpty) {
+          throw const R2MediaException(
+            'The saved voice intro reference is invalid.',
+          );
+        }
+        await _client.storage.from('voice-intros').remove([path]);
       } else {
         await _client.storage.from('voice-intros').remove([objectPath]);
       }

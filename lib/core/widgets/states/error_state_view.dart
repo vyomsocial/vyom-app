@@ -21,7 +21,7 @@ class ErrorStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.vyomColors;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: AppDimensions.margin,
           vertical: 32,

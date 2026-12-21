@@ -20,6 +20,8 @@ import '../../../models/profile_media_item.dart';
 import '../../../models/profile_model.dart';
 import '../widgets/follow_list_sheet.dart';
 import '../widgets/vyom_username_pill.dart';
+import '../../swipe/models/swipe_profile.dart';
+import '../../swipe/screens/swipe_match_celebration_screen.dart';
 
 typedef FollowStatusLoader = Future<bool?> Function(String targetId);
 typedef ProfileAccessStatusLoader = Future<ProfileAccessStatus?> Function(
@@ -54,6 +56,7 @@ class ProfileDetailScreen extends StatefulWidget {
 
 class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   bool _isLiked = false;
+  bool _canUseDating = false;
   bool _isFollowing = false;
   bool _isConnected = false;
   bool _isPrivateLocked = false;
@@ -115,6 +118,12 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
       _galleryPhotos = [initialImg];
     }
     _loadUserContent();
+    _loadDatingEligibility();
+  }
+
+  Future<void> _loadDatingEligibility() async {
+    final canUseDating = await DatabaseService.instance.isAdultAccount();
+    if (mounted) setState(() => _canUseDating = canUseDating);
   }
 
   @override
@@ -957,17 +966,18 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                     child: Row(
                       children: [
                         VyomVerificationBadge(
-                          isVerified: true,
+                          isVerified: p.isVerified,
                           isOfficial: p.isOfficial,
                           isPremium: p.isPremium,
                           size: 17,
+                          showOfficialLabel: true,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             p.isOfficial
                                 ? 'Official VYOM Verified Account'
-                                : 'VYOM Premium Gold Member',
+                                : 'VYOM Premium Member',
                             style: const TextStyle(
                               color: VyomOfficialTheme.goldBright,
                               fontSize: 12,
@@ -1217,7 +1227,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                                   ),
                                 ),
                               ),
-                            if (!_isPrivateLocked) ...[
+                            if (!_isPrivateLocked && _canUseDating) ...[
                               const SizedBox(width: 6),
                               SizedBox(
                                 height: 38,
@@ -1255,13 +1265,58 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                                         ? AppColors.primary
                                         : ThemeController.accentColor(context),
                                   ),
-                                  onPressed: () {
-                                    setState(() => _isLiked = !_isLiked);
-                                    if (_isLiked) {
-                                      DatabaseService.instance.recordSwipe(
-                                        targetId: p.id,
-                                        action: 'like',
-                                      );
+                                  onPressed: () async {
+                                    if (_isLiked) return;
+                                    final result = await DatabaseService
+                                        .instance
+                                        .recordSwipe(
+                                          targetId: p.id,
+                                          action: 'like',
+                                        );
+                                    if (!mounted) return;
+                                    if (result.success) {
+                                      setState(() => _isLiked = true);
+                                      if (result.matched &&
+                                          result.conversationId != null) {
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) =>
+                                                SwipeMatchCelebrationScreen(
+                                                  profile: SwipeProfile(
+                                                    id: p.id,
+                                                    name: p.name,
+                                                    photoUrl:
+                                                        p.imageUrl
+                                                            .trim()
+                                                            .isEmpty
+                                                        ? null
+                                                        : p.imageUrl,
+                                                    age: p.age > 0
+                                                        ? p.age
+                                                        : null,
+                                                    city:
+                                                        p.location
+                                                            .trim()
+                                                            .isEmpty
+                                                        ? null
+                                                        : p.location,
+                                                    interests: p.tags,
+                                                  ),
+                                                  conversationId:
+                                                      result.conversationId,
+                                                ),
+                                          ),
+                                        );
+                                      }
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                result.errorMessage ?? 'Could not send this like. Please try again.',
+                                              ),
+                                            ),
+                                          );
                                     }
                                   },
                                 ),
@@ -2007,7 +2062,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   MapEntry('Archetype', clean(p.archetype)!),
                 if (clean(personality?.energyType) != null)
                   MapEntry('Energy', clean(personality?.energyType)!),
-                if (clean(relationship?.relationshipIntention) != null)
+                if (_canUseDating &&
+                    clean(relationship?.relationshipIntention) != null)
                   MapEntry(
                     'Looking for',
                     clean(relationship?.relationshipIntention)!,

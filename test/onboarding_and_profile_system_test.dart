@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vyom/core/utils/profile_completion.dart';
@@ -424,6 +426,23 @@ void main() {
         final complete = await repo.getCompleteProfile('agg_user');
         expect(complete.userProfile?.displayName, equals('Elena Vance'));
         expect(complete.interestProfile?.interests, contains('Art'));
+      },
+    );
+
+    test(
+      'SupabaseProfileRepository never writes date_of_birth_private directly',
+      () {
+        final repoSource = File(
+          'lib/repositories/supabase_profile_repository.dart',
+        ).readAsStringSync();
+        expect(
+          repoSource.contains("payload.remove('date_of_birth_private')"),
+          isTrue,
+        );
+        expect(
+          repoSource.contains("payload['date_of_birth_private'] ="),
+          isFalse,
+        );
       },
     );
   });

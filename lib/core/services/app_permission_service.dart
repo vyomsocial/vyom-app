@@ -156,6 +156,22 @@ class AppPermissionService {
     );
   }
 
+  /// Requests optional Bluetooth Connect permission on Android 12+ for call
+  /// headset routing. Denial falls back gracefully to phone speaker/earpiece.
+  Future<bool> requestOptionalBluetoothConnect() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      final status = await Permission.bluetoothConnect.status;
+      if (status.isGranted) return true;
+      if (status.isPermanentlyDenied) return false;
+      final requested = await Permission.bluetoothConnect.request();
+      return requested.isGranted;
+    } catch (e) {
+      debugPrint('Bluetooth permission request notice: $e');
+      return false;
+    }
+  }
+
   /// Ensures Gallery / Photos permission on platforms that require it.
   /// Android 13+ system photo picker works without broad storage permissions,
   /// so permanentlyDenied only blocks when the OS explicitly denies picker access.

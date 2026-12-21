@@ -518,15 +518,28 @@ class StorageMediaService {
       uri.host.toLowerCase().endsWith('.r2.cloudflarestorage.com');
 
   Future<void> removeObjectQuietly({required String reference}) async {
-    final parsed = _parseStorageReference(reference.trim());
-    if (parsed == null || !parsed.isR2) {
-      debugPrint('Skipped R2 cleanup for a non-R2 media reference.');
-      return;
-    }
     try {
-      await _invokeR2Function({'action': 'delete', 'mediaId': parsed.mediaId});
+      await deleteObject(reference: reference);
     } catch (e) {
       debugPrint('Could not remove R2 media object: $e');
+    }
+  }
+
+  Future<void> deleteObject({required String reference}) async {
+    final parsed = _parseStorageReference(reference.trim());
+    if (parsed == null || !parsed.isR2) {
+      throw const R2MediaException(
+        'Only valid R2 media references can be deleted.',
+      );
+    }
+    final response = await _invokeR2Function({
+      'action': 'delete',
+      'mediaId': parsed.mediaId,
+    });
+    if (response['success'] != true) {
+      throw const R2MediaException(
+        'R2 media object could not be deleted. Please retry.',
+      );
     }
   }
 

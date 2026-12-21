@@ -67,49 +67,49 @@ class GalaxyPainter extends CustomPainter {
     canvas.drawCircle(Offset.zero, maxRadius * 1.15, _nebulaPaint);
 
     if (lightSurface) {
-      // Four tilted 3D-perspective solar system orbits with distinct planets
+      // Subtle lavender, violet, brand blue, and turquoise orbits framing the centered logo
       const orbitConfigs = [
         (
-          radiusFactor: 0.38,
-          tilt: 0.14,
-          speed: 2.2,
-          phaseOffset: 0.4,
-          color: Color(0xFFF59E0B),
-          planetRadius: 4.5,
-          alpha: 0.30,
+          radiusFactor: 0.54,
+          tilt: 0.16,
+          speed: 1.6,
+          phaseOffset: 0.5,
+          color: Color(0xFF06B6D4), // Turquoise
+          planetRadius: 4.4,
+          alpha: 0.26,
           hasRing: false,
           hasMoon: false,
         ),
         (
-          radiusFactor: 0.58,
-          tilt: -0.24,
-          speed: 1.5,
-          phaseOffset: 2.1,
-          color: Color(0xFF326DBB),
-          planetRadius: 6.2,
-          alpha: 0.34,
+          radiusFactor: 0.72,
+          tilt: -0.22,
+          speed: 1.15,
+          phaseOffset: 2.2,
+          color: Color(0xFF326DBB), // Brand blue
+          planetRadius: 5.8,
+          alpha: 0.30,
           hasRing: false,
           hasMoon: true,
         ),
         (
-          radiusFactor: 0.78,
-          tilt: 0.22,
-          speed: -1.1,
-          phaseOffset: 4.2,
-          color: Color(0xFFEC4899),
-          planetRadius: 5.4,
-          alpha: 0.28,
+          radiusFactor: 0.88,
+          tilt: 0.20,
+          speed: -0.85,
+          phaseOffset: 4.1,
+          color: Color(0xFFA78BFA), // Lavender
+          planetRadius: 5.0,
+          alpha: 0.24,
           hasRing: false,
           hasMoon: false,
         ),
         (
-          radiusFactor: 0.98,
-          tilt: -0.16,
-          speed: 0.8,
-          phaseOffset: 1.0,
-          color: Color(0xFF7C3AED),
-          planetRadius: 7.5,
-          alpha: 0.26,
+          radiusFactor: 1.04,
+          tilt: -0.14,
+          speed: 0.65,
+          phaseOffset: 1.1,
+          color: Color(0xFF7C3AED), // Violet
+          planetRadius: 6.8,
+          alpha: 0.22,
           hasRing: true,
           hasMoon: false,
         ),
@@ -224,14 +224,14 @@ class GalaxyPainter extends CustomPainter {
       final py = math.sin(p.angle) * r;
       final particleColor = lightSurface
           ? (i % 9 == 0
-                ? const Color(0xFFF59E0B)
+                ? const Color(0xFF06B6D4)
                 : p.color == CosmicPalette.whiteText
-                ? const Color(0xFF4F46E5)
+                ? const Color(0xFF326DBB)
                 : p.color)
           : p.color;
       _particlePaint.color = particleColor.withValues(
         alpha:
-            (lightSurface ? math.min(1.0, p.opacity * 1.15) : p.opacity) *
+            (lightSurface ? math.min(0.68, p.opacity * 0.72) : p.opacity) *
             breath,
       );
       canvas.drawCircle(
@@ -242,18 +242,18 @@ class GalaxyPainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Warm solar-galactic luminous core
+    // Soft luminous center halo keeping the centered original VYOM logo crisp
     final coreRect = Rect.fromCircle(
       center: Offset.zero,
-      radius: maxRadius * (lightSurface ? 0.34 : 0.36),
+      radius: maxRadius * (lightSurface ? 0.56 : 0.36),
     );
     _nebulaPaint.shader = RadialGradient(
       colors: lightSurface
           ? [
-              const Color(0xFFFFFFFF).withValues(alpha: 0.98 * breath),
-              const Color(0xFFFDE68A).withValues(alpha: 0.78 * breath),
-              const Color(0xFF8B5CF6).withValues(alpha: 0.42 * breath),
-              const Color(0xFF326DBB).withValues(alpha: 0.22 * breath),
+              const Color(0xFFFFFFFF).withValues(alpha: 0.96),
+              const Color(0xFFFFFFFF).withValues(alpha: 0.86),
+              const Color(0xFFEDE9FE).withValues(alpha: 0.36 * breath),
+              const Color(0xFF326DBB).withValues(alpha: 0.14 * breath),
               Colors.transparent,
             ]
           : [
@@ -263,33 +263,14 @@ class GalaxyPainter extends CustomPainter {
               Colors.transparent,
             ],
       stops: lightSurface
-          ? const [0.0, 0.20, 0.45, 0.72, 1.0]
+          ? const [0.0, 0.38, 0.62, 0.82, 1.0]
           : const [0.0, 0.24, 0.56, 1.0],
     ).createShader(coreRect);
     canvas.drawCircle(
       Offset.zero,
-      maxRadius * (lightSurface ? 0.34 : 0.36),
+      maxRadius * (lightSurface ? 0.56 : 0.36),
       _nebulaPaint,
     );
-    if (lightSurface) {
-      final sunRadius = maxRadius * 0.085 * breath;
-      canvas.drawCircle(
-        Offset.zero,
-        sunRadius,
-        Paint()
-          ..shader =
-              const RadialGradient(
-                center: Alignment(-0.25, -0.25),
-                colors: [
-                  Color(0xFFFFFBEB),
-                  Color(0xFFF59E0B),
-                  Color(0xFFD97706),
-                ],
-              ).createShader(
-                Rect.fromCircle(center: Offset.zero, radius: sunRadius),
-              ),
-      );
-    }
 
     canvas.restore();
   }

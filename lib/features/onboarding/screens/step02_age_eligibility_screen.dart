@@ -31,6 +31,7 @@ class _Step02AgeEligibilityScreenState
     extends State<Step02AgeEligibilityScreen> {
   DateTime? _selectedDob;
   bool _isEligible = true;
+  final TextEditingController _parentEmailController = TextEditingController();
 
   bool get _savedDobIsIneligible =>
       widget.data?.dateOfBirth != null &&
@@ -40,7 +41,14 @@ class _Step02AgeEligibilityScreenState
   void initState() {
     super.initState();
     _selectedDob = widget.data?.dateOfBirth;
+    _parentEmailController.text = widget.data?.parentGuardianEmail ?? '';
     _isEligible = AdultEligibility.isEligibleMember(_selectedDob);
+  }
+
+  @override
+  void dispose() {
+    _parentEmailController.dispose();
+    super.dispose();
   }
 
   int? get _age {
@@ -79,7 +87,24 @@ class _Step02AgeEligibilityScreenState
 
   void _onNext() {
     if (AdultEligibility.isEligibleMember(_selectedDob)) {
-      widget.data?.setStepData(2, {'dateOfBirth': _selectedDob});
+      final parentEmail = _parentEmailController.text.trim();
+      if (AdultEligibility.isTeen(_selectedDob) &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(parentEmail)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Enter a valid parent or guardian email to continue.',
+            ),
+          ),
+        );
+        return;
+      }
+      widget.data?.setStepData(2, {
+        'dateOfBirth': _selectedDob,
+        'parentGuardianEmail': AdultEligibility.isTeen(_selectedDob)
+            ? parentEmail
+            : null,
+      });
       if (widget.onNext != null) {
         widget.onNext!();
       } else {
@@ -95,7 +120,7 @@ class _Step02AgeEligibilityScreenState
     return OnboardingScaffold(
       stepNumber: 2,
       title: 'Age Eligibility',
-      subtitle: 'You must be at least 12 years old to use VYOM (Teen Mode applies for 12–17).',
+      subtitle: 'You must be at least 13 years old to use VYOM (Teen Mode applies for 13–17).',
       canProceed:
           AdultEligibility.isEligibleMember(_selectedDob) && _isEligible,
       onNext: _onNext,
@@ -104,7 +129,7 @@ class _Step02AgeEligibilityScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Please enter your date of birth. Users aged 12–17 use Teen Mode with safety protections; 18+ unlocks full adult features.',
+            'Please enter your date of birth. Users aged 13–17 use Teen Mode with safety protections; 18+ unlocks full adult features.',
             style: AppTextStyles.bodyLg(),
           ),
           const SizedBox(height: AppDimensions.spaceLg),
@@ -182,6 +207,19 @@ class _Step02AgeEligibilityScreenState
             ),
           ],
 
+          if (AdultEligibility.isTeen(_selectedDob)) ...[
+            const SizedBox(height: AppDimensions.spaceMd),
+            TextField(
+              controller: _parentEmailController,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(
+                labelText: 'Parent or guardian email',
+                helperText: 'Consent remains pending until verified by VYOM. Entering an email does not grant consent.',
+              ),
+            ),
+          ],
+
           if (!_isEligible || _savedDobIsIneligible) ...[
             const SizedBox(height: AppDimensions.spaceMd),
             Container(
@@ -194,8 +232,8 @@ class _Step02AgeEligibilityScreenState
               ),
               child: Text(
                 _savedDobIsIneligible
-                    ? 'This saved date of birth does not meet VYOM’s 12+ requirement. It cannot be changed in the app; contact Support & HelpDesk for age review.'
-                    : 'You must be at least 12 years old to use VYOM.',
+                    ? 'This saved date of birth does not meet VYOM’s 13+ requirement. It cannot be changed in the app; contact Support & HelpDesk for age review.'
+                    : 'You must be at least 13 years old to use VYOM.',
                 style: AppTextStyles.bodyMd(color: AppColors.error),
               ),
             ),

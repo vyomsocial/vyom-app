@@ -54,6 +54,29 @@ void main() {
     expect(post.pollOptions, isNull);
   });
 
+  test('preserves poll-results failure state for the feed UI', () {
+    final post = CommunityFeedPostModel.fromDatabaseRow({
+      'id': '9c733e3d-c211-4b9d-9f71-8aaf5b131607',
+      'poll_id': '8c733e3d-c211-4b9d-9f71-8aaf5b131607',
+      'poll_options': [
+        {'text': 'Option A', 'votes': 0},
+      ],
+      'show_poll_results': false,
+      'poll_results_error':
+          'Poll results are unavailable. Please try again later.',
+    });
+
+    expect(post.showPollResults, isFalse);
+    expect(
+      post.pollResultsError,
+      'Poll results are unavailable. Please try again later.',
+    );
+    expect(
+      post.copyWith(content: 'Updated').pollResultsError,
+      post.pollResultsError,
+    );
+  });
+
   test('preserves video media type for community feed rendering', () {
     final post = CommunityFeedPostModel.fromDatabaseRow({
       'id': '9c733e3d-c211-4b9d-9f71-8aaf5b131607',
