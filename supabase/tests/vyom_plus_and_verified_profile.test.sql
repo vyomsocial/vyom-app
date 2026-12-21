@@ -166,6 +166,7 @@ SELECT public.vyom_admin_review_identity_verification_v1(
   NULL,
   'ID and selfie matched'
 );
+RESET ROLE;
 SELECT is(
   (SELECT is_verified FROM public.profiles WHERE id = '11111111-1111-4111-8111-111111111101'),
   true,

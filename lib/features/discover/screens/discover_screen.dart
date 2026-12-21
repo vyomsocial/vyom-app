@@ -1392,7 +1392,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
                         // Quick Explore 6-Category Row
                         _buildQuickCategoriesRow(),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 7),
 
                         if (rc.isDiscoverSectionEnabled('recommended')) ...[
                           _buildSectionHeader(
@@ -1406,9 +1406,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.aiRecommended,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildRecommendedProfilesList(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         if (_liveCreators.isNotEmpty &&
@@ -1426,9 +1426,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.explore,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeaturedCreatorsList(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('dating_modes')) ...[
@@ -1443,12 +1443,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _datingModes,
                             imageAssets: _datingModeImages,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('places_near_you')) ...[
@@ -1463,9 +1463,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.datePlanner,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildPlacesNearYouList(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         if (_liveVibeMoments.isNotEmpty &&
@@ -1479,13 +1479,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             onSeeAll: () =>
                                 Navigator.pushNamed(context, RouteNames.vibe),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildVibeMomentsList(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         _buildUpcomingEventsList(),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 7),
 
                         if (rc.isDiscoverSectionEnabled('soulmatch')) ...[
                           _buildSectionHeader(
@@ -1500,7 +1500,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+                            padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
                             child: Text(
                               'Explore your chemistry, personality, and shared signals.',
                               style: AppTextStyles.bodySm(
@@ -1508,12 +1508,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _soulMatchFeatures,
                             showFeatureArtwork: true,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('communities')) ...[
@@ -1528,11 +1528,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.community,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildTrendingCommunitiesList(),
+                          const SizedBox(height: 7),
                         ],
                         if (_weeklyChallenges.isNotEmpty) ...[
-                          const SizedBox(height: 8),
                           _buildSectionHeader(
                             icon: Icons.emoji_events_rounded,
                             title: 'Weekly Challenges ✨',
@@ -1541,14 +1541,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.community,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildWeeklyChallengesList(),
+                          const SizedBox(height: 7),
                         ],
-                        const SizedBox(height: 8),
 
                         // Ask VYOM AI Banner
                         _buildAskVyomAiCard(),
-                        const SizedBox(height: 11),
+                        const SizedBox(height: 8),
 
                         if (rc.isDiscoverSectionEnabled(
                           'social_experiences',
@@ -1564,13 +1564,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.sharedInterestRooms,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _socialExperiences,
                             imageAssets: _socialExperienceImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1587,13 +1587,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.profileStudio,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _premiumExperiences,
                             imageAssets: _premiumExperienceImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1610,13 +1610,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.soulmatchHome,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _ecosystemIntelligence,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1633,13 +1633,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _ecosystemConnections,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled(
@@ -1656,7 +1656,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.experiencesHub,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             [
                               ..._ecosystemExperiences,
@@ -1673,7 +1673,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
-                          const SizedBox(height: 11),
+                          const SizedBox(height: 8),
                         ],
 
                         if (rc.isDiscoverSectionEnabled('ecosystem_trust')) ...[
@@ -1688,14 +1688,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               RouteNames.trustCenter,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           _buildFeatureCardsList(
                             _ecosystemTrust,
                             imageAssets: _ecosystemCardImages,
                             compact: true,
                           ),
                         ],
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                       ],
                     ),
                   );
@@ -1803,7 +1803,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ),
                     // Left text & CTA buttons
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 128, 24),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        16,
+                        (MediaQuery.sizeOf(context).width * 0.24)
+                            .clamp(72.0, 112.0)
+                            .toDouble(),
+                        24,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1862,80 +1869,100 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             alignment: Alignment.centerLeft,
                             child: Row(
                               children: [
-                                InkWell(
-                                  onTap: () => Navigator.pushNamed(
-                                    context,
-                                    RouteNames.aiRecommended,
-                                  ),
-                                  borderRadius: BorderRadius.circular(100),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 7,
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => Navigator.pushNamed(
+                                      context,
+                                      RouteNames.aiRecommended,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: context.vyomColors.primary,
-                                      borderRadius: BorderRadius.circular(100),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Explore AI Picks',
-                                          style: TextStyle(
+                                    borderRadius: BorderRadius.circular(100),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: context.vyomColors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          100,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: context.vyomColors.primary
+                                                .withValues(alpha: 0.28),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Explore AI Picks',
+                                            style: TextStyle(
+                                              color: context
+                                                  .vyomColors
+                                                  .textOnPrimary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.auto_awesome,
+                                            size: 12,
                                             color: context
                                                 .vyomColors
                                                 .textOnPrimary,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
                                           ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          Icons.auto_awesome,
-                                          size: 12,
-                                          color:
-                                              context.vyomColors.textOnPrimary,
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                InkWell(
-                                  onTap: _showWatchTourSheet,
-                                  borderRadius: BorderRadius.circular(100),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: context.vyomColors.surface,
-                                      borderRadius: BorderRadius.circular(100),
-                                      border: Border.all(
-                                        color: context.vyomColors.border,
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: _showWatchTourSheet,
+                                    borderRadius: BorderRadius.circular(100),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 7,
                                       ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.play_circle_fill,
-                                          size: 13,
-                                          color: context.vyomColors.primary,
+                                      decoration: BoxDecoration(
+                                        color: context.vyomColors.surface,
+                                        borderRadius: BorderRadius.circular(
+                                          100,
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Watch Tour',
-                                          style: TextStyle(
-                                            color:
-                                                context.vyomColors.textPrimary,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
+                                        border: Border.all(
+                                          color: context.vyomColors.border,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.play_circle_fill,
+                                            size: 13,
+                                            color: context.vyomColors.primary,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'Watch Tour',
+                                            style: TextStyle(
+                                              color: context
+                                                  .vyomColors
+                                                  .textPrimary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -2027,9 +2054,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
-                    padding: const EdgeInsets.all(9),
+                    width: 48,
+                    height: 48,
+                    padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -2039,7 +2066,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           context.vyomColors.surface,
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(15),
                       border: Border.all(
                         color: context.vyomColors.primary.withValues(
                           alpha: 0.18,
@@ -2159,8 +2186,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildRecommendedProfilesList() {
     final tokens = context.vyomColors;
-    const cardWidth = 136.0;
-    const cardHeight = 184.0;
+    final cardWidth = (MediaQuery.sizeOf(context).width * 0.38)
+        .clamp(142.0, 158.0)
+        .toDouble();
+    const cardHeight = 192.0;
     if (_isLoadingProfiles && _profiles.isEmpty) {
       return SizedBox(
         height: cardHeight,
@@ -2168,24 +2197,62 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           itemCount: 3,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
           itemBuilder: (context, index) => Container(
             width: cardWidth,
             height: cardHeight,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: context.vyomColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: context.vyomColors.border),
+              boxShadow: ThemeController.isDark(context)
+                  ? null
+                  : const [
+                      BoxShadow(
+                        color: Color(0x0A000000),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
             ),
-            child: Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: context.vyomColors.primary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Container(
+                  height: 12,
+                  width: cardWidth * 0.65,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  height: 10,
+                  width: cardWidth * 0.45,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: tokens.primarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -2247,7 +2314,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _profiles.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final p = _profiles[index];
           final isLiked = _likedIds.contains(p.id);
@@ -2301,13 +2368,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       ? null
                       : const [
                           BoxShadow(
-                            color: Color(0x08000000),
-                            blurRadius: 10,
+                            color: Color(0x0B000000),
+                            blurRadius: 14,
                             offset: Offset(0, 4),
                           ),
                         ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+                padding: const EdgeInsets.all(6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2316,25 +2383,42 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: VyomNetworkImage(
-                            imageUrl: p.imageUrl,
-                            width: 126,
-                            height: 86,
-                            fit: BoxFit.cover,
-                            memCacheWidth: 320,
-                            errorWidget: Container(
-                              width: 126,
-                              height: 86,
-                              color: tokens.primarySoft,
-                              alignment: Alignment.center,
-                              child: Text(
-                                initial,
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                  color: tokens.primary,
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 96,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                VyomNetworkImage(
+                                  imageUrl: p.imageUrl,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 340,
+                                  errorWidget: Container(
+                                    color: tokens.primarySoft,
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      initial,
+                                      style: TextStyle(
+                                        fontSize: 26,
+                                        fontWeight: FontWeight.w800,
+                                        color: tokens.primary,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Color(0x28000000),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -2530,17 +2614,22 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildSectionEmptyMessage(String message) {
-    return SizedBox(
-      height: 100,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySm(
-              color: ThemeController.subtextColor(context),
-            ),
+    final tokens = context.vyomColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: tokens.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: tokens.border),
+        ),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodySm(
+            color: ThemeController.subtextColor(context),
           ),
         ),
       ),
@@ -2629,8 +2718,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     if (items.isEmpty) {
       return _buildSectionEmptyMessage('No communities to recommend yet.');
     }
+    final cardWidth = (MediaQuery.sizeOf(context).width * 0.34)
+        .clamp(126.0, 142.0)
+        .toDouble();
     return SizedBox(
-      height: 144,
+      height: 152,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2645,7 +2737,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           return GestureDetector(
             onTap: () => Navigator.pushNamed(context, RouteNames.community),
             child: Container(
-              width: 112,
+              width: cardWidth,
               decoration: BoxDecoration(
                 color: ThemeController.cardColor(context),
                 borderRadius: BorderRadius.circular(14),
@@ -2654,9 +2746,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ? null
                     : const [
                         BoxShadow(
-                          color: Color(0x06000000),
-                          blurRadius: 8,
-                          offset: Offset(0, 3),
+                          color: Color(0x0A000000),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
                         ),
                       ],
               ),
@@ -2665,15 +2757,15 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 112,
-                    height: 57,
+                    width: double.infinity,
+                    height: 68,
                     child: c['image']!.isNotEmpty
                         ? VyomNetworkImage(
                             imageUrl: c['image']!,
-                            width: 112,
-                            height: 57,
+                            width: cardWidth,
+                            height: 68,
                             fit: BoxFit.cover,
-                            memCacheWidth: 260,
+                            memCacheWidth: 280,
                             errorWidget: _buildCommunityCoverFallback(context),
                           )
                         : _buildCommunityCoverFallback(context),
@@ -2947,8 +3039,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ? null
                     : const [
                         BoxShadow(
-                          color: Color(0x08000000),
-                          blurRadius: 10,
+                          color: Color(0x0B000000),
+                          blurRadius: 12,
                           offset: Offset(0, 4),
                         ),
                       ],
@@ -3066,8 +3158,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ? null
                     : const [
                         BoxShadow(
-                          color: Color(0x08000000),
-                          blurRadius: 10,
+                          color: Color(0x0B000000),
+                          blurRadius: 12,
                           offset: Offset(0, 4),
                         ),
                       ],
@@ -3251,7 +3343,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               Navigator.pushNamed(context, item.route);
             },
             child: Container(
-              width: compact ? 136 : (showFeatureArtwork ? 168 : 164),
+              width: compact ? 148 : (showFeatureArtwork ? 168 : 164),
               clipBehavior: Clip.antiAlias,
               padding: hasArtwork ? EdgeInsets.zero : const EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -3285,8 +3377,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       ]
                     : const [
                         BoxShadow(
-                          color: Color(0x08000000),
-                          blurRadius: 10,
+                          color: Color(0x0B000000),
+                          blurRadius: 12,
                           offset: Offset(0, 4),
                         ),
                       ],

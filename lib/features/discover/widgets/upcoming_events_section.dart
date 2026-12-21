@@ -43,19 +43,19 @@ class UpcomingEventsSection extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 28,
+                height: 28,
                 decoration: BoxDecoration(
-                  color: tokens.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(14),
+                  color: tokens.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 child: Icon(
                   Icons.event_available_rounded,
                   color: tokens.primary,
-                  size: 21,
+                  size: 16,
                 ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +65,6 @@ class UpcomingEventsSection extends StatelessWidget {
                       style: AppTextStyles.titleSm(color: textColor)
                           .copyWith(fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       'Good plans. Great people.',
                       style: AppTextStyles.caption(color: mutedColor),
@@ -73,25 +72,45 @@ class UpcomingEventsSection extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton.icon(
-                onPressed:
+              InkWell(
+                onTap:
                     onSeeAll ??
                     () => Navigator.pushNamed(context, RouteNames.vipEvents),
-                style: TextButton.styleFrom(
-                  foregroundColor: tokens.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
-                ),
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.arrow_forward_rounded, size: 15),
-                label: const Text(
-                  'All',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                borderRadius: BorderRadius.circular(100),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'All',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: tokens.primary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (isLoading)
           SizedBox(
             height: 258,

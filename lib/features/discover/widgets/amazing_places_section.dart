@@ -26,15 +26,23 @@ class AmazingPlacesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return SizedBox(
-        height: 136,
-        child: Center(
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Container(
+          width: double.infinity,
+          height: 80,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: ThemeController.cardColor(context),
+            borderRadius: AppDimensions.roundedDefault,
+            border: Border.all(color: ThemeController.borderColor(context)),
+          ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
-                width: 20,
-                height: 20,
+                width: 18,
+                height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: ThemeController.accentColor(context),
@@ -149,11 +157,22 @@ class AmazingPlacesSection extends StatelessWidget {
         onTap: onPlaceTap == null ? null : () => onPlaceTap!(place),
         borderRadius: AppDimensions.roundedDefault,
         child: Container(
-          width: 246,
+          width: (MediaQuery.sizeOf(context).width * 0.66)
+              .clamp(246.0, 280.0)
+              .toDouble(),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: AppDimensions.roundedDefault,
             border: Border.all(color: ThemeController.borderColor(context)),
+            boxShadow: ThemeController.isDark(context)
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Color(0x09000000),
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
