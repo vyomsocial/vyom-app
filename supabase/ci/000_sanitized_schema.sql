@@ -171,6 +171,7 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   parental_consent_verified_at timestamp with time zone,
   marital_status text,
   income_bracket text,
+  onboarding_completed boolean DEFAULT false NOT NULL,
   CONSTRAINT user_profiles_pkey PRIMARY KEY (user_id),
   CONSTRAINT user_profiles_account_eligibility_chk CHECK (account_eligibility = ANY (ARRAY['pending_age_verification'::text, 'eligible_adult'::text, 'teen_safeguarded'::text, 'restricted_minor'::text, 'suspended'::text])),
   CONSTRAINT user_profiles_age_tier_check CHECK (age_tier = ANY (ARRAY['unknown'::text, 'under_12_restricted'::text, 'teen_12_17'::text, 'adult_18_plus'::text])),
