@@ -200,7 +200,9 @@ export default function AdminModulesWorkspace({ accessToken }: Props) {
           {section === "teen_safety" && (
             <>
               <option value="unknown">Unknown age</option>
-              <option value="teen_12_17">Teen (12-17)</option>
+              <option value="teen_13_17">Teen (13-17)</option>
+              <option value="under_13_restricted">Under-13 Restricted</option>
+              <option value="teen_12_17">Legacy Teen (12-17)</option>
               <option value="adult_18_plus">Adult (18+)</option>
             </>
           )}

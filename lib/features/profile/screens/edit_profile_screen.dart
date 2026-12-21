@@ -343,12 +343,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final cached = ProfileService.instance.cachedProfile;
     final parsedAge =
         int.tryParse(_ageController.text.trim()) ?? cached?.userProfile?.age;
-    if (parsedAge == null || parsedAge < 12) {
+    if (parsedAge == null || parsedAge < 13) {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppColors.error,
-          content: Text('A verified profile must be at least 12 years old.'),
+          content: Text('A verified profile must be at least 13 years old.'),
         ),
       );
       return;

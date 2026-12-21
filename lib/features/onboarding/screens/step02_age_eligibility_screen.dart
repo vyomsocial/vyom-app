@@ -120,7 +120,7 @@ class _Step02AgeEligibilityScreenState
     return OnboardingScaffold(
       stepNumber: 2,
       title: 'Age Eligibility',
-      subtitle: 'You must be at least 12 years old to use VYOM (Teen Mode applies for 12–17).',
+      subtitle: 'You must be at least 13 years old to use VYOM (Teen Mode applies for 13–17).',
       canProceed:
           AdultEligibility.isEligibleMember(_selectedDob) && _isEligible,
       onNext: _onNext,
@@ -129,7 +129,7 @@ class _Step02AgeEligibilityScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Please enter your date of birth. Users aged 12–17 use Teen Mode with safety protections; 18+ unlocks full adult features.',
+            'Please enter your date of birth. Users aged 13–17 use Teen Mode with safety protections; 18+ unlocks full adult features.',
             style: AppTextStyles.bodyLg(),
           ),
           const SizedBox(height: AppDimensions.spaceLg),
@@ -232,8 +232,8 @@ class _Step02AgeEligibilityScreenState
               ),
               child: Text(
                 _savedDobIsIneligible
-                    ? 'This saved date of birth does not meet VYOM’s 12+ requirement. It cannot be changed in the app; contact Support & HelpDesk for age review.'
-                    : 'You must be at least 12 years old to use VYOM.',
+                    ? 'This saved date of birth does not meet VYOM’s 13+ requirement. It cannot be changed in the app; contact Support & HelpDesk for age review.'
+                    : 'You must be at least 13 years old to use VYOM.',
                 style: AppTextStyles.bodyMd(color: AppColors.error),
               ),
             ),

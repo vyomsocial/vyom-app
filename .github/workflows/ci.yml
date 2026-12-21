@@ -98,6 +98,7 @@ jobs:
           psql "$PG_URL" -v ON_ERROR_STOP=1 -f /tmp/vyom_all_migrations/20261221120000_vyom_swipe_dating.sql
           psql "$PG_URL" -v ON_ERROR_STOP=1 -f /tmp/vyom_all_migrations/20261221140000_complete_swipe_dating_system.sql
           psql "$PG_URL" -v ON_ERROR_STOP=1 -f /tmp/vyom_all_migrations/20261221150000_age_safety_teen_mode_and_reporting_hardening.sql
+          psql "$PG_URL" -v ON_ERROR_STOP=1 -f /tmp/vyom_all_migrations/20261221160000_vyom_13_plus_social_and_adult_dating.sql
       - name: Run all pgTAP suites against isolated database
         run: >
           supabase test db
@@ -105,6 +106,7 @@ jobs:
           supabase/tests/record_swipe_dating.test.sql
           supabase/tests/age_safety_and_reporting_hardening.test.sql
           supabase/tests/google_play_billing.test.sql
+          supabase/tests/vyom_13_plus_social_and_adult_dating.test.sql
       - name: Stop local Supabase test database
         if: always()
         run: supabase stop --no-backup

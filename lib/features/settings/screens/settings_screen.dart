@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart'
     show openAppSettings;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/ai/ai_consent_manager.dart';
 import '../../../core/ai/ai_contracts.dart';
@@ -430,6 +431,18 @@ class _SettingsScreenState extends State<SettingsScreen>
               Icons.help_outline,
               () => Navigator.pushNamed(context, RouteNames.helpCenter),
             ),
+            _buildActionTile('Privacy Policy', Icons.policy_outlined, () async {
+              final uri = Uri.parse(
+                'https://www.vyomsocial.com/privacy-policy.html',
+              );
+              final launched = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (!launched && context.mounted) {
+                Navigator.pushNamed(context, RouteNames.codex);
+              }
+            }),
             _buildActionTile(
               'VYOM Codex & Legal Knowledge Base',
               Icons.menu_book_outlined,

@@ -189,7 +189,7 @@ class _AgeRestrictedScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Users under 12 cannot create VYOM accounts, and Teen Mode (12–17) '
+                  'Users under 13 cannot create VYOM accounts, and Teen Mode (13–17) '
                   'accounts cannot access adult dating or romantic matching features.',
                   textAlign: TextAlign.center,
                 ),

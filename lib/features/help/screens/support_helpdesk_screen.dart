@@ -695,7 +695,7 @@ class _FaqAccordionSection extends StatelessWidget {
     ),
     (
       q: 'How does VYOM age eligibility work?',
-      a: 'Users under 12 cannot create a VYOM profile. Ages 12–17 can use safeguarded social features, while dating, matchmaking, and dating calls are restricted to adults aged 18 and older.',
+      a: 'Users under 13 cannot create a VYOM profile. Ages 13–17 can use safeguarded social features, while dating, matchmaking, and dating calls are restricted to adults aged 18 and older.',
     ),
     (
       q: 'How do I report abuse or block someone?',

@@ -29,28 +29,54 @@
       <article class="legal-card">
         <span class="pill">Privacy Policy</span>
         <h1>VYOM Privacy Policy</h1>
-        <p>Effective Date: December 15, 2026</p>
+        <p>Effective Date: December 21, 2026</p>
 
         <h2>1. Information We Collect</h2>
         <ul>
-          <li><strong>Account &amp; Profile Details:</strong> Name, username, email address, date of birth, gender, optional phone number, bio, and interests.</li>
-          <li><strong>Media Content:</strong> Profile photos, gallery photos, Vibe short videos (up to 1 min / 250 MB), community posts, voice intros, and optional selfie verification media.</li>
-          <li><strong>Approximate Location:</strong> Coarse location (when permitted) to show nearby people, places, and events.</li>
-          <li><strong>Communications &amp; Safety:</strong> Messages, call metadata, and safety/abuse reports submitted by users.</li>
+          <li><strong>Account &amp; Profile Details:</strong> Name, username, email address, date of birth, gender, optional phone number, bio, interests, and relationship preferences (for verified 18+ adults).</li>
+          <li><strong>Media Content:</strong> Profile photos, gallery photos, Vibe short videos, community posts, voice intros, chat attachments, and optional selfie/video verification media.</li>
+          <li><strong>Approximate Location:</strong> Coarse location (<code>ACCESS_COARSE_LOCATION</code>, only when permitted) to show nearby places, events, and approximate 5 km distance buckets. VYOM does not request fine GPS coordinates.</li>
+          <li><strong>Communications, Calls &amp; Notifications:</strong> Direct messages, WebRTC call signaling metadata, Firebase Cloud Messaging (FCM) device push tokens, and user safety reports.</li>
+          <li><strong>Purchases &amp; Entitlements:</strong> Google Play Billing subscription/product identifiers and hashed purchase tokens to verify and sync membership entitlements.</li>
+          <li><strong>Device &amp; Diagnostics:</strong> Basic device/app metadata (OS, model, app version) and AI request logs when AI features are used with your consent.</li>
         </ul>
 
         <h2>2. How We Use Information</h2>
         <ul>
-          <li>To operate your account, personalize compatibility insights (with your AI consent), and deliver community/Vibe features.</li>
-          <li>To enforce age-tier protections (12+ Teen Mode safeguards and 18+ adult dating isolation).</li>
-          <li>To prevent spam, fraud, impersonation, and child sexual abuse or exploitation (CSAE).</li>
+          <li>To operate your account, enable 1-on-1 chat, voice/video calls, communities, and opt-in 18+ Swipe discovery.</li>
+          <li>To enforce age-tier protections (blocking under-13 signups, applying 13–17 Teen Mode with guardian consent, and isolating 18+ dating features).</li>
+          <li>To personalize AI features only when you have granted explicit AI consent in Settings.</li>
+          <li>To detect spam, fraud, impersonation, and child sexual abuse or exploitation (CSAE).</li>
         </ul>
 
-        <h2>3. Storage &amp; Security</h2>
-        <p>All data is transmitted over HTTPS/TLS. Private media assets are stored in Cloudflare R2 and accessed via short-lived signed URLs. Your private date of birth and contact details are never exposed to other members.</p>
+        <h2>3. Service Providers &amp; Data Sharing</h2>
+        <p>VYOM does not sell your personal data. We process data only with essential infrastructure providers to deliver app functionality:</p>
+        <ul>
+          <li><strong>Supabase:</strong> Authentication, PostgreSQL database, Realtime, and Edge Functions.</li>
+          <li><strong>Cloudflare R2:</strong> Private object storage for user media accessed via short-lived signed URLs.</li>
+          <li><strong>Google Firebase (FCM) &amp; Google Play:</strong> Push notification delivery, Google Sign-In, and in-app billing verification.</li>
+          <li><strong>Metered:</strong> WebRTC TURN relay credentials for voice and video call connectivity.</li>
+          <li><strong>Geoapify:</strong> Nearby places lookup using approximate coordinates when location is enabled.</li>
+          <li><strong>Resend:</strong> Transactional delivery of parent/guardian consent verification emails for Teen Mode accounts.</li>
+          <li><strong>Google Gemini / OpenAI:</strong> Optional AI Wingman and compatibility features, strictly gated by your in-app AI consent setting.</li>
+        </ul>
 
-        <h2>4. Account Deletion &amp; Contact</h2>
-        <p>You can delete your account anytime inside the VYOM app (Settings → Delete Account) or via our <a href="/delete-account.html" style="color:var(--primary);font-weight:700;">Account Deletion page</a>.</p>
+        <h2>4. Storage, Retention &amp; Security</h2>
+        <p>All data is transmitted over HTTPS/TLS (and DTLS-SRTP for WebRTC media). Private date of birth, guardian email addresses, and contact details are never exposed to other members. Media assets are stored in private Cloudflare R2 buckets and served through short-lived signed URLs.</p>
+        <ul>
+          <li><strong>Active &amp; Deleted Account Data:</strong> We retain active account data while your account remains open. When you delete your account, VYOM removes your authentication credentials, profile, call push tokens, and user-scoped database records. Where disappearing messages are enabled in a chat, messages expire on your chosen timer (1 hour, 24 hours, 7 days, or 30 days).</li>
+          <li><strong>Media Files &amp; Backups:</strong> User media in Cloudflare R2 and legacy storage buckets is deleted during account deletion and chat-media cleanup. Any transient copies in infrastructure database backups or edge caches are governed by Supabase and Cloudflare backup-lifecycle terms; VYOM does not publish a separate fixed backup-retention window.</li>
+          <li><strong>Safety &amp; Abuse Reports:</strong> Standard user report rows tied to a deleted account are removed on account deletion, except where preservation is required for child safety (CSAE), active moderation investigations, or legal compliance.</li>
+          <li><strong>Security &amp; Audit Logs:</strong> Administrative moderation and security audit logs are retained for fraud prevention, accountability, and compliance auditing rather than auto-purged on a fixed schedule.</li>
+          <li><strong>Purchase &amp; Financial Records:</strong> App entitlement records linked to a deleted profile are removed when the account is deleted; official payment, tax, and billing transaction records remain governed by Google Play's merchant and statutory retention policies.</li>
+        </ul>
+
+        <h2>5. Your Rights, Data Export &amp; Account Deletion</h2>
+        <ul>
+          <li><strong>Export Your Data:</strong> Request a copy of your account data inside the app via <strong>Settings → Privacy &amp; Data Rights Center</strong>.</li>
+          <li><strong>Delete Your Account:</strong> Permanently delete your account anytime inside the app (<strong>Settings → Delete Account</strong>) or via our <a href="/delete-account.html" style="color:var(--primary);font-weight:700;">Account Deletion page</a>.</li>
+          <li><strong>Permissions &amp; Consent:</strong> You can revoke camera, microphone, location, notification, Bluetooth, or AI consent permissions at any time in device or app settings.</li>
+        </ul>
         <p>Support: <a href="mailto:Support@Vyomsocial.com" style="color:var(--primary);font-weight:700;">Support@Vyomsocial.com</a> · Child Safety: <a href="mailto:ChildSafety@Vyomsocial.com" style="color:var(--primary);font-weight:700;">ChildSafety@Vyomsocial.com</a></p>
       </article>
     </div>

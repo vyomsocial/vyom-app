@@ -122,6 +122,7 @@ class WebRtcCallController extends ChangeNotifier {
           );
         }
       }
+      await requestBluetoothAudioPermissionIfNeeded();
       _localStream = await navigator.mediaDevices.getUserMedia({
         'audio': {
           'echoCancellation': true,
@@ -797,6 +798,31 @@ class WebRtcCallController extends ChangeNotifier {
     await _applyAudioOutputRouting(turnSpeakerOn);
     isSpeakerOn = turnSpeakerOn;
     _notify();
+  }
+
+  /// Requests Android 12+ BLUETOOTH_CONNECT permission for headset audio routing
+  /// without blocking the call if denied; falls back gracefully to earpiece/speaker.
+  @visibleForTesting
+  Future<bool> requestBluetoothAudioPermissionIfNeeded({
+    Future<PermissionStatus> Function()? statusReader,
+    Future<PermissionStatus> Function()? requester,
+    bool? isAndroidOverride,
+  }) async {
+    final isAndroid =
+        isAndroidOverride ?? (defaultTargetPlatform == TargetPlatform.android);
+    if (!isAndroid) return false;
+    try {
+      final currentStatus =
+          await (statusReader ?? () => Permission.bluetoothConnect.status)();
+      if (currentStatus.isGranted) return true;
+      if (currentStatus.isPermanentlyDenied) return false;
+      final requested =
+          await (requester ?? () => Permission.bluetoothConnect.request())();
+      return requested.isGranted;
+    } catch (error) {
+      debugPrint('Bluetooth audio permission notice (${error.runtimeType}).');
+      return false;
+    }
   }
 
   Future<void> _applyAudioOutputRouting(bool speakerOn) async {

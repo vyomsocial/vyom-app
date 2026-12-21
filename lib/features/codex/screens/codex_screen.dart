@@ -55,7 +55,7 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '3. Safety-by-Design & Age-Tiered Architecture',
-          body: 'VYOM enforces strict age eligibility and server-side isolation. Adults (18+) have access to dating and matchmaking, while Teen Mode (12–17) provides age-appropriate social features and is isolated from adult discovery and romantic/dating features. Users under 12 cannot create a VYOM profile.',
+          body: 'VYOM enforces strict age eligibility and server-side isolation. Adults (18+) have access to dating and matchmaking, while Teen Mode (13–17) provides age-appropriate social features and is isolated from adult discovery and romantic/dating features. Users under 13 cannot create a VYOM profile.',
         ),
         _CodexPolicySection(
           heading: '4. AI as an Assistant, Never a Replacement',
@@ -128,7 +128,7 @@ class CodexScreen extends StatelessWidget {
         ),
         _CodexPolicySection(
           heading: '9. Children’s Privacy & Teen Safeguards',
-          body: 'VYOM strictly prohibits anyone under the age of 12 from creating an account or submitting personal data. Accounts aged 12–17 are placed in safeguarded Teen Mode with parental consent tracking and strict isolation from adult accounts. If we learn an under-12 user has registered, the account and data are immediately restricted and removed.',
+          body: 'VYOM strictly prohibits anyone under the age of 13 from creating an account or submitting personal data. Accounts aged 13–17 are placed in safeguarded Teen Mode with parental consent tracking and strict isolation from adult accounts. If we learn an under-13 user has registered, the account and data are immediately restricted and removed.',
         ),
         _CodexPolicySection(
           heading: '10. Policy Updates & Contact',
@@ -348,12 +348,12 @@ class CodexScreen extends StatelessWidget {
       icon: Icons.no_accounts_outlined,
       sections: [
         _CodexPolicySection(
-          heading: '1. Strict Age Gate & Under-12 Prohibition',
-          body: 'VYOM strictly prohibits individuals under the age of 12 from registering, accessing, or submitting any information on the platform. Server-side date-of-birth verification (`verify_my_dob_v2`) immediately restricts any under-12 submission and places the account under safety review.',
+          heading: '1. Strict Age Gate & Under-13 Prohibition',
+          body: 'VYOM strictly prohibits individuals under the age of 13 from registering, accessing, or submitting any information on the platform. Server-side date-of-birth verification (`verify_my_dob_v2`) immediately restricts any under-13 submission and places the account under safety review.',
         ),
         _CodexPolicySection(
-          heading: '2. Safeguarded Teen Mode (12–17) & Isolation',
-          body: 'Members aged 12–17 are placed in Teen Mode by the backend and must be isolated from adult accounts in age-matched social features. Teens can use approved social features, but cannot access adult discovery, romantic/dating features, or dating subscriptions. A guardian email does not mean consent is verified.',
+          heading: '2. Safeguarded Teen Mode (13–17) & Isolation',
+          body: 'Members aged 13–17 are placed in Teen Mode by the backend and must be isolated from adult accounts in age-matched social features. Teens can use approved social features, but cannot access adult discovery, romantic/dating features, or dating subscriptions. A guardian email does not mean consent is verified.',
         ),
         _CodexPolicySection(
           heading: '3. Absolute Zero Tolerance for CSAM & CSAE',

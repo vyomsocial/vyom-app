@@ -397,12 +397,21 @@ export async function GET(req: NextRequest) {
       let query = supabase
         .from("user_profiles")
         .select(
-          "user_id, display_name, age_tier, account_eligibility, age_verification_status, teen_mode_enabled, parental_consent_status, parental_consent_verified_at, safety_review_status, updated_at",
+          "user_id, display_name, age_tier, account_eligibility, age_verification_status, teen_mode_enabled, parental_consent_status, parental_consent_verified_at, parental_consent_policy_version, safety_review_status, updated_at",
           { count: "exact" },
         )
         .order("updated_at", { ascending: false })
         .range(from, to);
-      if (tier && ["adult_18_plus", "teen_12_17", "unknown"].includes(tier)) {
+      if (
+        tier &&
+        [
+          "adult_18_plus",
+          "teen_13_17",
+          "teen_12_17",
+          "under_13_restricted",
+          "unknown",
+        ].includes(tier)
+      ) {
         query = query.eq("age_tier", tier);
       }
       const { data, count, error } = await query;
