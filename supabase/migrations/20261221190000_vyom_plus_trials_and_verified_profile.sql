@@ -600,6 +600,23 @@ CREATE INDEX IF NOT EXISTS idx_identity_verification_status_submitted
 
 ALTER TABLE public.identity_verification_applications ENABLE ROW LEVEL SECURITY;
 
+CREATE OR REPLACE FUNCTION private.vyom_is_verification_admin_v1(p_uid uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT p_uid IS NOT NULL AND (
+    (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    OR EXISTS (
+      SELECT 1 FROM public.admin_role_assignments ara
+      WHERE ara.user_id = p_uid
+        AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
+    )
+  );
+$$;
+
 DROP POLICY IF EXISTS identity_verification_apps_select_own
   ON public.identity_verification_applications;
 CREATE POLICY identity_verification_apps_select_own
@@ -607,12 +624,7 @@ CREATE POLICY identity_verification_apps_select_own
   FOR SELECT TO authenticated
   USING (
     user_id = auth.uid()
-    OR (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
-    OR EXISTS (
-      SELECT 1 FROM public.admin_role_assignments ara
-      WHERE ara.user_id = auth.uid()
-        AND pg_catalog.upper(ara.role) IN ('SUPER_ADMIN', 'ADMIN', 'VERIFICATION_REVIEWER', 'MODERATOR', 'TRUST_SAFETY')
-    )
+    OR private.vyom_is_verification_admin_v1(auth.uid())
   );
 
 REVOKE ALL ON TABLE public.identity_verification_applications FROM PUBLIC, anon;
@@ -1068,7 +1080,10 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_is_service boolean := (auth.role() = 'service_role');
+  v_is_service boolean := (
+    auth.role() = 'service_role'
+    AND current_user IN ('service_role', 'postgres', 'supabase_admin')
+  );
   v_caller_uid uuid := COALESCE(p_actor_id, auth.uid());
   v_is_admin boolean := false;
   v_app public.identity_verification_applications%ROWTYPE;
